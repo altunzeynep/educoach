@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <title>EduCoach — Eğitim Takip Sistemi</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <section id="landing" class="landing">
+    <header class="landing-header shell">
+      <a class="brand" href="#" aria-label="EduCoach ana sayfa">
+        <span class="brand-mark">E</span>
+        <span><strong>EduCoach</strong><small>Akıllı Eğitim Takibi</small></span>
+      </a>
+      <button class="btn btn-ghost" id="openDemoTop">Demo panele gir</button>
+    </header>
+
+    <main class="hero shell">
+      <div class="hero-copy">
+        <div class="eyebrow">LGS • Koçluk • Öğrenci Takibi</div>
+        <h1>Öğrencinin tüm gelişimi <span>tek ekranda.</span></h1>
+        <p>Program, pomodoro, konu takibi, deneme analizi, soru havuzu, veli raporları ve koç yönetimini bir araya getiren modern eğitim platformu.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="openDemo">Taslak paneli incele</button>
+          <a class="btn btn-light btn-lg" href="#features">Özelliklere göz at</a>
+        </div>
+        <div class="trust-row">
+          <span>✓ Rol bazlı yetkilendirme</span>
+          <span>✓ Mobil uyumlu</span>
+          <span>✓ Geliştirilebilir kaynak kod</span>
+        </div>
+      </div>
+
+      <div class="hero-preview" aria-label="Panel önizlemesi">
+        <div class="preview-window">
+          <div class="preview-top"><i></i><i></i><i></i><span>Öğrenci Paneli</span></div>
+          <div class="preview-body">
+            <div class="preview-side">
+              <b></b><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="preview-content">
+              <div class="preview-heading"><span></span><button></button></div>
+              <div class="preview-cards"><article></article><article></article><article></article></div>
+              <div class="preview-grid"><article class="big"></article><article></article></div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-card floating-a"><strong>%78</strong><span>Haftalık hedef</span></div>
+        <div class="floating-card floating-b"><strong>42 net</strong><span>Son deneme</span></div>
+      </div>
+    </main>
+
+    <section id="features" class="features shell">
+      <div class="section-head">
+        <div class="eyebrow">Tek platform, beş farklı rol</div>
+        <h2>Her kullanıcı için ayrı deneyim</h2>
+      </div>
+      <div class="feature-grid">
+        <article><span>01</span><h3>Öğrenci</h3><p>Program, görev, pomodoro, konu ilerlemesi, deneme ve başarı takibi.</p></article>
+        <article><span>02</span><h3>Veli</h3><p>Çalışma süreleri, sonuçlar, koç notları ve haftalık raporlar.</p></article>
+        <article><span>03</span><h3>Koç / Öğretmen</h3><p>Ödev verme, program hazırlama, öğrenci takibi ve gelişim raporu.</p></article>
+        <article><span>04</span><h3>Yönetici</h3><p>Kullanıcı, paket, ödeme, istatistik ve sistem log yönetimi.</p></article>
+      </div>
+    </section>
+  </section>
+
+  <section id="app" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <a class="brand brand-light" href="#">
+          <span class="brand-mark">E</span>
+          <span><strong>EduCoach</strong><small>Kontrol Merkezi</small></span>
+        </a>
+        <button class="icon-btn close-sidebar" id="closeSidebar" aria-label="Menüyü kapat">×</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="support-card">
+          <div class="support-icon">?</div>
+          <div><strong>Yardıma mı ihtiyacın var?</strong><small>Destek ekibiyle iletişime geç.</small></div>
+        </div>
+        <button class="sidebar-exit" id="exitDemo">← Tanıtım sayfasına dön</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menüyü aç">☰</button>
+          <div>
+            <small id="todayLabel">6 Ağustos 2026, Perşembe</small>
+            <h2 id="pageTitle">Genel Bakış</h2>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn notification-btn" id="notificationBtn" aria-label="Bildirimler">🔔<i></i></button>
+          <label class="role-select-wrap">
+            <span>Panel</span>
+            <select id="roleSelect" aria-label="Rol seçimi">
+              <option value="student">Öğrenci</option>
+              <option value="parent">Veli</option>
+              <option value="coach">Koç</option>
+              <option value="teacher">Öğretmen</option>
+              <option value="admin">Yönetici</option>
+            </select>
+          </label>
+          <div class="profile">
+            <div class="avatar">ZA</div>
+            <div><strong>Zeynep Altun</strong><small id="profileRole">Öğrenci hesabı</small></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="content"></main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
