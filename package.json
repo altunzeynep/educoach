@@ -1,0 +1,26 @@
+{
+  "name": "educoach-app",
+  "version": "1.0.0",
+  "description": "Bu klasör, eğitim takip sistemi için hazırlanmış ön yüz taslağıdır.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/altunzeynep/educoach.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/altunzeynep/educoach/issues"
+  },
+  "homepage": "https://github.com/altunzeynep/educoach#readme",
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  }
+}
