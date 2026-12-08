@@ -9,6 +9,56 @@
 <body>
   <div id="toast-container" class="toast-container"></div>
 
+
+  <!-- KARŞILAMA / GİRİŞ EKRANI -->
+  <div id="welcome-screen" class="welcome-screen">
+    <div class="welcome-card">
+      <div class="brand-badge lg">EC</div>
+      <h1>EduCoach</h1>
+      <p class="welcome-sub">Akıllı Eğitim Koçluğu, LGS/YKS Takip & Birebir Özel Ders Ekosistemi</p>
+
+      <div class="role-grid">
+        <button class="role-card" onclick="enterApp('student')">
+          <span>🎒</span>
+          <div>
+            <strong>Öğrenci Girişi</strong>
+            <small>Görevler, Pomodoro, Net Grafiği & Özel Ders</small>
+          </div>
+        </button>
+        <button class="role-card" onclick="enterApp('teacher')">
+          <span>👩‍🏫</span>
+          <div>
+            <strong>Öğretmen Girişi</strong>
+            <small>Özel Ders İlanları & Gelen Talepleri Yönet</small>
+          </div>
+        </button>
+        <button class="role-card" onclick="enterApp('coach')">
+          <span>🧭</span>
+          <div>
+            <strong>Eğitim Koçu Girişi</strong>
+            <small>Öğrenciye Görev Ata & Gelişim Analizi</small>
+          </div>
+        </button>
+        <button class="role-card" onclick="enterApp('parent')">
+          <span>👨‍👩‍👧</span>
+          <div>
+            <strong>Veli Girişi</strong>
+            <small>Haftalık Çalışma Serisi & Net Raporu</small>
+          </div>
+        </button>
+        <button class="role-card" onclick="enterApp('admin')">
+          <span>🛡️</span>
+          <div>
+            <strong>Yönetici Paneli</strong>
+            <small>Sistem İstatistikleri & Demo Sıfırlama</small>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+
   <div class="app-shell">
     <!-- Üst Başlık & Rol Seçici -->
     <header class="topbar">

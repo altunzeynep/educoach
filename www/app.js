@@ -511,3 +511,11 @@ function render() {
 }
 
 render();
+
+window.enterApp = function(role) {
+  currentRole = role;
+  roleSwitcher.value = role;
+  roleSwitcher.dispatchEvent(new Event('change'));
+  document.getElementById('welcome-screen').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+};
