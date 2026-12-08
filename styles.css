@@ -145,3 +145,11 @@ a{text-decoration:none;color:inherit}
   .shell{width:min(100% - 26px,1180px)}.landing-header{height:72px}.landing-header .btn{font-size:11px;padding:9px 12px}.hero{padding:35px 0 70px}.hero h1{font-size:45px;letter-spacing:-2.7px}.hero p{font-size:15px}.hero-actions{flex-direction:column}.hero-preview{min-height:320px}.preview-body{grid-template-columns:65px 1fr;min-height:280px}.preview-content{padding:15px}.preview-cards{gap:6px}.preview-cards article{height:58px}.preview-grid article{height:115px}.floating-a{left:-5px;bottom:25px}.floating-b{right:-3px;top:15px}.feature-grid{grid-template-columns:1fr}.section-head h2{font-size:34px}.features{padding-bottom:70px}
   .topbar{height:auto;min-height:78px;align-items:center}.topbar-left small{display:none}.topbar-left h2{font-size:18px}.role-select-wrap span{display:none}.role-select-wrap{padding:7px}.role-select-wrap select{font-size:11px}.notification-btn{display:none}.profile{display:none}.content{padding:18px 13px 40px}.page-intro{flex-direction:column}.page-intro h1{font-size:24px}.grid-4,.grid-3,.grid-2,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:16px;border-radius:18px}.stat-card{min-height:96px}.message-layout{grid-template-columns:1fr}.conversation-list{display:none}.timer-ring{width:160px;height:160px}.schedule{min-width:720px}.floating-card{padding:10px 12px}.floating-card strong{font-size:15px}.floating-card span{font-size:9px}
 }
+
+/* Modal & Özel Ders İlan Kartları */
+.modal-backdrop{position:fixed;inset:0;background:rgba(18,20,42,.48);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:90}
+.modal-card{width:min(520px,100%);background:#fff;border-radius:22px;padding:22px;box-shadow:0 25px 70px rgba(20,22,50,.28);border:1px solid var(--line);max-height:90vh;overflow-y:auto}
+.tutor-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.tutor-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.filter-bar input,.filter-bar select{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;outline:none}

@@ -2,42 +2,56 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#5b5bd6" />
-  <title>EduCoach — Eğitim Takip Sistemi</title>
+  <title>EduCoach — Eğitim Takip ve Özel Ders Platformu</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- Dinamik Modal (Görev / Deneme / Özel Ders İlanı Ekleme) -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-head">
+        <div>
+          <h3 id="modalTitle">Yeni Kayıt</h3>
+          <p id="modalSubtitle">Bilgileri eksiksiz doldurun</p>
+        </div>
+        <button class="icon-btn" id="closeModal" aria-label="Kapat">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
   <section id="landing" class="landing">
     <header class="landing-header shell">
       <a class="brand" href="#" aria-label="EduCoach ana sayfa">
         <span class="brand-mark">E</span>
-        <span><strong>EduCoach</strong><small>Akıllı Eğitim Takibi</small></span>
+        <span><strong>EduCoach</strong><small>Akıllı Eğitim & Özel Ders</small></span>
       </a>
-      <button class="btn btn-ghost" id="openDemoTop">Demo panele gir</button>
+      <button class="btn btn-ghost" id="openDemoTop">Uygulamaya gir</button>
     </header>
 
     <main class="hero shell">
       <div class="hero-copy">
-        <div class="eyebrow">LGS • Koçluk • Öğrenci Takibi</div>
-        <h1>Öğrencinin tüm gelişimi <span>tek ekranda.</span></h1>
-        <p>Program, pomodoro, konu takibi, deneme analizi, soru havuzu, veli raporları ve koç yönetimini bir araya getiren modern eğitim platformu.</p>
+        <div class="eyebrow">Öğrenci • Veli • Koç • Özel Ders</div>
+        <h1>Eğitim takibi ve özel ders <span>tek ekranda.</span></h1>
+        <p>Program, pomodoro, konu takibi, deneme analizi, soru havuzu ve eğitmen-öğrenci özel ders ilanlarını bir araya getiren mobil eğitim platformu.</p>
         <div class="hero-actions">
-          <button class="btn btn-primary btn-lg" id="openDemo">Taslak paneli incele</button>
+          <button class="btn btn-primary btn-lg" id="openDemo">Uygulamayı başlat</button>
           <a class="btn btn-light btn-lg" href="#features">Özelliklere göz at</a>
         </div>
         <div class="trust-row">
-          <span>✓ Rol bazlı yetkilendirme</span>
-          <span>✓ Mobil uyumlu</span>
-          <span>✓ Geliştirilebilir kaynak kod</span>
+          <span>✓ Kalıcı veri depolama</span>
+          <span>✓ Özel ders ilan & başvuru</span>
+          <span>✓ 5 farklı kullanıcı rolü</span>
         </div>
       </div>
 
       <div class="hero-preview" aria-label="Panel önizlemesi">
         <div class="preview-window">
-          <div class="preview-top"><i></i><i></i><i></i><span>Öğrenci Paneli</span></div>
+          <div class="preview-top"><i></i><i></i><i></i><span>Öğrenci & Koç Paneli</span></div>
           <div class="preview-body">
             <div class="preview-side">
               <b></b><span></span><span></span><span></span><span></span>
@@ -50,19 +64,19 @@
           </div>
         </div>
         <div class="floating-card floating-a"><strong>%78</strong><span>Haftalık hedef</span></div>
-        <div class="floating-card floating-b"><strong>42 net</strong><span>Son deneme</span></div>
+        <div class="floating-card floating-b"><strong>Özel Ders</strong><span>İlan & Eşleşme</span></div>
       </div>
     </main>
 
     <section id="features" class="features shell">
       <div class="section-head">
         <div class="eyebrow">Tek platform, beş farklı rol</div>
-        <h2>Her kullanıcı için ayrı deneyim</h2>
+        <h2>Herkesin hayatını kolaylaştıran ekosistem</h2>
       </div>
       <div class="feature-grid">
-        <article><span>01</span><h3>Öğrenci</h3><p>Program, görev, pomodoro, konu ilerlemesi, deneme ve başarı takibi.</p></article>
-        <article><span>02</span><h3>Veli</h3><p>Çalışma süreleri, sonuçlar, koç notları ve haftalık raporlar.</p></article>
-        <article><span>03</span><h3>Koç / Öğretmen</h3><p>Ödev verme, program hazırlama, öğrenci takibi ve gelişim raporu.</p></article>
+        <article><span>01</span><h3>Öğrenci</h3><p>Program, görev, pomodoro, deneme analizi ve özel ders başvurusu.</p></article>
+        <article><span>02</span><h3>Veli</h3><p>Çalışma süreleri, koç notları, haftalık raporlar ve eğitmen seçimi.</p></article>
+        <article><span>03</span><h3>Koç / Öğretmen</h3><p>Ödev verme, program hazırlama ve özel ders ilanı yayınlama.</p></article>
         <article><span>04</span><h3>Yönetici</h3><p>Kullanıcı, paket, ödeme, istatistik ve sistem log yönetimi.</p></article>
       </div>
     </section>
@@ -82,8 +96,11 @@
 
       <div class="sidebar-bottom">
         <div class="support-card">
-          <div class="support-icon">?</div>
-          <div><strong>Yardıma mı ihtiyacın var?</strong><small>Destek ekibiyle iletişime geç.</small></div>
+          <div class="support-icon">↻</div>
+          <div>
+            <strong>Demo Verilerini Sıfırla</strong>
+            <small><button id="resetDbBtn" style="border:0;background:transparent;color:#fff;padding:0;text-decoration:underline;font-size:10px">Varsayılana döndür</button></small>
+          </div>
         </div>
         <button class="sidebar-exit" id="exitDemo">← Tanıtım sayfasına dön</button>
       </div>
@@ -94,7 +111,7 @@
         <div class="topbar-left">
           <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menüyü aç">☰</button>
           <div>
-            <small id="todayLabel">6 Ağustos 2026, Perşembe</small>
+            <small id="todayLabel">Güncel Eğitim Takip Paneli</small>
             <h2 id="pageTitle">Genel Bakış</h2>
           </div>
         </div>
@@ -123,6 +140,7 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
   </section>
 
+  <script src="storage.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
