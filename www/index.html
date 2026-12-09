@@ -1,102 +1,193 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EduCoach — Akıllı Eğitim Koçluğu & Özel Ders</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <title>EduCoach — Eğitim Takip ve Özel Ders Platformu</title>
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <div id="toast-container" class="toast-container"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-
-  <!-- KARŞILAMA / GİRİŞ EKRANI -->
-  <div id="welcome-screen" class="welcome-screen">
-    <div class="welcome-card">
-      <div class="brand-badge lg">EC</div>
-      <h1>EduCoach</h1>
-      <p class="welcome-sub">Akıllı Eğitim Koçluğu, LGS/YKS Takip & Birebir Özel Ders Ekosistemi</p>
-
-      <div class="role-grid">
-        <button class="role-card" onclick="enterApp('student')">
-          <span>🎒</span>
-          <div>
-            <strong>Öğrenci Girişi</strong>
-            <small>Görevler, Pomodoro, Net Grafiği & Özel Ders</small>
-          </div>
-        </button>
-        <button class="role-card" onclick="enterApp('teacher')">
-          <span>👩‍🏫</span>
-          <div>
-            <strong>Öğretmen Girişi</strong>
-            <small>Özel Ders İlanları & Gelen Talepleri Yönet</small>
-          </div>
-        </button>
-        <button class="role-card" onclick="enterApp('coach')">
-          <span>🧭</span>
-          <div>
-            <strong>Eğitim Koçu Girişi</strong>
-            <small>Öğrenciye Görev Ata & Gelişim Analizi</small>
-          </div>
-        </button>
-        <button class="role-card" onclick="enterApp('parent')">
-          <span>👨‍👩‍👧</span>
-          <div>
-            <strong>Veli Girişi</strong>
-            <small>Haftalık Çalışma Serisi & Net Raporu</small>
-          </div>
-        </button>
-        <button class="role-card" onclick="enterApp('admin')">
-          <span>🛡️</span>
-          <div>
-            <strong>Yönetici Paneli</strong>
-            <small>Sistem İstatistikleri & Demo Sıfırlama</small>
-          </div>
-        </button>
+  <!-- Dinamik Modal (Görev / Deneme / Özel Ders İlanı Ekleme) -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-head">
+        <div>
+          <h3 id="modalTitle">Yeni Kayıt</h3>
+          <p id="modalSubtitle">Bilgileri eksiksiz doldurun</p>
+        </div>
+        <button class="icon-btn" id="closeModal" aria-label="Kapat">×</button>
       </div>
+      <div id="modalBody"></div>
     </div>
   </div>
 
-  <div id="app-shell" class="app-shell hidden">
-
-  <div class="app-shell">
-    <!-- Üst Başlık & Rol Seçici -->
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-badge">EC</span>
-        <div>
-          <h1>EduCoach</h1>
-          <small id="active-role-label">Öğrenci Paneli</small>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <select id="role-switcher" aria-label="Rol Seç">
-          <option value="student">🎒 Öğrenci (Elif)</option>
-          <option value="teacher">👩‍🏫 Öğretmen (Zeynep)</option>
-          <option value="coach">🧭 Eğitim Koçu (Emre)</option>
-          <option value="parent">👨‍👩‍👧 Veli</option>
-          <option value="admin">🛡️ Yönetici</option>
-        </select>
-      </div>
+  <!-- 1. TANITIM EKRANI -->
+  <section id="landing" class="landing">
+    <header class="landing-header shell">
+      <a class="brand" href="#" aria-label="EduCoach ana sayfa">
+        <span class="brand-mark">E</span>
+        <span><strong>EduCoach</strong><small>Akıllı Eğitim & Özel Ders</small></span>
+      </a>
+      <button class="btn btn-ghost" id="openDemoTop">Giriş Yap / Kayıt Ol</button>
     </header>
 
-    <!-- ANA İÇERİK ALANI -->
-    <main id="main-content" class="content"></main>
-
-    <!-- MOBİL ALT NAVİGASYON BARI -->
-    <nav class="bottom-nav" id="bottom-nav"></nav>
-  </div>
-
-  <!-- MODAL PENCERESİ -->
-  <div id="modal-backdrop" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="modal-title">İşlem</h3>
-        <button id="modal-close" class="icon-btn">✕</button>
+    <main class="hero shell">
+      <div class="hero-copy">
+        <div class="eyebrow">Öğrenci • Veli • Koç • Özel Ders</div>
+        <h1>Eğitim takibi ve özel ders <span>tek ekranda.</span></h1>
+        <p>Program, pomodoro, konu takibi, deneme analizi, soru havuzu ve eğitmen-öğrenci özel ders ilanlarını bir araya getiren mobil eğitim platformu.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="openDemo">Hemen Başla</button>
+          <a class="btn btn-light btn-lg" href="#features">Özelliklere göz at</a>
+        </div>
+        <div class="trust-row">
+          <span>✓ Bulut senkronizasyonu</span>
+          <span>✓ Özel ders ilan & başvuru</span>
+          <span>✓ 5 farklı kullanıcı rolü</span>
+        </div>
       </div>
-      <div id="modal-body"></div>
+
+      <div class="hero-preview" aria-label="Panel önizlemesi">
+        <div class="preview-window">
+          <div class="preview-top"><i></i><i></i><i></i><span>Öğrenci & Koç Paneli</span></div>
+          <div class="preview-body">
+            <div class="preview-side">
+              <b></b><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="preview-content">
+              <div class="preview-heading"><span></span><button></button></div>
+              <div class="preview-cards"><article></article><article></article><article></article></div>
+              <div class="preview-grid"><article class="big"></article><article></article></div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-card floating-a"><strong>%78</strong><span>Haftalık hedef</span></div>
+        <div class="floating-card floating-b"><strong>Özel Ders</strong><span>İlan & Eşleşme</span></div>
+      </div>
+    </main>
+
+    <section id="features" class="features shell">
+      <div class="section-head">
+        <div class="eyebrow">Tek platform, beş farklı rol</div>
+        <h2>Herkesin hayatını kolaylaştıran ekosistem</h2>
+      </div>
+      <div class="feature-grid">
+        <article><span>01</span><h3>Öğrenci</h3><p>Program, görev, pomodoro, deneme analizi ve özel ders başvurusu.</p></article>
+        <article><span>02</span><h3>Veli</h3><p>Çalışma süreleri, koç notları, haftalık raporlar ve eğitmen seçimi.</p></article>
+        <article><span>03</span><h3>Koç / Öğretmen</h3><p>Ödev verme, program hazırlama ve özel ders ilanı yayınlama.</p></article>
+        <article><span>04</span><h3>Yönetici</h3><p>Kullanıcı, paket, ödeme, istatistik ve sistem log yönetimi.</p></article>
+      </div>
+    </section>
+  </section>
+
+  <!-- 2. GİRİŞ / KAYIT OL EKRANI (SUPABASE AUTH) -->
+  <section id="authSection" class="landing hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div class="modal-card" style="max-width:420px;width:100%;margin:auto;">
+      <div class="card-head">
+        <div>
+          <h3 id="authTitle">EduCoach'a Giriş Yap</h3>
+          <p id="authSubtitle">Hesabınla devam et veya yeni hesap oluştur</p>
+        </div>
+        <button class="icon-btn" id="backToLanding" aria-label="Geri">←</button>
+      </div>
+
+      <form id="authForm" style="display:grid;gap:12px;margin-top:12px;">
+        <div id="registerFields" class="hidden" style="display:grid;gap:12px;">
+          <div>
+            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Ad Soyad</label>
+            <input type="text" id="authName" placeholder="Örn: Zeynep Altun" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Hesap Türü (Rol)</label>
+            <select id="authRole" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;background:#fff;">
+              <option value="student">Öğrenci</option>
+              <option value="parent">Veli</option>
+              <option value="coach">Eğitim Koçu</option>
+              <option value="teacher">Özel Ders Öğretmeni</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">E-posta</label>
+          <input type="email" id="authEmail" required placeholder="ornek@email.com" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+        </div>
+
+        <div>
+          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Şifre</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="En az 6 karakter" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;margin-top:6px;">Giriş Yap</button>
+      </form>
+
+      <div style="text-align:center;margin-top:14px;font-size:13px;">
+        <span id="authSwitchText">Hesabın yok mu?</span>
+        <button type="button" id="toggleAuthMode" style="border:0;background:transparent;color:#5b5bd6;font-weight:700;cursor:pointer;">Kayıt Ol</button>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <!-- 3. ANA UYGULAMA PANELİ -->
+  <section id="app" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <a class="brand brand-light" href="#">
+          <span class="brand-mark">E</span>
+          <span><strong>EduCoach</strong><small>Kontrol Merkezi</small></span>
+        </a>
+        <button class="icon-btn close-sidebar" id="closeSidebar" aria-label="Menüyü kapat">×</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="support-card">
+          <div class="support-icon">☁️</div>
+          <div>
+            <strong>Bulut Senkronizasyonu</strong>
+            <small>Supabase Canlı Bağlı</small>
+          </div>
+        </div>
+        <button class="sidebar-exit" id="logoutBtn">← Güvenli Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menüyü aç">☰</button>
+          <div>
+            <small id="todayLabel">Güncel Eğitim Takip Paneli</small>
+            <h2 id="pageTitle">Genel Bakış</h2>
+          </div>
+        </div>
+
+
+          <div class="topbar-actions">
+          <button class="icon-btn notification-btn" id="notificationBtn" aria-label="Bildirimler">🔔<i></i></button>
+          <div class="profile">
+            <div class="avatar" id="userAvatar">EC</div>
+            <div><strong id="userDisplayName">Kullanıcı</strong><small id="profileRole">Hesap</small></div>
+          </div>
+        </div>
+
+          <div class="profile">
+            <div class="avatar" id="userAvatar">EC</div>
+            <div><strong id="userDisplayName">Kullanıcı</strong><small id="profileRole">Hesap</small></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="content"></main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  </section>
 
   <script src="storage.js"></script>
   <script src="app.js"></script>

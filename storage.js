@@ -1,72 +1,123 @@
+const SUPABASE_URL = 'https://uwxuhduvzrkiiainodut.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_d27mAkdiIu5VvSV2BEVFHg_bJTOGT0X';
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const STORAGE_KEY = 'educoach_app_data_v2';
 
 const defaultData = {
-  streak: 7,
-  pomodoroSessions: 3,
-  tasks: [
-    { id: 1, title: 'Türkçe paragraf testi', detail: '40 soru • 50 dakika', tag: 'Türkçe', done: true, assignedBy: 'Öğrenci' },
-    { id: 2, title: 'Üslü ifadeler konu tekrarı', detail: 'Video + 20 soru', tag: 'Matematik', done: true, assignedBy: 'Koç Emre' },
-    { id: 3, title: 'DNA ve genetik kod', detail: '30 soru • 40 dakika', tag: 'Fen', done: false, assignedBy: 'Koç Emre' },
-    { id: 4, title: 'İngilizce Unit 2 kelime', detail: '15 dakika tekrar', tag: 'İngilizce', done: false, assignedBy: 'Öğrenci' }
-  ],
+  tasks: [],
   exams: [
-    { id: 1, name: 'LGS Prova 5', date: '10 Tem', total: 35.5, score: 342 },
-    { id: 2, name: 'Kurum Geneli 6', date: '18 Tem', total: 38.0, score: 356 },
-    { id: 3, name: 'LGS Prova 7', date: '26 Tem', total: 40.25, score: 371 },
-    { id: 4, name: 'LGS Prova 8', date: '4 Ağu', total: 43.5, score: 392 }
+    { id: 1, name: 'LGS Prova 8', date: '4 Ağu 2026', tr: 17.75, mat: 8.25, fen: 12.50, total: 42.50, score: 386, diff: '+3,25', tone: 'green' },
+    { id: 2, name: 'Kurum Geneli 7', date: '28 Tem 2026', tr: 16.50, mat: 7.00, fen: 11.75, total: 39.25, score: 362, diff: '+1,75', tone: 'green' }
   ],
-  tutoringListings: [
-    {
-      id: 101,
-      teacher: 'Zeynep Altun',
-      subject: 'Matematik & Geometri',
-      level: 'İlkokul & Ortaokul (LGS)',
-      mode: 'Online / İstanbul Yüz Yüze',
-      price: '₺650 / saat',
-      bio: 'Yeni nesil soru çözümü, temel kavram oturtma ve haftalık ödev takibi.'
-    },
-    {
-      id: 102,
-      teacher: 'Mert Kaya',
-      subject: 'Fen Bilimleri',
-      level: '8. Sınıf LGS',
-      mode: 'Online',
-      price: '₺600 / saat',
-      bio: 'Deney temelli konu anlatımı ve LGS çıkmış soru analizi.'
-    },
-    {
-      id: 103,
-      teacher: 'Selin Arslan',
-      subject: 'Türkçe & Paragraf',
-      level: '7-8. Sınıf',
-      mode: 'İstanbul Yüz Yüze',
-      price: '₺550 / saat',
-      bio: 'Hızlı okuma, sözel mantık ve paragraf taktikleri.'
-    }
-  ],
-  applications: [
-    { id: 501, listingId: 101, studentName: 'Elif Yılmaz', subject: 'Matematik & Geometri', teacher: 'Zeynep Altun', note: 'Haftada 2 gün LGS yeni nesil soru çözümü istiyorum.', status: 'Beklemede', date: 'Bugün' }
+  tutoringListings: [],
+  tutoringRequests: [],
+  messages: [],
+  coachNotes: [
+    { id: 1, date: '6 Ağustos 2026', text: 'Bu hafta matematik çalışmalarında daha istikrarlı. Problem sorularında süre yönetimine ağırlık verilmeli.' }
   ]
 };
 
-function loadAppData() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      saveAppData(defaultData);
+const DB = {
+  currentUser: null,
+  currentProfile: null,
+
+  load() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        this.save(defaultData);
+        return JSON.parse(JSON.stringify(defaultData));
+      }
+      return { ...defaultData, ...JSON.parse(raw) };
+    } catch {
       return JSON.parse(JSON.stringify(defaultData));
     }
-    return JSON.parse(raw);
-  } catch (e) {
-    return JSON.parse(JSON.stringify(defaultData));
+  },
+  save(data) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      console.warn('Depolama yazılamadı:', e);
+    }
+  },
+
+  async fetchCloudData() {
+    const data = this.load();
+    const uid = this.currentUser?.id;
+
+    // 1. Kullanıcının kendi yaptığı başvuruları çek (applied durumu için)
+    let myAppliedListingIds = [];
+    if (uid) {
+      const { data: myReqs } = await supabaseClient
+        .from('tutoring_requests')
+        .select('listing_id')
+        .eq('student_id', uid);
+      if (myReqs) myAppliedListingIds = myReqs.map(r => r.listing_id);
+
+      // Eğitmense bana gelen başvuruları çek
+      const { data: incomingReqs } = await supabaseClient
+        .from('tutoring_requests')
+        .select('*')
+        .eq('teacher_id', uid)
+        .order('created_at', { ascending: false });
+      if (incomingReqs) data.tutoringRequests = incomingReqs;
+    }
+
+    // 2. Özel ders ilanlarını buluttan çek
+    const { data: listings, error: listErr } = await supabaseClient
+      .from('tutoring_listings')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (!listErr && listings) {
+      data.tutoringListings = listings.map(item => ({
+        id: item.id,
+        teacherId: item.teacher_id,
+        teacher: item.teacher_name,
+        role: 'Eğitmen',
+        subject: item.subject,
+        level: item.grade_level,
+        mode: item.location_type,
+        price: `₺${item.hourly_rate} / saat`,
+        bio: item.description || '',
+        applied: myAppliedListingIds.includes(item.id)
+      }));
+    }
+
+    // 3. Görevleri buluttan çek
+    if (uid) {
+      const { data: tasks, error: taskErr } = await supabaseClient
+        .from('tasks')
+        .select('*')
+        .eq('student_id', uid)
+        .order('created_at', { ascending: false });
+
+      if (!taskErr && tasks) {
+        data.tasks = tasks.map(t => ({
+          id: t.id,
+          title: t.title,
+          detail: t.due_date ? `Son tarih: ${t.due_date}` : 'Günlük hedef',
+          tag: t.subject || 'Genel',
+          done: t.is_completed,
+          day: 'today'
+        }));
+      }
+
+      // 4. Canlı mesajları çek (gönderen veya alıcı ben isem)
+      const { data: msgs, error: msgErr } = await supabaseClient
+        .from('messages')
+        .select('*')
+        .or(`sender_id.eq.${uid},receiver_id.eq.${uid}`)
+        .order('created_at', { ascending: true });
+
+      if (!msgErr && msgs) {
+        data.messages = msgs;
+      }
+    }
+
+    this.save(data);
+    return data;
   }
-}
-
-function saveAppData(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
-function resetAppData() {
-  localStorage.removeItem(STORAGE_KEY);
-  return loadAppData();
-}
+};
