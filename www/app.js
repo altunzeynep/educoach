@@ -48,6 +48,7 @@ const menuConfig = {
     ['tasks', '✓', 'Görevlerim'],
     ['pomodoro', '◷', 'Pomodoro'],
     ['exams', '▥', 'Deneme Sonuçları'],
+    ['mistake-book', '✎', 'Yanlış Soru Defteri'],
     ['Özel Ders & İletişim'],
     ['tutoring', '★', 'Özel Ders Bul', 'Canlı'],
     ['questions', '?', 'Soru Havuzu'],
@@ -99,6 +100,76 @@ const menuConfig = {
   ]
 };
 
+// --- ÇEVRİMDIŞI (OFFLINE) DURUM İZLEYİCİ ---
+function updateNetworkBanner() {
+  let banner = document.getElementById('offlineBanner');
+  if (!navigator.onLine) {
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'offlineBanner';
+      banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#d63031;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:6px 12px;';
+      banner.textContent = '⚠ Çevrimdışı Mod — İnternet bağlantısı yok, veriler yerel önbellekten okunuyor.';
+      document.body.prepend(banner);
+    }
+  } else if (banner) {
+    banner.remove();
+  }
+}
+window.addEventListener('online', () => { updateNetworkBanner(); showToast('İnternet bağlantısı yeniden kuruldu.'); });
+window.addEventListener('offline', updateNetworkBanner);
+updateNetworkBanner();
+
+// --- YARDIMCI HESAPLAMALAR (STREAK & 4 YANLIŞ 1 DOĞRU) ---
+function calculateStudyStreak(sessions) {
+  if (!sessions || !sessions.length) return 0;
+  const uniqueDays = [...new Set(
+    sessions.map(s => new Date(s.created_at).toISOString().slice(0, 10))
+  )].sort().reverse();
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  if (uniqueDays[0] !== todayStr && uniqueDays[0] !== yesterdayStr) return 0;
+
+  let streak = 1;
+  for (let i = 0; i < uniqueDays.length - 1; i++) {
+    const curr = new Date(uniqueDays[i]);
+    const prev = new Date(uniqueDays[i + 1]);
+    const diffDays = Math.round((curr - prev) / 86400000);
+    if (diffDays === 1) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function getWeeklyMinutes(sessions) {
+  if (!sessions || !sessions.length) return 0;
+  const weekAgo = Date.now() - 7 * 86400000;
+  return sessions
+    .filter(s => new Date(s.created_at).getTime() >= weekAgo)
+    .reduce((acc, s) => acc + Number(s.minutes || 0), 0);
+}
+
+function validateAndCalcNet(correct, wrong, maxQuestions, label) {
+  const c = Number(correct || 0);
+  const w = Number(wrong || 0);
+  if (c < 0 || w < 0) return { error: `${label} için negatif soru sayısı girilemez.` };
+  if (c + w > maxQuestions) return { error: `${label} en fazla ${maxQuestions} soru olabilir (Girilen: ${c + w}).` };
+  const net = +(c - w / 4).toFixed(2);
+  return { net };
+}
+
+function getMistakeBook() {
+  try {
+    return JSON.parse(localStorage.getItem('educoach_mistakes_' + (DB.currentUser?.id || 'guest')) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveMistakeBook(list) {
+  localStorage.setItem('educoach_mistakes_' + (DB.currentUser?.id || 'guest'), JSON.stringify(list));
+}
+
 function formatStudyTime(totalMinutes) {
   const mins = Number(totalMinutes || 0);
   if (mins <= 0) return '0 dk';
@@ -111,7 +182,7 @@ function showToast(message) {
   toast.textContent = message;
   toast.classList.add('show');
   clearTimeout(showToast.t);
-  showToast.t = setTimeout(() => toast.classList.remove('show'), 2800);
+  showToast.t = setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
 function openModal(title, subtitle, html) {
@@ -139,12 +210,44 @@ function showLandingScreen() {
   landing.classList.remove('hidden');
 }
 
+function closeSidebar() {
+  sidebar.classList.remove('open');
+  sidebarOverlay.classList.remove('show');
+}
+
 async function fetchQuestionsPool() {
   const { data, error } = await supabaseClient
     .from('questions_pool')
     .select('*')
     .order('created_at', { ascending: false });
   return !error && data ? data : [];
+}
+
+async function syncParentApprovalLinks(userId) {
+  if (state.role === 'student') {
+    const { data: pendingLinks } = await supabaseClient
+      .from('parent_student_links')
+      .select('*')
+      .eq('student_id', userId)
+      .eq('status', 'pending');
+    db.pendingParentLinks = pendingLinks || [];
+  } else if (state.role === 'parent') {
+    const { data: allLinks } = await supabaseClient
+      .from('parent_student_links')
+      .select('*')
+      .eq('parent_id', userId);
+    const links = allLinks || [];
+    db.pendingApprovalStudents = links.filter(l => l.status === 'pending');
+    const approvedLinks = links.filter(l => l.status !== 'pending');
+    db.linkedStudents = approvedLinks.map(l => ({ id: l.student_id, name: l.student_name }));
+    if (db.linkedStudents.length > 0 && !db.linkedStudents.some(s => s.id === db.activeStudentId)) {
+      db.activeStudentId = db.linkedStudents[0].id;
+      db.activeStudentName = db.linkedStudents[0].name;
+    } else if (db.linkedStudents.length === 0) {
+      db.activeStudentId = null;
+      db.activeStudentName = null;
+    }
+  }
 }
 
 async function enterAppWithUser(user) {
@@ -165,8 +268,14 @@ async function enterAppWithUser(user) {
     state.userName = user.user_metadata?.full_name || user.email.split('@')[0];
   }
 
+  // Güvenlik: Admin rolü yalnızca profilde admin tanımlıysa geçerli
+  if (state.role === 'admin' && profile?.role !== 'admin') {
+    state.role = 'student';
+  }
+
   db = await DB.fetchCloudData();
   db.questions = await fetchQuestionsPool();
+  await syncParentApprovalLinks(user.id);
 
   if (db.approvedStudents?.length > 0 && !state.selectedManagedStudentId) {
     state.selectedManagedStudentId = db.approvedStudents[0].id;
@@ -191,7 +300,25 @@ async function enterAppWithUser(user) {
   }
 })();
 
-// --- AUTH FORM ---
+// --- LANDING & AUTH & SIDEBAR EVENTS ---
+document.getElementById('openDemoTop')?.addEventListener('click', showAuthScreen);
+document.getElementById('openDemo')?.addEventListener('click', showAuthScreen);
+document.getElementById('backToLanding')?.addEventListener('click', showLandingScreen);
+document.getElementById('closeModal')?.addEventListener('click', closeModal);
+modalBackdrop?.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+document.getElementById('menuBtn')?.addEventListener('click', () => { sidebar.classList.add('open'); sidebarOverlay.classList.add('show'); });
+document.getElementById('closeSidebar')?.addEventListener('click', closeSidebar);
+sidebarOverlay?.addEventListener('click', closeSidebar);
+document.getElementById('notificationBtn')?.addEventListener('click', () => {
+  if (state.role === 'student' && db.pendingParentLinks?.length > 0) {
+    state.page = 'dashboard';
+    renderApp();
+    showToast(`${db.pendingParentLinks.length} adet bekleyen veli bağlantı isteğiniz var.`);
+  } else {
+    showToast('Tüm bildirimleriniz güncel.');
+  }
+});
+
 const toggleAuthModeBtn = document.getElementById('toggleAuthMode');
 const registerFields = document.getElementById('registerFields');
 const authTitle = document.getElementById('authTitle');
@@ -230,7 +357,8 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
   try {
     if (isRegisterMode) {
       const fullName = document.getElementById('authName').value.trim();
-      const role = document.getElementById('authRole').value;
+      let role = document.getElementById('authRole').value;
+      if (role === 'admin') role = 'student';
       if (!fullName) {
         showToast('Lütfen Ad Soyad girin.');
         return;
@@ -287,8 +415,9 @@ function renderNav() {
   sidebarNav.innerHTML = items.map(item => {
     if (item.length === 1) return `<div class="nav-label">${item[0]}</div>`;
     const [id, icon, label, badge] = item;
-    const dynamicBadge = (id === 'tutoring' && db.tutoringRequests.length > 0 && (state.role === 'teacher' || state.role === 'coach'))
-      ? `${db.tutoringRequests.length} Talep`
+    const pendingReqs = (db.tutoringRequests || []).filter(r => r.status !== 'Onaylandı' && r.status !== 'Reddedildi').length;
+    const dynamicBadge = (id === 'tutoring' && pendingReqs > 0 && (state.role === 'teacher' || state.role === 'coach'))
+      ? `${pendingReqs} Talep`
       : badge;
     return `<button class="nav-item ${state.page === id ? 'active' : ''}" data-page="${id}"><span class="nav-icon">${icon}</span><span>${label}</span>${dynamicBadge ? `<span class="nav-badge">${dynamicBadge}</span>` : ''}</button>`;
   }).join('');
@@ -320,31 +449,58 @@ const stat = (icon, tone, label, value, detail, negative = '') => `
 const progressRow = (name, percent, extra, tone = '') => `
   <div class="progress-row"><div class="progress-row-top"><strong>${name}</strong><span>${extra || percent + '%'}</span></div><div class="progress ${tone}"><span style="width:${percent}%"></span></div></div>`;
 
-// --- ÖĞRENCİ PANELİ ---
+// --- ÖĞRENCİ PANELİ (VELİ ONAY BİLDİRİMİ + STREAK + HAFTALIK HEDEF) ---
 const studentDashboard = () => {
   const todayTasks = db.tasks;
   const doneCount = todayTasks.filter(t => t.done).length;
   const pct = todayTasks.length ? Math.round((doneCount / todayTasks.length) * 100) : 0;
   const lastExam = db.exams[0] || { total: 0, diff: '+0,00' };
   const firstName = state.userName.split(' ')[0];
+  const streak = calculateStudyStreak(db.studySessions);
+  const weeklyMins = getWeeklyMinutes(db.studySessions);
+  const weeklyTarget = 600; // Haftalık 10 saat hedef
+  const weeklyPct = Math.min(100, Math.round((weeklyMins / weeklyTarget) * 100));
+
+  const pendingParentBanner = (db.pendingParentLinks && db.pendingParentLinks.length > 0) ? `
+    <article class="card" style="margin-bottom:18px;border:2px solid #5b5bd6;background:#f7f7ff;">
+      <div class="card-head" style="margin-bottom:8px">
+        <div>
+          <h3>🔔 Veli Bağlantı İsteği</h3>
+          <p>Onayladığınızda veliniz çalışma sürelerinizi, görevlerinizi ve deneme netlerinizi canlı takip edebilir.</p>
+        </div>
+        <span class="pill purple">${db.pendingParentLinks.length} İstek</span>
+      </div>
+      ${db.pendingParentLinks.map(req => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#fff;border-radius:12px;border:1px solid var(--line);margin-top:8px;">
+          <strong>${req.parent_name || 'Bir Veli'} hesabınızı takip etmek istiyor</strong>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" style="padding:6px 14px;font-size:12px" data-approve-parent="${req.id}">✓ Onayla</button>
+            <button class="btn btn-light" style="padding:6px 14px;font-size:12px;color:#d63031" data-reject-parent="${req.id}">✕ Reddet</button>
+          </div>
+        </div>
+      `).join('')}
+    </article>` : '';
 
   return `
   ${intro(`Merhaba ${firstName} 👋`, 'Çalışma süren, görevlerin ve deneme netlerin bulut hesabınla canlı senkronize edilir.', '<button class="btn btn-light" data-page-go="tutoring">★ Özel Ders Bul</button><button class="btn btn-primary" data-action="new-task">+ Yeni görev</button>')}
+  ${pendingParentBanner}
   <section class="grid grid-4">
-    ${stat('◷', 'purple', 'Toplam Pomodoro Süresi', formatStudyTime(db.studyMinutes), `${db.studySessions.length} oturum tamamlandı`)}
+    ${stat('🔥', 'orange', 'Çalışma Serisi (Streak)', `${streak} Gün`, streak > 0 ? 'Harika gidiyorsun!' : 'Bugün ilk oturumu başlat')}
+    ${stat('◷', 'purple', 'Toplam Pomodoro Süresi', formatStudyTime(db.studyMinutes), `Bu hafta: ${formatStudyTime(weeklyMins)}`)}
     ${stat('✓', 'green', 'Tamamlanan Görev', `${doneCount} / ${todayTasks.length}`, `${Math.max(0, todayTasks.length - doneCount)} görev kaldı`)}
-    ${stat('▥', 'orange', 'Son Deneme Neti', `${String(lastExam.total).replace('.', ',')} net`, `${lastExam.diff} değişim`)}
-    ${stat('★', 'blue', 'Canlı Özel Ders İlanı', `${db.tutoringListings.length} aktif`, 'Eğitmenlerle eşleş')}
+    ${stat('▥', 'blue', 'Son Deneme Neti', `${String(lastExam.total).replace('.', ',')} net`, `${lastExam.diff} değişim`)}
   </section>
   <section class="grid dashboard-layout" style="margin-top:18px">
     <div class="grid">
       <article class="card hero-card">
-        <div class="card-head"><div><h3>Canlı Çalışma Durumu</h3><p>Supabase Bulut Senkronizasyonu • ${todayTasks.length} görev</p></div><span class="pill" style="background:rgba(255,255,255,.16);color:#fff">%${pct} tamamlandı</span></div>
+        <div class="card-head"><div><h3>Haftalık Odak Hedefi</h3><p>${weeklyMins} / ${weeklyTarget} dk • %${weeklyPct} tamamlandı</p></div><span class="pill" style="background:rgba(255,255,255,.16);color:#fff">🔥 ${streak} Gün Seri</span></div>
         <h2 style="margin:4px 0 8px;font-size:24px">Velin ve koçun ilerlemeni anlık takip edebilir.</h2>
-        <p style="max-width:570px;line-height:1.6;font-size:12px">Tamamladığın görevler, Pomodoro oturumların ve deneme sonuçların bulut hesabına kaydedilir.</p>
+        <div style="background:rgba(255,255,255,.22);height:8px;border-radius:99px;overflow:hidden;margin:10px 0 12px;">
+          <div style="width:${weeklyPct}%;height:100%;background:#fff;border-radius:99px;"></div>
+        </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
           <button class="btn" data-action="add-exam">+ Deneme Sonucu Gir</button>
-          <button class="btn" style="background:rgba(255,255,255,.18);color:#fff" data-page-go="tutoring">Özel Ders İlanları</button>
+          <button class="btn" style="background:rgba(255,255,255,.18);color:#fff" data-page-go="mistake-book">✎ Yanlış Soru Defteri</button>
         </div>
       </article>
       <article class="card">
@@ -376,38 +532,51 @@ const studentDashboard = () => {
   </section>`;
 };
 
-// --- VELİ PANELİ (ÖĞRENCİ BAĞLAMA + CANLI TAKİP) ---
+// --- VELİ PANELİ (ONAY KONTROLÜ + HAFTALIK KARNE YAZDIRMA) ---
 const parentDashboard = () => {
-  const hasStudent = db.linkedStudents && db.linkedStudents.length > 0;
+  const hasApprovedStudent = db.linkedStudents && db.linkedStudents.length > 0;
+  const pendingList = db.pendingApprovalStudents || [];
   const doneCount = db.tasks.filter(t => t.done).length;
   const lastExam = db.exams[0] || null;
+  const streak = calculateStudyStreak(db.studySessions);
 
-  const studentSelectorHtml = hasStudent ? `
+  const pendingInfoHtml = pendingList.length > 0 ? `
+    <article class="card" style="margin-bottom:18px;border:1px solid #ffd8a8;background:#fff9f0;">
+      <div class="card-head" style="margin-bottom:6px">
+        <div><h3>⏳ Öğrenci Onayı Bekleyen İstekler</h3><p>Öğrenci kendi panelinden onay verdiğinde verileri otomatik açılacaktır.</p></div>
+      </div>
+      ${pendingList.map(p => `<div style="font-size:12px;padding:6px 0;">• <strong>${p.student_name}</strong> — <span class="pill orange">Onay Bekliyor</span></div>`).join('')}
+    </article>` : '';
+
+  const studentSelectorHtml = hasApprovedStudent ? `
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;background:#fff;padding:12px 16px;border-radius:16px;border:1px solid var(--line);">
-      <span style="font-size:12px;font-weight:700;color:var(--muted);">Takip Edilen Öğrenci:</span>
+      <span style="font-size:12px;font-weight:700;color:var(--muted);">Onaylı Öğrenci:</span>
       <select id="parentStudentSelect" style="padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-weight:700;">
         ${db.linkedStudents.map(s => `<option value="${s.id}" ${s.id === db.activeStudentId ? 'selected' : ''}>${s.name}</option>`).join('')}
       </select>
-      <button class="btn btn-light" style="padding:7px 12px;font-size:12px" id="refreshParentDataBtn">↻ Verileri Yenile</button>
-      <button class="btn btn-primary" style="padding:7px 12px;font-size:12px;margin-left:auto" data-action="link-student">+ Başka Öğrenci Bağla</button>
+      <button class="btn btn-light" style="padding:7px 12px;font-size:12px" id="refreshParentDataBtn">↻ Yenile</button>
+      <button class="btn btn-light" style="padding:7px 12px;font-size:12px" data-action="export-report">📄 Haftalık Karne / PDF</button>
+      <button class="btn btn-primary" style="padding:7px 12px;font-size:12px;margin-left:auto" data-action="link-student">+ Öğrenci Bağla</button>
     </div>` : '';
 
-  if (!hasStudent) {
+  if (!hasApprovedStudent) {
     return `
-    ${intro('Veli Takip Paneli', 'Öğrencinizin e-posta adresini bağlayarak Pomodoro çalışma süresini, deneme netlerini ve koç notlarını canlı izleyin.', '<button class="btn btn-primary" data-action="link-student">+ Öğrenci Bağla</button>')}
+    ${intro('Veli Takip Paneli', 'Öğrencinizin e-posta adresini bağlayarak onay sonrası Pomodoro süresini, deneme netlerini ve koç notlarını izleyin.', '<button class="btn btn-primary" data-action="link-student">+ Öğrenci Bağla</button>')}
+    ${pendingInfoHtml}
     <article class="card empty-state">
       <div class="empty-icon">♙</div>
-      <h3>Henüz bağlı bir öğrenci hesabınız yok</h3>
-      <p>Öğrencinizin EduCoach'a kayıt olduğu e-posta adresini girerek hesabını bağlayın; tüm çalışma verileri otomatik olarak bu ekrana yansıyacaktır.</p>
-      <button class="btn btn-primary" data-action="link-student">+ Öğrenci E-Postası ile Bağla</button>
+      <h3>Henüz onaylanmış bir öğrenci hesabınız yok</h3>
+      <p>Öğrencinizin EduCoach'a kayıt olduğu e-posta adresini girerek bağlantı isteği gönderin; öğrenci onayladığında tüm verileri bu ekrana yansıyacaktır.</p>
+      <button class="btn btn-primary" data-action="link-student">+ Öğrenci E-Postası ile İstek Gönder</button>
     </article>`;
   }
 
   return `
   ${intro(`${db.activeStudentName} — Canlı Gelişim Özeti`, 'Öğrencinizin Pomodoro süreleri, görevleri, deneme sonuçları ve öğretmen/koç notları.', '<button class="btn btn-light" data-page-go="tutoring">★ Özel Ders İlanları</button>')}
+  ${pendingInfoHtml}
   ${studentSelectorHtml}
   <section class="grid grid-4">
-    ${stat('◷', 'purple', 'Toplam Çalışma (Pomodoro)', formatStudyTime(db.studyMinutes), `${db.studySessions.length} odak oturumu`)}
+    ${stat('◷', 'purple', 'Toplam Çalışma (Pomodoro)', formatStudyTime(db.studyMinutes), `🔥 ${streak} günlük seri`)}
     ${stat('✓', 'green', 'Görev Tamamlama', `${doneCount} / ${db.tasks.length}`, db.tasks.length ? `%${Math.round((doneCount / db.tasks.length) * 100)} başarı` : 'Henüz görev yok')}
     ${stat('▥', 'orange', 'Son Deneme Neti', lastExam ? `${String(lastExam.total).replace('.', ',')} net` : 'Girilmedi', lastExam ? `${lastExam.name} (${lastExam.diff})` : 'Sonuç bekleniyor')}
     ${stat('✎', 'blue', 'Koç & Öğretmen Notu', `${db.coachNotes.length} not`, 'Canlı değerlendirme')}
@@ -446,11 +615,13 @@ const parentDashboard = () => {
 };
 
 // --- KOÇ & ÖĞRETMEN PANELİ ---
-const coachDashboard = () => `
+const coachDashboard = () => {
+  const pendingReqs = (db.tutoringRequests || []).filter(r => r.status !== 'Onaylandı' && r.status !== 'Reddedildi');
+  return `
   ${intro(`Hoş geldin ${state.userName} 👋`, 'Özel ders ilanlarını yayınla, gelen talepleri onayla ve öğrencilerine ödev/deneme/not gir.', '<button class="btn btn-light" data-action="new-tutoring">★ Özel Ders İlanı Ver</button><button class="btn btn-primary" data-page-go="assignments">+ Öğrenciye Ödev / Deneme Gir</button>')}
   <section class="grid grid-4">
     ${stat('♙', 'purple', 'Onaylı Öğrencilerim', `${db.approvedStudents.length}`, 'Aktif takip edilen')}
-    ${stat('★', 'green', 'Gelen Başvurular', `${db.tutoringRequests.length}`, 'Canlı talepler')}
+    ${stat('★', 'green', 'Bekleyen Başvurular', `${pendingReqs.length}`, 'Onay bekleyen talep')}
     ${stat('?', 'orange', 'Soru Havuzu', `${(db.questions || []).filter(q => !q.answer_text).length} bekliyor`, 'Çözüm bekleyen soru')}
     ${stat('✉', 'blue', 'Canlı Mesajlar', `${db.messages.length}`, 'Veli & öğrenci iletişimi')}
   </section>
@@ -479,6 +650,7 @@ const coachDashboard = () => `
         </div>`).join('') : '<p style="font-size:12px;color:var(--muted)">Henüz not eklenmedi.</p>'}
     </article>
   </section>`;
+};
 
 const adminDashboard = () => `
   ${intro('Yönetim Paneli', 'Platformun canlı veritabanı ve kullanım özetini izle.', '<button class="btn btn-primary" data-page-go="tutoring">★ İlanları Yönet</button>')}
@@ -501,17 +673,20 @@ const tutoringPage = () => {
   const incomingRequestsHtml = (canPost && db.tutoringRequests.length > 0) ? `
     <article class="card" style="margin-bottom:18px;border:1px solid #d4d4ff;">
       <div class="card-head">
-        <div><h3>Gelen Özel Ders Talepleri (${db.tutoringRequests.length})</h3><p>Onayladığınız öğrenciler doğrudan Öğrencilerim listenize eklenir</p></div>
+        <div><h3>Gelen Özel Ders Talepleri (${db.tutoringRequests.length})</h3><p>Onayladığınız öğrenciler doğrudan Öğrencilerim listenize eklenir; reddedilenler kapatılır</p></div>
         <span class="pill purple">Canlı</span>
       </div>
       <div class="table-wrap"><table class="data-table"><thead><tr><th>Öğrenci / Veli</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody>
       ${db.tutoringRequests.map(req => `
         <tr>
           <td><strong>${req.student_name}</strong></td>
-          <td><span class="pill ${req.status === 'Onaylandı' ? 'green' : 'orange'}">${req.status}</span></td>
+          <td><span class="pill ${req.status === 'Onaylandı' ? 'green' : req.status === 'Reddedildi' ? 'red' : 'orange'}">${req.status}</span></td>
           <td style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${req.status !== 'Onaylandı' ? `<button class="btn btn-primary" style="padding:6px 12px;font-size:12px" data-approve-req="${req.id}">✓ Onayla</button>` : ''}
-            <button class="btn btn-light" style="padding:6px 12px;font-size:12px" data-chat-with="${req.student_id}" data-chat-name="${req.student_name}">✉ Mesaj At</button>
+            ${req.status === 'Bekliyor' ? `
+              <button class="btn btn-primary" style="padding:6px 12px;font-size:12px" data-approve-req="${req.id}">✓ Onayla</button>
+              <button class="btn btn-light" style="padding:6px 12px;font-size:12px;color:#d63031" data-reject-req="${req.id}">✕ Reddet</button>
+            ` : ''}
+            ${req.status === 'Onaylandı' ? `<button class="btn btn-light" style="padding:6px 12px;font-size:12px" data-chat-with="${req.student_id}" data-chat-name="${req.student_name}">✉ Mesaj At</button>` : ''}
           </td>
         </tr>`).join('')}
       </tbody></table></div>
@@ -613,6 +788,36 @@ const tasksPage = () => {
   </section>`;
 };
 
+// --- YENİ ÖZELLİK: YANLIŞ SORU DEFTERİ (HATA ANALİZİ) ---
+const mistakeBookPage = () => {
+  const mistakes = getMistakeBook();
+  const solvedCount = mistakes.filter(m => m.solved).length;
+  return `
+  ${intro('Yanlış Soru Defteri (Hata Analizi)', 'Denemelerde veya testlerde yanlış yaptığın soruları konu etiketiyle kaydet ve tekrar çözerek kapat.')}
+  <section class="grid dashboard-layout">
+    <article class="card">
+      <div class="card-head"><div><h3>Yeni Hata Kaydı Ekle</h3><p>Ders ve konu bazlı zayıf noktalarını takip et</p></div></div>
+      <div class="form-grid">
+        <div class="field"><label>Ders</label><select id="mBookSubject"><option>Matematik</option><option>Türkçe</option><option>Fen Bilimleri</option><option>İngilizce</option><option>Sosyal Bilimler</option></select></div>
+        <div class="field"><label>Konu Etiketi *</label><input id="mBookTopic" placeholder="Örn. Problemler / Paragraf"></div>
+        <div class="field full"><label>Hata Nedeni / Soru Notu *</label><textarea id="mBookNote" placeholder="Örn. İşlem hatası yapıldı, formül unutuldu..."></textarea></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px;width:100%" id="addMistakeBtn">+ Yanlış Defterine Ekle</button>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h3>Kayıtlı Yanlışlar (${mistakes.length})</h3><p>${solvedCount} soru tekrar çözülüp kapatıldı</p></div><span class="pill green">%${mistakes.length ? Math.round((solvedCount / mistakes.length) * 100) : 0} Telafi</span></div>
+      ${mistakes.length ? `<div class="grid">${mistakes.map(item => `
+        <div style="padding:12px;border:1px solid var(--line);border-radius:14px;background:${item.solved ? '#f6fff9' : '#fff'};">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <div><span class="pill purple">${item.subject}</span> <strong style="font-size:12px;margin-left:4px">${item.topic}</strong></div>
+            <button class="btn ${item.solved ? 'btn-light' : 'btn-primary'}" style="padding:4px 10px;font-size:11px" data-toggle-mistake="${item.id}">${item.solved ? '✓ Tekrar Çözüldü' : 'Çözüldü İşaretle'}</button>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:0;line-height:1.5">${item.note}</p>
+        </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Henüz yanlış soru kaydı eklemediniz.</p>'}
+    </article>
+  </section>`;
+};
+
 const examsPage = () => {
   const isParent = state.role === 'parent';
   const normalizedExams = (db.exams || []).map(e => {
@@ -631,8 +836,8 @@ const examsPage = () => {
   return `
   ${intro(
     isParent ? `${db.activeStudentName || 'Öğrenci'} — Deneme Sonuçları` : 'Deneme Sonuçları',
-    'Netlerini, puanını ve ders bazlı gelişimini bulut veritabanından incele.',
-    !isParent ? '<button class="btn btn-primary" data-action="add-exam">+ Sonuç ekle</button>' : ''
+    '4 yanlış 1 doğruyu götürür kuralıyla otomatik hesaplanan netlerini incele.',
+    !isParent ? '<button class="btn btn-primary" data-action="add-exam">+ Sonuç ekle</button>' : '<button class="btn btn-light" data-action="export-report">📄 Haftalık Karne / PDF</button>'
   )}
   <section class="grid grid-4">
     ${stat('▥', 'purple', 'Son toplam net', String(latest.total).replace('.', ','), `${latest.diff} net değişim`)}
@@ -745,7 +950,7 @@ const coachNotesPage = () => {
         </select>
       </div>
       <div class="field"><label>Gelişim Notu</label><textarea id="newNoteInput" placeholder="Öğrencinin haftalık performansı ve önerilerinizi yazın..."></textarea></div>
-      <button class="btn btn-primary" style="width:100%;margin-top:14px" id="saveNoteBtn">Buluta Kaydet</button>
+      <button class="btn btn-primary" style="width:100%;margin-top:14px" id="saveNoteBtn" ${!db.approvedStudents.length ? 'disabled' : ''}>Buluta Kaydet</button>
     </article>` : ''}
   </section>`;
 };
@@ -833,7 +1038,7 @@ const studentsPage = () => `
 const assignmentsPage = () => {
   const hasStudents = db.approvedStudents.length > 0;
   return `
-  ${intro('Öğrenciye Ödev & Deneme Sonucu Gir', 'Atadığınız ödevler ve girdiğiniz deneme netleri öğrencinin ve velisinin paneline anında düşer.')}
+  ${intro('Öğrenciye Ödev & Deneme Sonucu Gir', 'Atadığınız ödevler ve girdiğiniz deneme netleri (4 yanlış 1 doğruyu götürür kuralıyla) öğrencinin ve velisinin paneline anında düşer.')}
   <section class="grid grid-2">
     <article class="card">
       <div class="card-head"><div><h3>Öğrenciye Görev / Ödev Ata</h3><p>Supabase Tasks tablosuna kaydedilir</p></div></div>
@@ -852,7 +1057,7 @@ const assignmentsPage = () => {
     </article>
 
     <article class="card">
-      <div class="card-head"><div><h3>Öğrenci Adına Deneme Sonucu Gir</h3><p>Veli ve öğrenci paneline canlı yansır</p></div></div>
+      <div class="card-head"><div><h3>Öğrenci Adına Deneme Sonucu Gir</h3><p>Doğru ve yanlış sayısından otomatik net hesaplanır</p></div></div>
       <div class="form-grid">
         <div class="field full">
           <label>Öğrenci Seçin *</label>
@@ -861,10 +1066,12 @@ const assignmentsPage = () => {
           </select>
         </div>
         <div class="field full"><label>Deneme Adı *</label><input id="coachExamName" placeholder="Örn. Kurum Geneli Deneme 4"></div>
-        <div class="field"><label>Türkçe Neti</label><input type="number" step="0.25" id="coachExamTr" value="18"></div>
-        <div class="field"><label>Matematik Neti</label><input type="number" step="0.25" id="coachExamMat" value="14"></div>
-        <div class="field"><label>Fen Neti</label><input type="number" step="0.25" id="coachExamFen" value="16"></div>
-        <div class="field"><label>Tahmini Puan</label><input type="number" id="coachExamScore" value="425"></div>
+        <div class="field"><label>Türkçe Doğru (Max 40)</label><input type="number" min="0" max="40" id="coachTrC" value="28"></div>
+        <div class="field"><label>Türkçe Yanlış</label><input type="number" min="0" max="40" id="coachTrW" value="4"></div>
+        <div class="field"><label>Matematik Doğru (Max 40)</label><input type="number" min="0" max="40" id="coachMatC" value="22"></div>
+        <div class="field"><label>Matematik Yanlış</label><input type="number" min="0" max="40" id="coachMatW" value="4"></div>
+        <div class="field"><label>Fen Doğru (Max 20)</label><input type="number" min="0" max="20" id="coachFenC" value="15"></div>
+        <div class="field"><label>Fen Yanlış</label><input type="number" min="0" max="20" id="coachFenW" value="2"></div>
       </div>
       <button class="btn btn-primary" style="margin-top:14px;width:100%" id="saveCoachExamBtn" ${!hasStudents ? 'disabled' : ''}>Deneme Sonucunu Kaydet</button>
     </article>
@@ -877,6 +1084,7 @@ const pageRegistry = {
   tasks: { title: 'Görevlerim', render: tasksPage },
   pomodoro: { title: 'Pomodoro', render: pomodoroPage },
   exams: { title: 'Deneme Sonuçları', render: examsPage },
+  'mistake-book': { title: 'Yanlış Soru Defteri', render: mistakeBookPage },
   questions: { title: 'Soru Havuzu', render: questionsPage },
   messages: { title: 'Canlı Mesajlar', render: messagesPage },
   notifications: { title: 'Profil & Hesap', render: notificationsPage },
@@ -891,6 +1099,33 @@ function bindPageEvents() {
     renderApp();
   }));
 
+  // Öğrenci: Veli bağlantı isteğini onayla / reddet
+  document.querySelectorAll('[data-approve-parent]').forEach(btn => btn.addEventListener('click', async () => {
+    const linkId = Number(btn.dataset.approveParent);
+    const { error } = await supabaseClient
+      .from('parent_student_links')
+      .update({ status: 'approved' })
+      .eq('id', linkId);
+    if (!error) {
+      db.pendingParentLinks = (db.pendingParentLinks || []).filter(x => x.id !== linkId);
+      showToast('Veli bağlantısı onaylandı! Veliniz artık gelişiminizi takip edebilir.');
+      renderApp();
+    }
+  }));
+
+  document.querySelectorAll('[data-reject-parent]').forEach(btn => btn.addEventListener('click', async () => {
+    const linkId = Number(btn.dataset.rejectParent);
+    const { error } = await supabaseClient
+      .from('parent_student_links')
+      .delete()
+      .eq('id', linkId);
+    if (!error) {
+      db.pendingParentLinks = (db.pendingParentLinks || []).filter(x => x.id !== linkId);
+      showToast('Veli bağlantı isteği reddedildi.');
+      renderApp();
+    }
+  }));
+
   // Veli: Öğrenci değiştirme ve yenileme
   const parentSel = document.getElementById('parentStudentSelect');
   if (parentSel) parentSel.addEventListener('change', async (e) => {
@@ -900,6 +1135,7 @@ function bindPageEvents() {
       db.activeStudentName = chosen.name;
       DB.save(db);
       db = await DB.fetchCloudData();
+      await syncParentApprovalLinks(DB.currentUser.id);
       renderApp();
     }
   });
@@ -907,6 +1143,7 @@ function bindPageEvents() {
   const refreshParentBtn = document.getElementById('refreshParentDataBtn');
   if (refreshParentBtn) refreshParentBtn.addEventListener('click', async () => {
     db = await DB.fetchCloudData();
+    await syncParentApprovalLinks(DB.currentUser.id);
     showToast('Öğrenci verileri buluttan güncellendi.');
     renderApp();
   });
@@ -917,6 +1154,157 @@ function bindPageEvents() {
     state.page = 'assignments';
     renderApp();
   }));
+
+  // Koç/Öğretmen: Öğrenciye Ödev Ata
+  const createAssignBtn = document.getElementById('createAssignBtn');
+  if (createAssignBtn) createAssignBtn.addEventListener('click', async () => {
+    const studentId = document.getElementById('assignStudentSelect').value;
+    const subject = document.getElementById('assignSubject').value;
+    const dueDate = document.getElementById('assignDueDate').value || null;
+    const title = document.getElementById('assignTitle').value.trim();
+    if (!studentId || !title) return showToast('Lütfen öğrenci ve ödev başlığını girin.');
+
+    const { error } = await supabaseClient.from('tasks').insert({
+      student_id: studentId,
+      title,
+      subject,
+      due_date: dueDate,
+      is_completed: false
+    });
+    if (error) return showToast('Ödev atanamadı: ' + error.message);
+    document.getElementById('assignTitle').value = '';
+    showToast('Ödev öğrencinin listesine eklendi!');
+  });
+
+  // Koç/Öğretmen: Öğrenci Adına Deneme Sonucu Gir (4 Yanlış 1 Doğru)
+  const saveCoachExamBtn = document.getElementById('saveCoachExamBtn');
+  if (saveCoachExamBtn) saveCoachExamBtn.addEventListener('click', async () => {
+    const studentId = document.getElementById('examStudentSelect').value;
+    const name = document.getElementById('coachExamName').value.trim();
+    if (!studentId || !name) return showToast('Lütfen öğrenci ve deneme adını girin.');
+
+    const trRes = validateAndCalcNet(document.getElementById('coachTrC').value, document.getElementById('coachTrW').value, 40, 'Türkçe');
+    if (trRes.error) return showToast(trRes.error);
+    const matRes = validateAndCalcNet(document.getElementById('coachMatC').value, document.getElementById('coachMatW').value, 40, 'Matematik');
+    if (matRes.error) return showToast(matRes.error);
+    const fenRes = validateAndCalcNet(document.getElementById('coachFenC').value, document.getElementById('coachFenW').value, 20, 'Fen');
+    if (fenRes.error) return showToast(fenRes.error);
+
+    const total = +(trRes.net + matRes.net + fenRes.net).toFixed(2);
+    if (total < 0) return showToast('Toplam net negatif olamaz.');
+    const score = Math.round(180 + total * 3.2);
+
+    const { error } = await supabaseClient.from('exam_results').insert({
+      student_id: studentId,
+      exam_name: name,
+      tr_net: trRes.net,
+      mat_net: matRes.net,
+      fen_net: fenRes.net,
+      total_net: total,
+      score: score
+    });
+    if (error) return showToast('Deneme kaydedilemedi: ' + error.message);
+    document.getElementById('coachExamName').value = '';
+    showToast(`Deneme kaydedildi! (Toplam Net: ${total}, Puan: ${score})`);
+  });
+
+  // Koç/Öğretmen: Not Kaydet
+  const saveNoteBtn = document.getElementById('saveNoteBtn');
+  if (saveNoteBtn) saveNoteBtn.addEventListener('click', async () => {
+    const studentId = document.getElementById('noteStudentSelect').value;
+    const text = document.getElementById('newNoteInput').value.trim();
+    if (!studentId || !text) return showToast('Lütfen öğrenci seçin ve not yazın.');
+
+    const { error } = await supabaseClient.from('coach_notes').insert({
+      student_id: studentId,
+      author_id: DB.currentUser.id,
+      author_name: state.userName,
+      note_text: text
+    });
+    if (error) return showToast('Not kaydedilemedi: ' + error.message);
+    db = await DB.fetchCloudData();
+    showToast('Değerlendirme notu buluta kaydedildi!');
+    renderApp();
+  });
+
+  // Yanlış Soru Defteri Olayları
+  const addMistakeBtn = document.getElementById('addMistakeBtn');
+  if (addMistakeBtn) addMistakeBtn.addEventListener('click', () => {
+    const subject = document.getElementById('mBookSubject').value;
+    const topic = document.getElementById('mBookTopic').value.trim();
+    const note = document.getElementById('mBookNote').value.trim();
+    if (!topic || !note) return showToast('Lütfen konu etiketi ve soru notunu girin.');
+    const list = getMistakeBook();
+    list.unshift({ id: Date.now(), subject, topic, note, solved: false });
+    saveMistakeBook(list);
+    showToast('Soru Yanlış Defterine eklendi.');
+    renderApp();
+  });
+
+  document.querySelectorAll('[data-toggle-mistake]').forEach(btn => btn.addEventListener('click', () => {
+    const id = Number(btn.dataset.toggleMistake);
+    const list = getMistakeBook();
+    const item = list.find(x => x.id === id);
+    if (item) {
+      item.solved = !item.solved;
+      saveMistakeBook(list);
+      showToast(item.solved ? 'Harika! Soru tekrar çözüldü olarak işaretlendi.' : 'Tekrar açık duruma alındı.');
+      renderApp();
+    }
+  }));
+
+  // Pomodoro Sayaç Olayları
+  const timerToggle = document.getElementById('timerToggle');
+  if (timerToggle) timerToggle.addEventListener('click', () => {
+    if (state.timerRunning) {
+      clearInterval(state.timerId);
+      state.timerRunning = false;
+      renderApp();
+    } else {
+      state.timerRunning = true;
+      renderApp();
+      state.timerId = setInterval(() => {
+        if (state.timer > 0) {
+          state.timer--;
+          const el = document.getElementById('timerText');
+          if (el) {
+            const m = String(Math.floor(state.timer / 60)).padStart(2, '0');
+            const s = String(state.timer % 60).padStart(2, '0');
+            el.textContent = `${m}:${s}`;
+          }
+        } else {
+          clearInterval(state.timerId);
+          state.timerRunning = false;
+          showToast('Pomodoro süresi tamamlandı! Buluta işleyebilirsiniz.');
+          renderApp();
+        }
+      }, 1000);
+    }
+  });
+
+  const timerReset = document.getElementById('timerReset');
+  if (timerReset) timerReset.addEventListener('click', () => {
+    clearInterval(state.timerId);
+    state.timerRunning = false;
+    state.timer = 50 * 60;
+    renderApp();
+  });
+
+  const logStudySessionBtn = document.getElementById('logStudySessionBtn');
+  if (logStudySessionBtn) logStudySessionBtn.addEventListener('click', async () => {
+    const elapsedMins = Math.max(1, Math.round((50 * 60 - state.timer) / 60) || 25);
+    const { error } = await supabaseClient.from('study_sessions').insert({
+      student_id: DB.currentUser.id,
+      minutes: elapsedMins
+    });
+    if (error) return showToast('Oturum kaydedilemedi: ' + error.message);
+    clearInterval(state.timerId);
+    state.timerRunning = false;
+    state.timer = 50 * 60;
+    db = await DB.fetchCloudData();
+    showToast(`+${elapsedMins} dakika çalışma sürenize işlendi!`);
+    renderApp();
+  });
 
   // Görev tamamlama
   document.querySelectorAll('[data-toggle-task]').forEach(cb => cb.addEventListener('change', async () => {
@@ -969,7 +1357,7 @@ function bindPageEvents() {
     renderApp();
   }));
 
-  // EĞİTMEN TALEP ONAYLAMA
+  // EĞİTMEN TALEP ONAYLAMA & REDDETME
   document.querySelectorAll('[data-approve-req]').forEach(btn => btn.addEventListener('click', async () => {
     const reqId = Number(btn.dataset.approveReq);
     const { error } = await supabaseClient
@@ -980,6 +1368,20 @@ function bindPageEvents() {
     if (!error) {
       db = await DB.fetchCloudData();
       showToast('Talep onaylandı ve öğrenci listenize eklendi!');
+      renderApp();
+    }
+  }));
+
+  document.querySelectorAll('[data-reject-req]').forEach(btn => btn.addEventListener('click', async () => {
+    const reqId = Number(btn.dataset.rejectReq);
+    const { error } = await supabaseClient
+      .from('tutoring_requests')
+      .update({ status: 'Reddedildi' })
+      .eq('id', reqId);
+
+    if (!error) {
+      db = await DB.fetchCloudData();
+      showToast('Talep reddedildi.');
       renderApp();
     }
   }));
@@ -1110,14 +1512,14 @@ function bindPageEvents() {
     const act = btn.dataset.action;
 
     if (act === 'link-student') {
-      openModal('Öğrenci Hesabı Bağla', 'Öğrencinizin kayıtlı e-posta adresini girin', `
+      openModal('Öğrenci Hesabı Bağla', 'Öğrencinizin kayıtlı e-posta adresini girin (Öğrenci onayı gerekir)', `
         <div class="form-grid">
           <div class="field full">
             <label>Öğrenci E-posta Adresi *</label>
             <input type="email" id="mStudentEmail" placeholder="ogrenci@email.com">
           </div>
         </div>
-        <button class="btn btn-primary" style="width:100%;margin-top:16px" id="mConfirmLinkStudent">Öğrenciyi Bul ve Bağla</button>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px" id="mConfirmLinkStudent">Onay İsteği Gönder</button>
       `);
       document.getElementById('mConfirmLinkStudent').onclick = async () => {
         const email = document.getElementById('mStudentEmail').value.trim().toLowerCase();
@@ -1138,15 +1540,17 @@ function bindPageEvents() {
           .from('parent_student_links')
           .upsert({
             parent_id: DB.currentUser.id,
+            parent_name: state.userName,
             student_id: studentProfile.id,
-            student_name: studentProfile.full_name
+            student_name: studentProfile.full_name,
+            status: 'pending'
           }, { onConflict: 'parent_id,student_id' });
 
-        if (linkErr) return showToast('Bağlantı kurulamadı: ' + linkErr.message);
+        if (linkErr) return showToast('Bağlantı isteği gönderilemedi: ' + linkErr.message);
 
-        db = await DB.fetchCloudData();
+        await syncParentApprovalLinks(DB.currentUser.id);
         closeModal();
-        showToast(`${studentProfile.full_name} başarıyla hesabınıza bağlandı!`);
+        showToast(`${studentProfile.full_name} öğrencisine onay isteği gönderildi!`);
         renderApp();
       };
     } else if (act === 'new-task') {
@@ -1176,4 +1580,103 @@ function bindPageEvents() {
         renderApp();
       };
     } else if (act === 'add-exam') {
-      openModal('Deneme Sonucu Ekle', 'Netlerin bulut hesabına kaydedilir ve veli
+      openModal('Deneme Sonucu Ekle', '4 Yanlış 1 Doğruyu Götürür kuralıyla netin otomatik hesaplanır', `
+        <div class="form-grid">
+          <div class="field full"><label>Deneme Adı *</label><input id="mExamName" placeholder="Örn. Türkiye Geneli Deneme 5"></div>
+          <div class="field"><label>Türkçe Doğru (Max 40)</label><input type="number" min="0" max="40" id="mTrC" value="30"></div>
+          <div class="field"><label>Türkçe Yanlış</label><input type="number" min="0" max="40" id="mTrW" value="4"></div>
+          <div class="field"><label>Matematik Doğru (Max 40)</label><input type="number" min="0" max="40" id="mMatC" value="25"></div>
+          <div class="field"><label>Matematik Yanlış</label><input type="number" min="0" max="40" id="mMatW" value="4"></div>
+          <div class="field"><label>Fen Doğru (Max 20)</label><input type="number" min="0" max="20" id="mFenC" value="16"></div>
+          <div class="field"><label>Fen Yanlış</label><input type="number" min="0" max="20" id="mFenW" value="0"></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px" id="mSaveExam">Hesapla ve Kaydet</button>
+      `);
+      document.getElementById('mSaveExam').onclick = async () => {
+        const name = document.getElementById('mExamName').value.trim();
+        if (!name) return showToast('Lütfen deneme adını girin.');
+
+        const trRes = validateAndCalcNet(document.getElementById('mTrC').value, document.getElementById('mTrW').value, 40, 'Türkçe');
+        if (trRes.error) return showToast(trRes.error);
+        const matRes = validateAndCalcNet(document.getElementById('mMatC').value, document.getElementById('mMatW').value, 40, 'Matematik');
+        if (matRes.error) return showToast(matRes.error);
+        const fenRes = validateAndCalcNet(document.getElementById('mFenC').value, document.getElementById('mFenW').value, 20, 'Fen');
+        if (fenRes.error) return showToast(fenRes.error);
+
+        const total = +(trRes.net + matRes.net + fenRes.net).toFixed(2);
+        if (total < 0) return showToast('Toplam net negatif olamaz.');
+        const score = Math.round(180 + total * 3.2);
+
+        const { error } = await supabaseClient.from('exam_results').insert({
+          student_id: DB.currentUser.id,
+          exam_name: name,
+          tr_net: trRes.net,
+          mat_net: matRes.net,
+          fen_net: fenRes.net,
+          total_net: total,
+          score: score
+        });
+        if (error) return showToast('Hata: ' + error.message);
+
+        db = await DB.fetchCloudData();
+        closeModal();
+        showToast(`Deneme kaydedildi! Net: ${total} • Puan: ${score}`);
+        renderApp();
+      };
+    } else if (act === 'new-tutoring') {
+      openModal('Yeni Özel Ders İlanı Yayınla', 'İlanın tüm öğrenci ve veli panellerinde canlı görünür', `
+        <div class="form-grid">
+          <div class="field full"><label>Ders / Branş Başlığı *</label><input id="mTutSubj" placeholder="Örn. TYT-AYT Matematik Birebir Koçluk"></div>
+          <div class="field"><label>Seviye</label><select id="mTutLevel"><option>YKS (TYT-AYT)</option><option>LGS</option><option>Ara Sınıf</option><option>İlkokul</option></select></div>
+          <div class="field"><label>Ders Türü</label><select id="mTutMode"><option>Online (Zoom)</option><option>Yüz Yüze</option><option>Hibrit</option></select></div>
+          <div class="field full"><label>Saatlik Ücret *</label><input id="mTutPrice" placeholder="Örn. 500 ₺ / saat"></div>
+          <div class="field full"><label>Açıklama *</label><textarea id="mTutBio" placeholder="Ders işleyişi ve deneyiminiz hakkında kısa bilgi..."></textarea></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px" id="mSaveTutoring">İlanı Yayınla</button>
+      `);
+      document.getElementById('mSaveTutoring').onclick = async () => {
+        const subject = document.getElementById('mTutSubj').value.trim();
+        const level = document.getElementById('mTutLevel').value;
+        const mode = document.getElementById('mTutMode').value;
+        const price = document.getElementById('mTutPrice').value.trim();
+        const bio = document.getElementById('mTutBio').value.trim();
+        if (!subject || !price || !bio) return showToast('Lütfen tüm alanları doldurun.');
+
+        const { error } = await supabaseClient.from('tutoring_listings').insert({
+          teacher_id: DB.currentUser.id,
+          teacher_name: state.userName,
+          role_title: roleLabels[state.role],
+          subject,
+          level,
+          mode,
+          price,
+          bio
+        });
+        if (error) return showToast('İlan yayınlanamadı: ' + error.message);
+
+        db = await DB.fetchCloudData();
+        closeModal();
+        showToast('Özel ders ilanınız yayında!');
+        renderApp();
+      };
+    } else if (act === 'export-report') {
+      const doneTasks = db.tasks.filter(t => t.done).length;
+      const lastExam = db.exams[0];
+      openModal('Haftalık Öğrenci Gelişim Karnesi', `${db.activeStudentName || state.userName} • ${new Date().toLocaleDateString('tr-TR')}`, `
+        <div id="printableReport" style="display:grid;gap:12px;font-size:13px;">
+          <div style="padding:12px;background:#f7f7ff;border-radius:12px;border:1px solid #d4d4ff;">
+            <strong>Öğrenci:</strong> ${db.activeStudentName || state.userName}<br>
+            <strong>Toplam Odak Süresi:</strong> ${formatStudyTime(db.studyMinutes)} (${db.studySessions.length} oturum)<br>
+            <strong>Tamamlanan Görev:</strong> ${doneTasks} / ${db.tasks.length}<br>
+            <strong>Son Deneme Neti:</strong> ${lastExam ? `${lastExam.total} net (${lastExam.name})` : 'Henüz girilmedi'}
+          </div>
+          <div>
+            <strong>Son Koç / Öğretmen Değerlendirmesi:</strong>
+            <p style="color:var(--muted);margin-top:4px;">${db.coachNotes[0]?.text || 'Henüz değerlendirme notu girilmemiş.'}</p>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="window.print()">🖨 Yazdır / PDF Olarak Kaydet</button>
+      `);
+    }
+  }));
+}
