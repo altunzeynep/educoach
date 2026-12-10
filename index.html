@@ -6,18 +6,21 @@
   <meta name="theme-color" content="#5b5bd6" />
   <title>EduCoach — Eğitim Takip ve Özel Ders Platformu</title>
   <link rel="stylesheet" href="styles.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
 </head>
 <body>
+  <div id="offlineBanner" class="hidden" style="background:#d63031;color:#fff;text-align:center;padding:8px 12px;font-size:12px;font-weight:600;position:sticky;top:0;z-index:9999;">
+    İnternet bağlantısı yok. Verilerinizi senkronize etmek için lütfen bağlantınızı kontrol edin.
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Dinamik Modal (Görev / Deneme / Özel Ders İlanı Ekleme) -->
+  <!-- Dinamik Modal -->
   <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="card-head">
         <div>
           <h3 id="modalTitle">Yeni Kayıt</h3>
-          <p id="modalSubtitle">Bilgileri eksiksiz doldurun</p>
+          <p id="modalSubtitle">Bilgileri eksizsiz doldurun</p>
         </div>
         <button class="icon-btn" id="closeModal" aria-label="Kapat">×</button>
       </div>
@@ -39,15 +42,15 @@
       <div class="hero-copy">
         <div class="eyebrow">Öğrenci • Veli • Koç • Özel Ders</div>
         <h1>Eğitim takibi ve özel ders <span>tek ekranda.</span></h1>
-        <p>Program, pomodoro, konu takibi, deneme analizi, soru havuzu ve eğitmen-öğrenci özel ders ilanlarını bir araya getiren mobil eğitim platformu.</p>
+        <p>Görev takibi, gerçek zamanlı Pomodoro odak sayacı, deneme analizi, soru havuzu ve eğitmen-öğrenci özel ders ilanlarını bir araya getiren mobil eğitim platformu.</p>
         <div class="hero-actions">
           <button class="btn btn-primary btn-lg" id="openDemo">Hemen Başla</button>
           <a class="btn btn-light btn-lg" href="#features">Özelliklere göz at</a>
         </div>
         <div class="trust-row">
           <span>✓ Bulut senkronizasyonu</span>
+          <span>✓ Veli onaylı öğrenci takibi</span>
           <span>✓ Özel ders ilan & başvuru</span>
-          <span>✓ 5 farklı kullanıcı rolü</span>
         </div>
       </div>
 
@@ -65,28 +68,27 @@
             </div>
           </div>
         </div>
-        <div class="floating-card floating-a"><strong>%78</strong><span>Haftalık hedef</span></div>
+        <div class="floating-card floating-a"><strong>Odak</strong><span>Pomodoro Takibi</span></div>
         <div class="floating-card floating-b"><strong>Özel Ders</strong><span>İlan & Eşleşme</span></div>
       </div>
     </main>
 
     <section id="features" class="features shell">
       <div class="section-head">
-        <div class="eyebrow">Tek platform, beş farklı rol</div>
-        <h2>Herkesin hayatını kolaylaştıran ekosistem</h2>
+        <div class="eyebrow">Tek platform, uyumlu ekosistem</div>
+        <h2>Eğitim sürecini şeffaf ve düzenli yönetin</h2>
       </div>
       <div class="feature-grid">
-        <article><span>01</span><h3>Öğrenci</h3><p>Program, görev, pomodoro, deneme analizi ve özel ders başvurusu.</p></article>
-        <article><span>02</span><h3>Veli</h3><p>Çalışma süreleri, koç notları, haftalık raporlar ve eğitmen seçimi.</p></article>
-        <article><span>03</span><h3>Koç / Öğretmen</h3><p>Ödev verme, program hazırlama ve özel ders ilanı yayınlama.</p></article>
-        <article><span>04</span><h3>Yönetici</h3><p>Kullanıcı, paket, ödeme, istatistik ve sistem log yönetimi.</p></article>
+        <article><span>01</span><h3>Öğrenci</h3><p>Görevler, gerçek zamanlı Pomodoro, deneme net analizi, yanlış defteri ve soru havuzu.</p></article>
+        <article><span>02</span><h3>Veli</h3><p>Öğrenci onayıyla çalışma süreleri, eğitmen notları, deneme geçmişi ve haftalık raporlar.</p></article>
+        <article><span>03</span><h3>Koç / Öğretmen</h3><p>Ödev atama, öğrenci gelişim takibi, deneme girişi ve özel ders ilanı yayınlama.</p></article>
       </div>
     </section>
   </section>
 
-  <!-- 2. GİRİŞ / KAYIT OL EKRANI (SUPABASE AUTH) -->
+  <!-- 2. GİRİŞ / KAYIT OL EKRANI -->
   <section id="authSection" class="landing hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;">
-    <div class="modal-card" style="max-width:420px;width:100%;margin:auto;">
+    <div class="modal-card" style="max-width:440px;width:100%;margin:auto;">
       <div class="card-head">
         <div>
           <h3 id="authTitle">EduCoach'a Giriş Yap</h3>
@@ -106,8 +108,7 @@
             <select id="authRole" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;background:#fff;">
               <option value="student">Öğrenci</option>
               <option value="parent">Veli</option>
-              <option value="coach">Eğitim Koçu</option>
-              <option value="teacher">Özel Ders Öğretmeni</option>
+              <option value="coach">Eğitim Koçu / Öğretmen</option>
             </select>
           </div>
         </div>
@@ -118,8 +119,18 @@
         </div>
 
         <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Şifre</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label style="font-size:12px;font-weight:600;">Şifre</label>
+            <button type="button" id="forgotPasswordBtn" style="border:0;background:transparent;color:#5b5bd6;font-size:12px;font-weight:600;cursor:pointer;">Şifremi Unuttum</button>
+          </div>
           <input type="password" id="authPassword" required minlength="6" placeholder="En az 6 karakter" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+        </div>
+
+        <div id="consentBox" class="hidden" style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;font-size:12px;line-height:1.5;">
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="authConsent" style="margin-top:3px;" />
+            <span>13 yaşından büyük olduğumu (veya veli izniyle kayıt olduğumu), <a href="privacy.html" target="_blank" style="color:#5b5bd6;font-weight:600;">Gizlilik Politikası</a> ve KVKK Aydınlatma Metni'ni okuduğumu onaylıyorum.</span>
+          </label>
         </div>
 
         <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;margin-top:6px;">Giriş Yap</button>
@@ -150,7 +161,7 @@
           <div class="support-icon">☁️</div>
           <div>
             <strong>Bulut Senkronizasyonu</strong>
-            <small>Supabase Canlı Bağlı</small>
+            <small id="syncStatusText">Hesap Bağlı</small>
           </div>
         </div>
         <button class="sidebar-exit" id="logoutBtn">← Güvenli Çıkış Yap</button>
@@ -175,7 +186,6 @@
           </div>
         </div>
       </header>
-
 
       <main class="content" id="content"></main>
     </div>

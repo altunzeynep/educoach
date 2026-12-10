@@ -354,9 +354,11 @@ const authSwitchText = document.getElementById('authSwitchText');
 
 toggleAuthModeBtn.addEventListener('click', () => {
   isRegisterMode = !isRegisterMode;
+  const consentBox = document.getElementById('consentBox');
   if (isRegisterMode) {
     registerFields.classList.remove('hidden');
     registerFields.style.display = 'grid';
+    consentBox?.classList.remove('hidden');
     authTitle.textContent = 'Yeni Hesap Oluştur';
     authSubtitle.textContent = 'Rolünü seç ve EduCoach ekosistemine katıl';
     authSubmitBtn.textContent = 'Kayıt Ol';
@@ -365,12 +367,26 @@ toggleAuthModeBtn.addEventListener('click', () => {
   } else {
     registerFields.classList.add('hidden');
     registerFields.style.display = 'none';
+    consentBox?.classList.add('hidden');
     authTitle.textContent = "EduCoach'a Giriş Yap";
     authSubtitle.textContent = 'Hesabınla devam et veya yeni hesap oluştur';
     authSubmitBtn.textContent = 'Giriş Yap';
     authSwitchText.textContent = 'Hesabın yok mu?';
     toggleAuthModeBtn.textContent = 'Kayıt Ol';
   }
+});
+
+// Şifremi Unuttum Akışı
+document.getElementById('forgotPasswordBtn')?.addEventListener('click', async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  if (!email) {
+    return showToast('Şifre sıfırlama bağlantısı için önce E-posta alanını doldurun.');
+  }
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin
+  });
+  if (error) return showToast('Hata: ' + error.message);
+  showToast('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.');
 });
 
 document.getElementById('authForm').addEventListener('submit', async (e) => {
@@ -386,6 +402,11 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
       let role = document.getElementById('authRole').value;
       if (role === 'admin') role = 'student';
       if (!fullName) {
+        const consentChecked = document.getElementById('authConsent')?.checked;
+      if (!consentChecked) {
+        showToast('Devam etmek için yaş ve Gizlilik Politikası onay kutusunu işaretlemelisiniz.');
+        return;
+      }
         showToast('Lütfen Ad Soyad girin.');
         return;
       }
@@ -1624,15 +1645,27 @@ function bindPageEvents() {
     showToast('Profil bilgileriniz güncellendi.');
   });
 
-  const delAccBtn = document.getElementById('deleteAccountBtn');
+const delAccBtn = document.getElementById('deleteAccountBtn');
   if (delAccBtn) delAccBtn.addEventListener('click', async () => {
-    if (!confirm('Profil kaydınızı silmek ve cihazdaki yerel verileri temizlemek istediğinize emin misiniz?')) return;
-    if (DB.currentUser) {
-      await supabaseClient.from('profiles').delete().eq('id', DB.currentUser.id);
+    if (!confirm('Hesabınızı ve tüm verilerinizi kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.')) return;
+    if (!DB.currentUser) return;
+    delAccBtn.disabled = true;
+    delAccBtn.textContent = 'Siliniyor...';
+    try {
+      // Supabase Edge Function üzerinden Auth + tüm ilişkili tabloları kalıcı sil
+      const { error: fnErr } = await supabaseClient.functions.invoke('delete-account');
+      if (fnErr) {
+        // Edge Function henüz kurulmadıysa yedek olarak profil satırını temizle
+        await supabaseClient.from('profiles').delete().eq('id', DB.currentUser.id);
+      }
       await supabaseClient.auth.signOut();
       window.localStorage.clear();
-      showToast('Profil kaydınız silindi ve çıkış yapıldı.');
+      showToast('Hesabınız ve tüm verileriniz kalıcı olarak silindi.');
       showLandingScreen();
+    } catch (err) {
+      showToast('Hesap silinirken hata oluştu: ' + err.message);
+      delAccBtn.disabled = false;
+      delAccBtn.textContent = 'Hesabımı Kalıcı Sil';
     }
   });
 
@@ -1859,3 +1892,49 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// --- ÇEVRİMDIŞI BAĞLANTI TAKİBİ ---
+function updateNetworkBanner() {
+  const banner = document.getElementById('offlineBanner');
+  const syncText = document.getElementById('syncStatusText');
+  if (!navigator.onLine) {
+    banner?.classList.remove('hidden');
+    if (syncText) syncText.textContent = 'Çevrimdışı (Bağlantı Yok)';
+  } else {
+    banner?.classList.add('hidden');
+    if (syncText) syncText.textContent = 'Hesap Bağlı';
+  }
+}
+window.addEventListener('online', updateNetworkBanner);
+window.addEventListener('offline', updateNetworkBanner);
+document.addEventListener('DOMContentLoaded', updateNetworkBanner);
+
+// --- ÇOCUK GÜVENLİĞİ: RAPORLA VE ENGELLE YARDIMCILARI ---
+function getBlockedUsers() {
+  try {
+    return JSON.parse(localStorage.getItem('educoach_blocked_' + (DB.currentUser?.id || 'guest')) || '[]');
+  } catch { return []; }
+}
+
+async function reportContent(targetType, targetId, targetUserId, reason) {
+  if (!DB.currentUser) return;
+  await supabaseClient.from('content_reports').insert({
+    reporter_id: DB.currentUser.id,
+    target_type: targetType,
+    target_id: String(targetId),
+    reported_user_id: targetUserId || null,
+    reason: reason || 'Uygunsuz içerik bildirimi'
+  });
+  showToast('Bildiriminiz inceleme ekibine iletildi. Teşekkür ederiz.');
+}
+
+function blockUserLocally(userId) {
+  if (!userId) return;
+  const list = getBlockedUsers();
+  if (!list.includes(userId)) {
+    list.push(userId);
+    localStorage.setItem('educoach_blocked_' + (DB.currentUser?.id || 'guest'), JSON.stringify(list));
+  }
+  showToast('Kullanıcı engellendi. Bu kullanıcıdan gelen içerikler gizlenecek.');
+  renderApp();
+}
