@@ -1065,14 +1065,32 @@ const pomodoroPage = () => `
 const questionsPage = () => {
   const canAnswer = state.role === 'teacher' || state.role === 'coach' || state.role === 'admin';
   const list = db.questions || [];
+  const mentors = (db.tutors || []).filter(t => t.id !== DB.currentUser?.id);
+
   return `
-  ${intro('Soru Havuzu', 'Öğrenciler çözemedikleri soruların fotoğrafını veya metnini paylaşır, eğitmenler yanıtlar.')}
+  ${intro('Birebir Soru & Çözüm', 'Sorunuzu yalnızca seçtiğiniz koç veya branş eğitmeni görür ve özel olarak yanıtlar.')}
   ${state.role === 'student' ? `
     <article class="card" style="margin-bottom:18px">
-      <div class="card-head"><div><h3>Yeni Soru Sor</h3><p>Soru fotoğrafı çekebilir veya galeriden seçebilirsiniz</p></div></div>
+      <div class="card-head"><div><h3>Eğitmene Özel Soru Sor</h3><p>Sorunuz ve fotoğrafınız yalnızca seçtiğiniz eğitmene iletilir</p></div></div>
       <div class="form-grid">
-        <div class="field"><label>Ders</label><select id="qSubject"><option>Matematik</option><option>Türkçe</option><option>Fen Bilimleri</option><option>İngilizce</option></select></div>
         <div class="field">
+          <label>Ders</label>
+          <select id="qSubject">
+            <option value="Matematik">Matematik</option>
+            <option value="Türkçe">Türkçe</option>
+            <option value="Fen Bilimleri">Fen Bilimleri</option>
+            <option value="İngilizce">İngilizce</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Soru Kime Sorulsun? (Eğitmen / Koç)</label>
+          <select id="qRecipient">
+            ${mentors.length
+              ? mentors.map(m => `<option value="${escapeHtml(m.id)}" data-subject="${escapeHtml(m.subject || '')}" data-name="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.subject || 'Eğitmen')})</option>`).join('')
+              : '<option value="">Sistemde kayıtlı eğitmen bulunamadı</option>'}
+          </select>
+        </div>
+        <div class="field full">
           <label>Soru Fotoğrafı (İsteğe Bağlı)</label>
           <input type="file" id="qImageInput" accept="image/*" style="padding:7px;" />
         </div>
@@ -1081,14 +1099,16 @@ const questionsPage = () => {
         </div>
         <div class="field full"><label>Soru Metni / Açıklama</label><textarea id="qText" placeholder="Çözemediğiniz soruyu veya takıldığınız noktayı yazın..."></textarea></div>
       </div>
-      <button class="btn btn-primary" style="margin-top:12px" id="submitQuestionBtn">Soruyu Havuza Gönder</button>
+      <button class="btn btn-primary" style="margin-top:12px" id="submitQuestionBtn">Soruyu Eğitmene Gönder</button>
     </article>` : ''}
   <article class="card">
-    <div class="card-head"><div><h3>Sorular ve Çözümler (${list.length})</h3><p>Paylaşılan sorular</p></div></div>
+    <div class="card-head"><div><h3>Özel Sorularım ve Çözümler (${list.length})</h3><p>Yalnızca sizin ve ilgili eğitmenin görebildiği sorular</p></div></div>
     ${list.length ? `<div class="grid">${list.map(q => `
       <div class="question-card" style="grid-template-columns:1fr;gap:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div><strong>${escapeHtml(q.student_name)}</strong> • <span class="pill purple">${escapeHtml(q.subject)}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <div>
+            <strong>${escapeHtml(q.student_name)}</strong> → <strong>${escapeHtml(q.recipient_name || 'Eğitmen')}</strong> • <span class="pill purple">${escapeHtml(q.subject)}</span>
+          </div>
           <span class="pill ${q.answer_text ? 'green' : 'orange'}">${q.answer_text ? '✓ Çözüldü' : 'Çözüm Bekliyor'}</span>
         </div>
         ${q.image_url ? `
@@ -1102,7 +1122,7 @@ const questionsPage = () => {
           ? `<div style="background:var(--green-soft);padding:10px 12px;border-radius:12px;font-size:12px;"><strong>${escapeHtml(q.answered_by)} Çözümü:</strong> ${escapeHtml(q.answer_text)}</div>`
           : (canAnswer ? `<div style="display:flex;gap:8px;"><input id="ansInput_${q.id}" placeholder="Çözüm açıklamasını yazın..." style="flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;"><button class="btn btn-primary" style="padding:8px 14px;font-size:12px" data-answer-q="${q.id}">Yanıtla</button></div>` : '')
         }
-      </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Henüz soru paylaşılmamış.</p>'}
+      </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Henüz size özel soru bulunmuyor.</p>'}
   </article>`;
 };
 
@@ -1654,18 +1674,24 @@ const qImageInput = document.getElementById('qImageInput');
     }
   });
 
-  const submitQBtn = document.getElementById('submitQuestionBtn');
+ const submitQBtn = document.getElementById('submitQuestionBtn');
   if (submitQBtn) submitQBtn.addEventListener('click', async () => {
     const subject = document.getElementById('qSubject').value;
+    const recipientSelect = document.getElementById('qRecipient');
+    const recipientId = recipientSelect?.value;
+    const recipientName = recipientSelect?.selectedOptions?.[0]?.dataset?.name || 'Eğitmen';
     const questionText = document.getElementById('qText').value.trim();
     const file = document.getElementById('qImageInput')?.files?.[0];
 
+    if (!recipientId) {
+      return showToast('Lütfen soruyu göndereceğiniz eğitmeni veya koçu seçin.');
+    }
     if (!questionText && !file) {
       return showToast('Lütfen soru metni yazın veya soru fotoğrafı seçin.');
     }
 
     submitQBtn.disabled = true;
-    submitQBtn.textContent = 'Yükleniyor...';
+    submitQBtn.textContent = 'Gönderiliyor...';
 
     try {
       let imageUrl = null;
@@ -1676,19 +1702,30 @@ const qImageInput = document.getElementById('qImageInput');
       const { error } = await supabaseClient.from('questions_pool').insert({
         student_id: DB.currentUser.id,
         student_name: state.userName,
+        recipient_id: recipientId,
+        recipient_name: recipientName,
         subject,
         question_text: questionText || 'Görsel soru eklendi.',
         image_url: imageUrl
       });
-
       if (error) throw error;
+
+      // Seçilen eğitmenin Mesajlar kutusuna da otomatik bildirim düş
+      await supabaseClient.from('messages').insert({
+        sender_id: DB.currentUser.id,
+        sender_name: state.userName,
+        receiver_id: recipientId,
+        receiver_name: recipientName,
+        content: `📐 Yeni ${subject} Sorusu Gönderildi: "${(questionText || 'Fotoğraflı soru').slice(0, 80)}" — Soru & Çözüm sekmesinden inceleyip yanıtlayabilirsiniz.`
+      });
+
       db.questions = await fetchQuestionsPool();
-      showToast('Sorunuz ve fotoğrafınız eğitmen havuzuna iletildi!');
+      showToast(`Sorunuz yalnızca ${recipientName} adlı eğitmene iletildi!`);
       renderApp();
     } catch (err) {
       showToast('Soru gönderilemedi: ' + err.message);
       submitQBtn.disabled = false;
-      submitQBtn.textContent = 'Soruyu Havuza Gönder';
+      submitQBtn.textContent = 'Soruyu Eğitmene Gönder';
     }
   });
 
