@@ -1822,3 +1822,40 @@ function bindPageEvents() {
     }
   }));
 }
+
+// Android fiziksel geri tuşu yönetimi (@capacitor/app)
+document.addEventListener('DOMContentLoaded', () => {
+  const CapApp = window.Capacitor?.Plugins?.App;
+  if (!CapApp) return;
+
+  CapApp.addListener('backButton', ({ canGoBack }) => {
+    // 1. Açık modal varsa kapat
+    const openModal = document.querySelector('.modal.active, .modal[style*="display: flex"], .modal[style*="display: block"]');
+    if (openModal) {
+      openModal.classList.remove('active');
+      openModal.style.display = 'none';
+      return;
+    }
+
+    // 2. Mobil yan menü açıksa kapat
+    const sidebar = document.querySelector('.sidebar.open, .sidebar.active');
+    if (sidebar) {
+      sidebar.classList.remove('open', 'active');
+      return;
+    }
+
+    // 3. Ana sekmede değilsek ilk sekmeye (Dashboard) dön
+    const firstNav = document.querySelector('.nav-item');
+    if (firstNav && !firstNav.classList.contains('active')) {
+      firstNav.click();
+      return;
+    }
+
+    // 4. Ana ekrandaysa uygulamayı arka plana al
+    if (canGoBack) {
+      window.history.back();
+    } else {
+      CapApp.minimizeApp();
+    }
+  });
+});

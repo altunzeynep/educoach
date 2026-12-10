@@ -20,6 +20,7 @@
   "homepage": "https://github.com/altunzeynep/educoach#readme",
   "dependencies": {
     "@capacitor/android": "^6.2.4",
+    "@capacitor/app": "^6.0.3",
     "@capacitor/cli": "^6.2.4",
     "@capacitor/core": "^6.2.4"
   }

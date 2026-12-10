@@ -1,24 +1,15 @@
-# EduCoach Taslak Prototip
+﻿# EduCoach — Öğrenci, Veli ve Koç Takip & Özel Ders Platformu
 
-Bu klasör, eğitim ve koçluk süreçlerini tek bir çatı altında toplayan kapsamlı eğitim takip sistemi için hazırlanmış ön yüz (frontend) taslağıdır.
+EduCoach; öğrencilerin ders çalışma planlarını, Pomodoro odaklanma sürelerini ve deneme sınavı netlerini (LGS 3Y=1D / TYT 4Y=1D) takip edebildiği; öğretmen ve eğitim koçlarının öğrenci gelişimini izleyip özel ders ilanı oluşturabildiği, web ve Android (Capacitor 6) uyumlu hibrit bir eğitim yönetim uygulamasıdır.
 
-## Amaç ve Değer Önerisi
-EduCoach; öğrenciden veliye, öğretmenden eğitim koçlarına kadar eğitim ekosistemindeki tüm paydaşların günlük iş akışlarını ve iletişimini kolaylaştırmak amacıyla tasarlanmıştır. Platform, akademik takip ve planlama araçlarının yanı sıra eğitmenler, koçlar ve öğrenciler için **özel ders ilanı verme ve özel ders işi bulma** modüllerini de bünyesinde barındırarak tarafları doğrudan buluşturmayı hedefler.
+## Öne Çıkan Özellikler
+- **Rol Bazlı Deneyim:** Öğrenci, Veli, Öğretmen ve Koç rolleri için özelleştirilmiş paneller ve yetkilendirme (`author_id` bazlı not izolasyonu).
+- **Gerçek Zamanlı Pomodoro Sayacı:** Manipülasyona kapalı gerçek geçen süre hesaplaması ile odaklanma takibi.
+- **Sınav Net Hesaplama Motoru:** LGS (3 yanlış 1 doğru) ve TYT (4 yanlış 1 doğru) kurallarına uygun otomatik net hesaplama ve gelişim analizi.
+- **Özel Ders İlan ve Eşleşme Sistemi:** Branş, saatlik ücret doğrulaması ve mesajlaşma desteğiyle birebir ders planlaması.
+- **Güvenlik ve Veri Kalıcılığı:** Tüm kullanıcı girdilerinde `escapeHtml()` ile Stored XSS koruması, güvenli oturum/önbellek sıfırlama (`localStorage.clear()`) ve tarayıcı/mobil yerel depolama desteği.
+- **Android Mobil Uyumluluk:** Capacitor 6 altyapısı ve `@capacitor/app` ile yerel fiziksel geri tuşu navigasyonu.
 
-## İçerik
-- Tanıtım / giriş ekranı
-- Öğrenci, veli, koç, öğretmen ve yönetici rol geçişleri
-- Öğrenci programı, görevler, pomodoro, konu takibi, deneme analizi, raporlar ve rozetler
-- Veli izleme ekranları
-- Koç / öğretmen ödev, program, not ve deneme giriş ekranları
-- Özel ders ilanı oluşturma ve eğitmen/ders eşleşme modülü (planlanan)
-- Soru havuzu ve soru kotası
-- Uygulama içi mesajlaşma taslağı
-- Paket, üyelik, iyzico ödeme ve log yönetimi taslakları
-- Responsive mobil görünüm
-
-## Çalıştırma
-`index.html` dosyasını çift tıklayarak tarayıcıda açabilirsiniz.
-
-## Geliştirme Notu
-Bu sürüm yalnızca ön yüz prototipidir. Gerçek kullanıcı girişi, veritabanı bağlantısı, özel ders ilan/başvuru altyapısı, dosya yükleme, canlı mesajlaşma, iyzico ödeme ve e-posta entegrasyonları sonraki geliştirme aşamasında eklenecektir.
+## Kurulum ve Çalıştırma
+- **Web:** `index.html` dosyasını doğrudan tarayıcıda açabilir veya yerel bir HTTP sunucusuyla çalıştırabilirsiniz.
+- **Android APK:** Depo kök dizinindeki hazır `educoach-app.apk` dosyasını Android cihazınıza kurarak doğrudan test edebilirsiniz.
