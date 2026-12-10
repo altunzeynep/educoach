@@ -153,3 +153,23 @@ a{text-decoration:none;color:inherit}
 .tutor-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .filter-bar input,.filter-bar select{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;outline:none}
+
+
+@media (max-width: 680px) {
+  .message-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .conversation-list {
+    display: flex !important;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-right: none !important;
+    border-bottom: 1px solid var(--line);
+  }
+  .conversation {
+    min-width: 160px;
+    flex-shrink: 0;
+  }
+}

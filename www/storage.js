@@ -179,14 +179,13 @@ const DB = {
           .order('created_at', { ascending: false })
       ]);
 
-      if (!tasksRes.error && tasksRes.data) {
-        data.tasks = tasksRes.data.map(t => ({
-          id: t.id,
-          title: t.title,
-          detail: t.due_date ? `Son tarih: ${t.due_date}` : 'Günlük hedef',
-          tag: t.subject || 'Genel',
-          done: t.is_completed,
-          day: 'today'
+if (!notesRes.error && notesRes.data) {
+        data.coachNotes = notesRes.data.map(n => ({
+          id: n.id,
+          studentId: n.student_id,
+          author: n.author_name,
+          date: new Date(n.created_at).toLocaleDateString('tr-TR'),
+          text: n.note_text
         }));
       }
 
@@ -213,6 +212,24 @@ const DB = {
       if (!notesRes.error && notesRes.data) {
         data.coachNotes = notesRes.data.map(n => ({
           id: n.id,
+          author: n.author_name,
+          date: new Date(n.created_at).toLocaleDateString('tr-TR'),
+          text: n.note_text
+        }));
+      }
+    }
+
+
+    if (uid && (role === 'coach' || role === 'teacher')) {
+      const { data: myNotes } = await supabaseClient
+        .from('coach_notes')
+        .select('*')
+        .eq('author_id', uid)
+        .order('created_at', { ascending: false });
+      if (myNotes) {
+        data.coachNotes = myNotes.map(n => ({
+          id: n.id,
+          studentId: n.student_id,
           author: n.author_name,
           date: new Date(n.created_at).toLocaleDateString('tr-TR'),
           text: n.note_text
