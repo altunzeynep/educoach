@@ -458,7 +458,7 @@ const studentDashboard = () => {
   const firstName = state.userName.split(' ')[0];
   const streak = calculateStudyStreak(db.studySessions);
   const weeklyMins = getWeeklyMinutes(db.studySessions);
-  const weeklyTarget = 600; // Haftalık 10 saat hedef
+  const weeklyTarget = 600;
   const weeklyPct = Math.min(100, Math.round((weeklyMins / weeklyTarget) * 100));
 
   const pendingParentBanner = (db.pendingParentLinks && db.pendingParentLinks.length > 0) ? `
@@ -1176,7 +1176,7 @@ function bindPageEvents() {
     showToast('Ödev öğrencinin listesine eklendi!');
   });
 
-  // Koç/Öğretmen: Öğrenci Adına Deneme Sonucu Gir (4 Yanlış 1 Doğru)
+  // Koç/Öğretmen: Öğrenci Adına Deneme Sonucu Gir (storage.js şeması ile tam uyumlu)
   const saveCoachExamBtn = document.getElementById('saveCoachExamBtn');
   if (saveCoachExamBtn) saveCoachExamBtn.addEventListener('click', async () => {
     const studentId = document.getElementById('examStudentSelect').value;
@@ -1194,14 +1194,19 @@ function bindPageEvents() {
     if (total < 0) return showToast('Toplam net negatif olamaz.');
     const score = Math.round(180 + total * 3.2);
 
+    const prevTotal = db.exams[0]?.total ?? total;
+    const diffVal = +(total - prevTotal).toFixed(2);
+    const diffStr = (diffVal >= 0 ? '+' : '') + String(diffVal).replace('.', ',');
+
     const { error } = await supabaseClient.from('exam_results').insert({
       student_id: studentId,
       exam_name: name,
-      tr_net: trRes.net,
-      mat_net: matRes.net,
-      fen_net: fenRes.net,
-      total_net: total,
-      score: score
+      tr: trRes.net,
+      mat: matRes.net,
+      fen: fenRes.net,
+      total: total,
+      score: score,
+      diff: diffStr
     });
     if (error) return showToast('Deneme kaydedilemedi: ' + error.message);
     document.getElementById('coachExamName').value = '';
@@ -1607,14 +1612,19 @@ function bindPageEvents() {
         if (total < 0) return showToast('Toplam net negatif olamaz.');
         const score = Math.round(180 + total * 3.2);
 
+        const prevTotal = db.exams[0]?.total ?? total;
+        const diffVal = +(total - prevTotal).toFixed(2);
+        const diffStr = (diffVal >= 0 ? '+' : '') + String(diffVal).replace('.', ',');
+
         const { error } = await supabaseClient.from('exam_results').insert({
           student_id: DB.currentUser.id,
           exam_name: name,
-          tr_net: trRes.net,
-          mat_net: matRes.net,
-          fen_net: fenRes.net,
-          total_net: total,
-          score: score
+          tr: trRes.net,
+          mat: matRes.net,
+          fen: fenRes.net,
+          total: total,
+          score: score,
+          diff: diffStr
         });
         if (error) return showToast('Hata: ' + error.message);
 
@@ -1629,7 +1639,7 @@ function bindPageEvents() {
           <div class="field full"><label>Ders / Branş Başlığı *</label><input id="mTutSubj" placeholder="Örn. TYT-AYT Matematik Birebir Koçluk"></div>
           <div class="field"><label>Seviye</label><select id="mTutLevel"><option>YKS (TYT-AYT)</option><option>LGS</option><option>Ara Sınıf</option><option>İlkokul</option></select></div>
           <div class="field"><label>Ders Türü</label><select id="mTutMode"><option>Online (Zoom)</option><option>Yüz Yüze</option><option>Hibrit</option></select></div>
-          <div class="field full"><label>Saatlik Ücret *</label><input id="mTutPrice" placeholder="Örn. 500 ₺ / saat"></div>
+          <div class="field full"><label>Saatlik Ücret (₺) *</label><input id="mTutPrice" placeholder="Örn. 500"></div>
           <div class="field full"><label>Açıklama *</label><textarea id="mTutBio" placeholder="Ders işleyişi ve deneyiminiz hakkında kısa bilgi..."></textarea></div>
         </div>
         <button class="btn btn-primary" style="width:100%;margin-top:16px" id="mSaveTutoring">İlanı Yayınla</button>
@@ -1642,15 +1652,15 @@ function bindPageEvents() {
         const bio = document.getElementById('mTutBio').value.trim();
         if (!subject || !price || !bio) return showToast('Lütfen tüm alanları doldurun.');
 
+        const rateNum = Number(price.replace(/[^\d.]/g, '')) || 500;
         const { error } = await supabaseClient.from('tutoring_listings').insert({
           teacher_id: DB.currentUser.id,
           teacher_name: state.userName,
-          role_title: roleLabels[state.role],
           subject,
-          level,
-          mode,
-          price,
-          bio
+          grade_level: level,
+          location_type: mode,
+          hourly_rate: rateNum,
+          description: bio
         });
         if (error) return showToast('İlan yayınlanamadı: ' + error.message);
 

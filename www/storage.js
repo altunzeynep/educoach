@@ -14,10 +14,13 @@ const defaultData = {
   tutoringRequests: [],
   approvedStudents: [],
   linkedStudents: [],
+  pendingApprovalStudents: [],
+  pendingParentLinks: [],
   activeStudentId: null,
   activeStudentName: null,
   messages: [],
-  coachNotes: []
+  coachNotes: [],
+  questions: []
 };
 
 const DB = {
@@ -55,9 +58,14 @@ const DB = {
     if (uid) {
       const { data: myReqs } = await supabaseClient
         .from('tutoring_requests')
-        .select('listing_id')
+        .select('listing_id, status')
         .eq('student_id', uid);
-      if (myReqs) myAppliedListingIds = myReqs.map(r => r.listing_id);
+      if (myReqs) {
+        // Reddedilmemiş aktif başvuruları işaretle
+        myAppliedListingIds = myReqs
+          .filter(r => r.status !== 'Reddedildi')
+          .map(r => r.listing_id);
+      }
 
       const { data: incomingReqs } = await supabaseClient
         .from('tutoring_requests')
@@ -67,7 +75,7 @@ const DB = {
 
       if (incomingReqs) {
         data.tutoringRequests = incomingReqs;
-        // Onaylanan öğrencileri benzersiz şekilde listele (Öğretmen / Koç paneli için)
+        // Yalnızca onaylanan öğrencileri benzersiz şekilde listele (Öğretmen / Koç paneli için)
         const studentMap = new Map();
         incomingReqs
           .filter(r => r.status === 'Onaylandı')
@@ -105,8 +113,18 @@ const DB = {
       }));
     }
 
-    // 3. Hedef öğrenci ID'sini belirle (Öğrenciyse kendisi, veliyse bağlı öğrencisi)
+    // 3. Hedef öğrenci ID'sini belirle (Öğrenciyse kendisi, veliyse yalnızca ONAYLI öğrencisi)
     let targetStudentId = uid;
+
+    if (uid && role === 'student') {
+      const { data: pendingParentReqs } = await supabaseClient
+        .from('parent_student_links')
+        .select('*')
+        .eq('student_id', uid)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false });
+      data.pendingParentLinks = pendingParentReqs || [];
+    }
 
     if (uid && role === 'parent') {
       const { data: links } = await supabaseClient
@@ -115,8 +133,12 @@ const DB = {
         .eq('parent_id', uid)
         .order('created_at', { ascending: true });
 
-      if (links && links.length > 0) {
-        data.linkedStudents = links.map(l => ({
+      const allLinks = links || [];
+      data.pendingApprovalStudents = allLinks.filter(l => l.status === 'pending');
+      const approvedLinks = allLinks.filter(l => l.status !== 'pending');
+
+      if (approvedLinks.length > 0) {
+        data.linkedStudents = approvedLinks.map(l => ({
           linkId: l.id,
           id: l.student_id,
           name: l.student_name || 'Öğrenci'
