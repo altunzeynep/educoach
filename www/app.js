@@ -229,6 +229,41 @@ async function fetchQuestionsPool() {
   return !error && data ? data : [];
 }
 
+// Görseli telefonda/webde hafifletip (max 1024px JPEG) Supabase Storage'a yükler
+async function uploadQuestionImage(file) {
+  if (!file || !DB.currentUser) return null;
+
+  const compressedBlob = await new Promise((resolve) => {
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = (e) => { img.src = e.target.result; };
+    img.onload = () => {
+      const maxW = 1024;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', 0.8);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const filePath = `${DB.currentUser.id}/${Date.now()}.jpg`;
+  const { error } = await supabaseClient.storage
+    .from('question-images')
+    .upload(filePath, compressedBlob, { contentType: 'image/jpeg', upsert: false });
+
+  if (error) throw error;
+
+  const { data } = supabaseClient.storage
+    .from('question-images')
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
+}
+
 async function fetchManagedStudentDetails(studentId) {
   if (!studentId) return null;
   const [tasksRes, examsRes, sessionsRes] = await Promise.all([
@@ -1031,13 +1066,20 @@ const questionsPage = () => {
   const canAnswer = state.role === 'teacher' || state.role === 'coach' || state.role === 'admin';
   const list = db.questions || [];
   return `
-  ${intro('Soru Havuzu', 'Öğrenciler çözemedikleri soruları paylaşır, eğitmenler yanıtlar.')}
+  ${intro('Soru Havuzu', 'Öğrenciler çözemedikleri soruların fotoğrafını veya metnini paylaşır, eğitmenler yanıtlar.')}
   ${state.role === 'student' ? `
     <article class="card" style="margin-bottom:18px">
-      <div class="card-head"><div><h3>Yeni Soru Sor</h3><p>Sorunuz eğitmenlerin Soru Havuzu ekranına düşer</p></div></div>
+      <div class="card-head"><div><h3>Yeni Soru Sor</h3><p>Soru fotoğrafı çekebilir veya galeriden seçebilirsiniz</p></div></div>
       <div class="form-grid">
         <div class="field"><label>Ders</label><select id="qSubject"><option>Matematik</option><option>Türkçe</option><option>Fen Bilimleri</option><option>İngilizce</option></select></div>
-        <div class="field full"><label>Soru Metni / Açıklama</label><textarea id="qText" placeholder="Çözemediğiniz soruyu ve takıldığınız noktayı yazın..."></textarea></div>
+        <div class="field">
+          <label>Soru Fotoğrafı (İsteğe Bağlı)</label>
+          <input type="file" id="qImageInput" accept="image/*" style="padding:7px;" />
+        </div>
+        <div class="field full hidden" id="qImagePreviewWrap">
+          <img id="qImagePreview" alt="Soru önizleme" style="max-height:220px;width:auto;border-radius:12px;border:1px solid var(--line);object-fit:contain;" />
+        </div>
+        <div class="field full"><label>Soru Metni / Açıklama</label><textarea id="qText" placeholder="Çözemediğiniz soruyu veya takıldığınız noktayı yazın..."></textarea></div>
       </div>
       <button class="btn btn-primary" style="margin-top:12px" id="submitQuestionBtn">Soruyu Havuza Gönder</button>
     </article>` : ''}
@@ -1049,6 +1091,12 @@ const questionsPage = () => {
           <div><strong>${escapeHtml(q.student_name)}</strong> • <span class="pill purple">${escapeHtml(q.subject)}</span></div>
           <span class="pill ${q.answer_text ? 'green' : 'orange'}">${q.answer_text ? '✓ Çözüldü' : 'Çözüm Bekliyor'}</span>
         </div>
+        ${q.image_url ? `
+          <div>
+            <a href="${escapeHtml(q.image_url)}" target="_blank" rel="noopener">
+              <img src="${escapeHtml(q.image_url)}" alt="Soru görseli" style="max-height:260px;max-width:100%;border-radius:12px;border:1px solid var(--line);object-fit:contain;cursor:zoom-in;" />
+            </a>
+          </div>` : ''}
         <p style="font-size:12px;margin:0;line-height:1.6">${escapeHtml(q.question_text)}</p>
         ${q.answer_text
           ? `<div style="background:var(--green-soft);padding:10px 12px;border-radius:12px;font-size:12px;"><strong>${escapeHtml(q.answered_by)} Çözümü:</strong> ${escapeHtml(q.answer_text)}</div>`
@@ -1593,41 +1641,56 @@ function bindPageEvents() {
     renderApp();
   });
 
-  // Soru Havuzu: Soru Gönderme & Yanıtlama
+const qImageInput = document.getElementById('qImageInput');
+  if (qImageInput) qImageInput.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    const wrap = document.getElementById('qImagePreviewWrap');
+    const preview = document.getElementById('qImagePreview');
+    if (file && wrap && preview) {
+      preview.src = URL.createObjectURL(file);
+      wrap.classList.remove('hidden');
+    } else if (wrap) {
+      wrap.classList.add('hidden');
+    }
+  });
+
   const submitQBtn = document.getElementById('submitQuestionBtn');
   if (submitQBtn) submitQBtn.addEventListener('click', async () => {
     const subject = document.getElementById('qSubject').value;
     const questionText = document.getElementById('qText').value.trim();
-    if (!questionText) return showToast('Lütfen sorunuzu yazın.');
+    const file = document.getElementById('qImageInput')?.files?.[0];
 
-    const { error } = await supabaseClient.from('questions_pool').insert({
-      student_id: DB.currentUser.id,
-      student_name: state.userName,
-      subject,
-      question_text: questionText
-    });
+    if (!questionText && !file) {
+      return showToast('Lütfen soru metni yazın veya soru fotoğrafı seçin.');
+    }
 
-    if (error) return showToast('Soru gönderilemedi: ' + error.message);
-    db.questions = await fetchQuestionsPool();
-    showToast('Sorunuz eğitmen havuzuna iletildi!');
-    renderApp();
+    submitQBtn.disabled = true;
+    submitQBtn.textContent = 'Yükleniyor...';
+
+    try {
+      let imageUrl = null;
+      if (file) {
+        imageUrl = await uploadQuestionImage(file);
+      }
+
+      const { error } = await supabaseClient.from('questions_pool').insert({
+        student_id: DB.currentUser.id,
+        student_name: state.userName,
+        subject,
+        question_text: questionText || 'Görsel soru eklendi.',
+        image_url: imageUrl
+      });
+
+      if (error) throw error;
+      db.questions = await fetchQuestionsPool();
+      showToast('Sorunuz ve fotoğrafınız eğitmen havuzuna iletildi!');
+      renderApp();
+    } catch (err) {
+      showToast('Soru gönderilemedi: ' + err.message);
+      submitQBtn.disabled = false;
+      submitQBtn.textContent = 'Soruyu Havuza Gönder';
+    }
   });
-
-  document.querySelectorAll('[data-answer-q]').forEach(btn => btn.addEventListener('click', async () => {
-    const qId = Number(btn.dataset.answerQ);
-    const ansText = document.getElementById(`ansInput_${qId}`)?.value.trim();
-    if (!ansText) return showToast('Lütfen çözüm açıklaması yazın.');
-
-    const { error } = await supabaseClient
-      .from('questions_pool')
-      .update({ answer_text: ansText, answered_by: state.userName })
-      .eq('id', qId);
-
-    if (error) return showToast('Yanıt kaydedilemedi: ' + error.message);
-    db.questions = await fetchQuestionsPool();
-    showToast('Çözümünüz öğrenciyle paylaşıldı!');
-    renderApp();
-  }));
 
   // Profil Güncelleme & Hesap Silme
   const updateProfileBtn = document.getElementById('updateProfileBtn');
@@ -1653,7 +1716,7 @@ const delAccBtn = document.getElementById('deleteAccountBtn');
     delAccBtn.textContent = 'Siliniyor...';
     try {
       // Supabase Edge Function üzerinden Auth + tüm ilişkili tabloları kalıcı sil
-      const { error: fnErr } = await supabaseClient.functions.invoke('delete-account');
+     const { error: fnErr } = await supabaseClient.functions.invoke('bright-function');
       if (fnErr) {
         // Edge Function henüz kurulmadıysa yedek olarak profil satırını temizle
         await supabaseClient.from('profiles').delete().eq('id', DB.currentUser.id);
