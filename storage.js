@@ -3,20 +3,21 @@ const SUPABASE_KEY = 'sb_publishable_d27mAkdiIu5VvSV2BEVFHg_bJTOGT0X';
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const STORAGE_KEY = 'educoach_app_data_v2';
+const STORAGE_KEY = 'educoach_app_data_v3';
 
 const defaultData = {
   tasks: [],
-  exams: [
-    { id: 1, name: 'LGS Prova 8', date: '4 Ağu 2026', tr: 17.75, mat: 8.25, fen: 12.50, total: 42.50, score: 386, diff: '+3,25', tone: 'green' },
-    { id: 2, name: 'Kurum Geneli 7', date: '28 Tem 2026', tr: 16.50, mat: 7.00, fen: 11.75, total: 39.25, score: 362, diff: '+1,75', tone: 'green' }
-  ],
+  exams: [],
+  studyMinutes: 0,
+  studySessions: [],
   tutoringListings: [],
   tutoringRequests: [],
+  approvedStudents: [],
+  linkedStudents: [],
+  activeStudentId: null,
+  activeStudentName: null,
   messages: [],
-  coachNotes: [
-    { id: 1, date: '6 Ağustos 2026', text: 'Bu hafta matematik çalışmalarında daha istikrarlı. Problem sorularında süre yönetimine ağırlık verilmeli.' }
-  ]
+  coachNotes: []
 };
 
 const DB = {
@@ -35,6 +36,7 @@ const DB = {
       return JSON.parse(JSON.stringify(defaultData));
     }
   },
+
   save(data) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -44,10 +46,11 @@ const DB = {
   },
 
   async fetchCloudData() {
-    const data = this.load();
+    const data = { ...defaultData };
     const uid = this.currentUser?.id;
+    const role = this.currentProfile?.role || this.currentUser?.user_metadata?.role || 'student';
 
-    // 1. Kullanıcının kendi yaptığı başvuruları çek (applied durumu için)
+    // 1. Kullanıcının başvurularını ve eğitmense gelen talepleri çek
     let myAppliedListingIds = [];
     if (uid) {
       const { data: myReqs } = await supabaseClient
@@ -56,13 +59,29 @@ const DB = {
         .eq('student_id', uid);
       if (myReqs) myAppliedListingIds = myReqs.map(r => r.listing_id);
 
-      // Eğitmense bana gelen başvuruları çek
       const { data: incomingReqs } = await supabaseClient
         .from('tutoring_requests')
         .select('*')
         .eq('teacher_id', uid)
         .order('created_at', { ascending: false });
-      if (incomingReqs) data.tutoringRequests = incomingReqs;
+
+      if (incomingReqs) {
+        data.tutoringRequests = incomingReqs;
+        // Onaylanan öğrencileri benzersiz şekilde listele (Öğretmen / Koç paneli için)
+        const studentMap = new Map();
+        incomingReqs
+          .filter(r => r.status === 'Onaylandı')
+          .forEach(r => {
+            if (!studentMap.has(r.student_id)) {
+              studentMap.set(r.student_id, {
+                id: r.student_id,
+                name: r.student_name || 'Öğrenci',
+                status: 'Aktif Öğrenci'
+              });
+            }
+          });
+        data.approvedStudents = Array.from(studentMap.values());
+      }
     }
 
     // 2. Özel ders ilanlarını buluttan çek
@@ -86,16 +105,60 @@ const DB = {
       }));
     }
 
-    // 3. Görevleri buluttan çek
-    if (uid) {
-      const { data: tasks, error: taskErr } = await supabaseClient
-        .from('tasks')
-        .select('*')
-        .eq('student_id', uid)
-        .order('created_at', { ascending: false });
+    // 3. Hedef öğrenci ID'sini belirle (Öğrenciyse kendisi, veliyse bağlı öğrencisi)
+    let targetStudentId = uid;
 
-      if (!taskErr && tasks) {
-        data.tasks = tasks.map(t => ({
+    if (uid && role === 'parent') {
+      const { data: links } = await supabaseClient
+        .from('parent_student_links')
+        .select('*')
+        .eq('parent_id', uid)
+        .order('created_at', { ascending: true });
+
+      if (links && links.length > 0) {
+        data.linkedStudents = links.map(l => ({
+          linkId: l.id,
+          id: l.student_id,
+          name: l.student_name || 'Öğrenci'
+        }));
+
+        const savedActive = this.load().activeStudentId;
+        const found = data.linkedStudents.find(s => s.id === savedActive) || data.linkedStudents[0];
+        data.activeStudentId = found.id;
+        data.activeStudentName = found.name;
+        targetStudentId = found.id;
+      } else {
+        targetStudentId = null;
+      }
+    }
+
+    // 4. Hedef öğrencinin görevlerini, denemelerini, Pomodoro sürelerini ve koç notlarını çek
+    if (targetStudentId) {
+      const [tasksRes, examsRes, sessionsRes, notesRes] = await Promise.all([
+        supabaseClient
+          .from('tasks')
+          .select('*')
+          .eq('student_id', targetStudentId)
+          .order('created_at', { ascending: false }),
+        supabaseClient
+          .from('exam_results')
+          .select('*')
+          .eq('student_id', targetStudentId)
+          .order('created_at', { ascending: false }),
+        supabaseClient
+          .from('study_sessions')
+          .select('*')
+          .eq('student_id', targetStudentId)
+          .order('created_at', { ascending: false }),
+        supabaseClient
+          .from('coach_notes')
+          .select('*')
+          .eq('student_id', targetStudentId)
+          .order('created_at', { ascending: false })
+      ]);
+
+      if (!tasksRes.error && tasksRes.data) {
+        data.tasks = tasksRes.data.map(t => ({
           id: t.id,
           title: t.title,
           detail: t.due_date ? `Son tarih: ${t.due_date}` : 'Günlük hedef',
@@ -105,7 +168,38 @@ const DB = {
         }));
       }
 
-      // 4. Canlı mesajları çek (gönderen veya alıcı ben isem)
+      if (!examsRes.error && examsRes.data) {
+        data.exams = examsRes.data.map(e => ({
+          id: e.id,
+          name: e.exam_name,
+          date: e.exam_date || new Date(e.created_at).toLocaleDateString('tr-TR'),
+          tr: Number(e.tr || 0),
+          mat: Number(e.mat || 0),
+          fen: Number(e.fen || 0),
+          total: Number(e.total || 0),
+          score: Number(e.score || 0),
+          diff: e.diff || '+0,00',
+          tone: String(e.diff || '').startsWith('-') ? 'red' : 'green'
+        }));
+      }
+
+      if (!sessionsRes.error && sessionsRes.data) {
+        data.studySessions = sessionsRes.data;
+        data.studyMinutes = sessionsRes.data.reduce((sum, s) => sum + Number(s.minutes || 0), 0);
+      }
+
+      if (!notesRes.error && notesRes.data) {
+        data.coachNotes = notesRes.data.map(n => ({
+          id: n.id,
+          author: n.author_name,
+          date: new Date(n.created_at).toLocaleDateString('tr-TR'),
+          text: n.note_text
+        }));
+      }
+    }
+
+    // 5. Canlı mesajları çek
+    if (uid) {
       const { data: msgs, error: msgErr } = await supabaseClient
         .from('messages')
         .select('*')
