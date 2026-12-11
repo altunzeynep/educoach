@@ -1,22 +1,4 @@
-const landing = document.getElementById('landing');
-const authSection = document.getElementById('authSection');
-const app = document.getElementById('app');
-const content = document.getElementById('content');
-const pageTitle = document.getElementById('pageTitle');
-const sidebarNav = document.getElementById('sidebarNav');
-const profileRole = document.getElementById('profileRole');
-const userDisplayName = document.getElementById('userDisplayName');
-const userAvatar = document.getElementById('userAvatar');
-const sidebar = document.getElementById('sidebar');
-const sidebarOverlay = document.getElementById('sidebarOverlay');
-const toast = document.getElementById('toast');
-const modalBackdrop = document.getElementById('modalBackdrop');
-const modalTitle = document.getElementById('modalTitle');
-const modalSubtitle = document.getElementById('modalSubtitle');
-const modalBody = document.getElementById('modalBody');
-
-let db = DB.load();
-let isRegisterMode = false;
+﻿let isRegisterMode = false;
 
 const POMODORO_DEFAULT_SECONDS = 50 * 60;
 
@@ -24,7 +6,7 @@ let state = {
   role: 'student',
   userName: 'Kullanıcı',
   page: 'dashboard',
-  tutorFilter: 'Tümü',
+  tutorFilter: 'Tüm',
   tutorSearch: '',
   activeChatUserId: null,
   activeChatUserName: null,
@@ -34,7 +16,8 @@ let state = {
   timerTotalSelected: POMODORO_DEFAULT_SECONDS,
   timerMode: 'Odak Süresi',
   timerRunning: false,
-  timerId: null
+  timerId: null,
+  activeNotebookId: null
 };
 
 const roleLabels = {
@@ -329,6 +312,8 @@ async function enterAppWithUser(user) {
 
   db = await DB.fetchCloudData();
   db.questions = await fetchQuestionsPool();
+  db.notebooks = await fetchNotebooks();
+  db.notebookPages = db.notebooks[0] ? await fetchNotebookPages(db.notebooks[0].id) : [];
   await syncParentApprovalLinks(user.id);
 
   if (db.approvedStudents?.length > 0) {
@@ -628,7 +613,14 @@ const parentDashboard = () => {
       <div class="card-head" style="margin-bottom:6px">
         <div><h3>Öğrenci Onayı Bekleyen İstekler</h3><p>Öğrenci kendi panelinden onay verdiğinde verileri otomatik açılacaktır.</p></div>
       </div>
-      ${pendingList.map(p => `<div style="font-size:12px;padding:6px 0;">• <strong>${escapeHtml(p.student_name)}</strong> — <span class="pill orange">Onay Bekliyor</span></div>`).join('')}
+      ${pendingList.map(p => `<div style="font-size:12px;padding:6px 0;">• <strong>${escapeHtml(p.student_name)}</strong> — <span class="pill orange">Onay Bekliyor</span>        ${(db.notebooks && db.notebooks.length) ? `
+          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line);">
+            <select id="saveToNbSelect_${q.id}" style="font-size:11.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);">
+              ${db.notebooks.map(nb => `<option value="${nb.id}">${escapeHtml(nb.title)}</option>`).join('')}
+            </select>
+            <button class="btn" style="padding:5px 10px;font-size:11.5px;" data-save-q-to-nb="${q.id}">📓 Deftere Kaydet</button>
+          </div>` : ''}
+      </div>`).join('')}
     </article>` : '';
 
   const studentSelectorHtml = hasApprovedStudent ? `
@@ -684,7 +676,14 @@ const parentDashboard = () => {
         <div class="timeline-item">
           <span class="timeline-dot"></span>
           <div class="timeline-copy"><strong>${escapeHtml(n.author)} • ${escapeHtml(n.date)}</strong><p>${escapeHtml(n.text)}</p></div>
-        </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Eğitmen henüz not eklemedi.</p>'}
+                ${(db.notebooks && db.notebooks.length) ? `
+          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line);">
+            <select id="saveToNbSelect_${q.id}" style="font-size:11.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);">
+              ${db.notebooks.map(nb => `<option value="${nb.id}">${escapeHtml(nb.title)}</option>`).join('')}
+            </select>
+            <button class="btn" style="padding:5px 10px;font-size:11.5px;" data-save-q-to-nb="${q.id}">📓 Deftere Kaydet</button>
+          </div>` : ''}
+      </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Eğitmen henüz not eklemedi.</p>'}
     </article>
   </section>
 
@@ -906,7 +905,14 @@ const mistakeBookPage = () => {
             <button class="btn ${item.solved ? 'btn-light' : 'btn-primary'}" style="padding:6px 10px;font-size:12px" data-toggle-mistake="${item.id}">${item.solved ? '✓ Tekrar Çözüldü' : 'Çözüldü İşaretle'}</button>
           </div>
           <p style="font-size:12px;color:var(--muted);margin:0;line-height:1.5">${escapeHtml(item.note)}</p>
-        </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Henüz yanlış soru kaydı eklemediniz.</p>'}
+                ${(db.notebooks && db.notebooks.length) ? `
+          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line);">
+            <select id="saveToNbSelect_${q.id}" style="font-size:11.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);">
+              ${db.notebooks.map(nb => `<option value="${nb.id}">${escapeHtml(nb.title)}</option>`).join('')}
+            </select>
+            <button class="btn" style="padding:5px 10px;font-size:11.5px;" data-save-q-to-nb="${q.id}">📓 Deftere Kaydet</button>
+          </div>` : ''}
+      </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Henüz yanlış soru kaydı eklemediniz.</p>'}
     </article>
   </section>`;
 };
@@ -1029,7 +1035,14 @@ const coachNotesPage = () => {
         <div class="timeline-item">
           <span class="timeline-dot"></span>
           <div class="timeline-copy"><strong>${escapeHtml(n.author)} • ${escapeHtml(n.date)}</strong><p>${escapeHtml(n.text)}</p></div>
-        </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Henüz kayıtlı değerlendirme notu bulunmuyor.</p>'}
+                ${(db.notebooks && db.notebooks.length) ? `
+          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line);">
+            <select id="saveToNbSelect_${q.id}" style="font-size:11.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);">
+              ${db.notebooks.map(nb => `<option value="${nb.id}">${escapeHtml(nb.title)}</option>`).join('')}
+            </select>
+            <button class="btn" style="padding:5px 10px;font-size:11.5px;" data-save-q-to-nb="${q.id}">📓 Deftere Kaydet</button>
+          </div>` : ''}
+      </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Henüz kayıtlı değerlendirme notu bulunmuyor.</p>'}
     </article>
     ${canWrite ? `
     <article class="card">
@@ -1061,6 +1074,161 @@ const pomodoroPage = () => `
         </div>`).join('') : '<p style="font-size:12px;color:var(--muted)">Henüz tamamlanmış Pomodoro oturumu yok. Sayacı başlatıp çalıştıktan sonra kaydedebilirsiniz.</p>'}
     </article>
   </section>`;
+
+
+async function fetchNotebooks() {
+  if (!DB.currentUser) return [];
+  const { data } = await supabaseClient
+    .from('notebooks')
+    .select('*')
+    .order('created_at', { ascending: false });
+  return data || [];
+}
+
+async function fetchNotebookPages(notebookId) {
+  if (!notebookId) return [];
+  const { data } = await supabaseClient
+    .from('notebook_pages')
+    .select('*')
+    .eq('notebook_id', notebookId)
+    .order('created_at', { ascending: false });
+  return data || [];
+}
+
+function extractYouTubeId(url) {
+  if (!url) return null;
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+  return match ? match[1] : null;
+}
+
+const notebooksPage = () => {
+  const notebooks = db.notebooks || [];
+  const activeNb = notebooks.find(n => n.id === state.activeNotebookId) || notebooks[0] || null;
+  if (activeNb && state.activeNotebookId !== activeNb.id) {
+    state.activeNotebookId = activeNb.id;
+  }
+  const pages = db.notebookPages || [];
+  const shareCandidates = (db.tutors || []).filter(u => u.id !== DB.currentUser?.id);
+
+  return `
+  ${intro('Defterlerim & Not Kağıtları', 'Ders defterleri oluşturun, notlarınızı ve YouTube videolarınızı düzenleyin, isterseniz koçunuzla paylaşın.')}
+
+  <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:18px; align-items:start;">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <article class="card">
+        <div class="card-head"><div><h3>Yeni Defter Oluştur</h3><p>Kişiye özel veya paylaşımlı ders defteri</p></div></div>
+        <div class="form-grid" style="grid-template-columns:1fr;">
+          <div class="field">
+            <label>Defter Adı</label>
+            <input id="nbTitle" placeholder="Örn: Matematik, TYT Fizik, Koç Notları..." />
+          </div>
+          <div class="field">
+            <label>Kapak Rengi</label>
+            <select id="nbColor">
+              <option value="#6366f1">İndigo Mor</option>
+              <option value="#0ea5e9">Okyanus Mavisi</option>
+              <option value="#10b981">Zümrüt Yeşili</option>
+              <option value="#f59e0b">Kehribar Turuncu</option>
+              <option value="#ec4899">Gül Pembesi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Paylaşım Durumu</label>
+            <select id="nbShareMode">
+              <option value="private">🔒 Kişiye Özel (Sadece Ben)</option>
+              <option value="shared">🤝 Paylaşımlı (Seçtiğim Kişi Görebilir/Ekleyebilir)</option>
+            </select>
+          </div>
+          <div class="field hidden" id="nbShareTargetWrap">
+            <label>Kiminle Paylaşılsın?</label>
+            <select id="nbShareTarget">
+              ${shareCandidates.map(u => `<option value="${escapeHtml(u.id)}" data-name="${escapeHtml(u.name)}">${escapeHtml(u.name)} (${escapeHtml(u.subject || 'Kullanıcı')})</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;width:100%;" id="createNotebookBtn">+ Defter Oluştur</button>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><h3>Defterlerim (${notebooks.length})</h3><p>Açmak için bir defter seçin</p></div></div>
+        ${notebooks.length ? `<div style="display:flex;flex-direction:column;gap:8px;">
+          ${notebooks.map(nb => {
+            const isSelected = activeNb && activeNb.id === nb.id;
+            return `
+            <div data-select-nb="${nb.id}" style="cursor:pointer;padding:12px;border-radius:12px;border:2px solid ${isSelected ? nb.color : 'var(--line)'};background:${isSelected ? 'var(--bg-soft)' : '#fff'};display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="width:14px;height:14px;border-radius:4px;background:${escapeHtml(nb.color)};display:inline-block;"></span>
+                <div>
+                  <strong style="font-size:13px;">${escapeHtml(nb.title)}</strong>
+                  <div style="font-size:11px;color:var(--muted);">${nb.is_shared ? `🤝 ${escapeHtml(nb.shared_with_name || 'Ortak')}` : '🔒 Kişiye Özel'}</div>
+                </div>
+              </div>
+              ${nb.owner_id === DB.currentUser?.id ? `<button data-delete-nb="${nb.id}" title="Defteri Sil" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;">🗑️</button>` : ''}
+            </div>`;
+          }).join('')}
+        </div>` : '<p style="font-size:12px;color:var(--muted)">Henüz defter oluşturmadınız. Soldan ilk defterinizi açın!</p>'}
+      </article>
+    </div>
+
+    <div style="grid-column: span 2; display:flex;flex-direction:column;gap:16px;">
+      ${activeNb ? `
+        <article class="card" style="border-top: 4px solid ${escapeHtml(activeNb.color)};">
+          <div class="card-head">
+            <div>
+              <h3>📓 ${escapeHtml(activeNb.title)} — Yeni Not Kağıdı Ekle</h3>
+              <p>${activeNb.is_shared ? `Ortak defter (${escapeHtml(activeNb.owner_name)} & ${escapeHtml(activeNb.shared_with_name || '')})` : 'Kişisel çalışma defteri'}</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Not Kağıdı Başlığı</label>
+              <input id="npTitle" placeholder="Örn: İkinci Dereceden Denklemler / Tekrar Notu" />
+            </div>
+            <div class="field">
+              <label>YouTube Video Linki (İsteğe Bağlı)</label>
+              <input id="npYoutube" placeholder="https://www.youtube.com/watch?v=..." />
+            </div>
+            <div class="field full">
+              <label>Notlar & Yapılacaklar</label>
+              <textarea id="npContent" rows="4" placeholder="- Bu konunun soru çözüm videosu izlenecek&#10;- Formül: Δ = b² - 4ac&#10;- Koçun çözdüğü soruyu tekrar çöz"></textarea>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;" id="addNotePageBtn">Not Kağıdını Kaydet</button>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><h3>Not Kağıtları (${pages.length})</h3><p>Defterdeki kayıtlı sayfalar ve kaydedilen sorular</p></div></div>
+          ${pages.length ? `<div style="display:flex;flex-direction:column;gap:14px;">
+            ${pages.map(p => {
+              const ytId = extractYouTubeId(p.youtube_url);
+              return `
+              <div style="border:1px solid var(--line);border-radius:14px;padding:14px;background:#fffdf7;box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <div>
+                    <strong style="font-size:14px;">📝 ${escapeHtml(p.title)}</strong>
+                    <span style="font-size:11px;color:var(--muted);margin-left:8px;">${escapeHtml(p.author_name)} • ${new Date(p.created_at).toLocaleDateString('tr-TR')}</span>
+                  </div>
+                  ${p.author_id === DB.currentUser?.id ? `<button data-delete-np="${p.id}" style="background:none;border:none;color:var(--muted);cursor:pointer;">Sil</button>` : ''}
+                </div>
+                ${p.image_url ? `
+                  <div style="margin-bottom:10px;">
+                    <a href="${escapeHtml(p.image_url)}" target="_blank" rel="noopener">
+                      <img src="${escapeHtml(p.image_url)}" alt="Soru görseli" style="max-height:240px;max-width:100%;border-radius:10px;border:1px solid var(--line);" />
+                    </a>
+                  </div>` : ''}
+                ${p.content_text ? `<pre style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.65;margin:0 0 10px 0;color:var(--ink);">${escapeHtml(p.content_text)}</pre>` : ''}
+                ${ytId ? `
+                  <div style="margin-top:8px;border-radius:12px;overflow:hidden;border:1px solid var(--line);max-width:480px;">
+                    <iframe width="100%" height="240" src="https://www.youtube.com/embed/${ytId}" title="YouTube video" frameborder="0" allowfullscreen></iframe>
+                  </div>` : (p.youtube_url ? `<a href="${escapeHtml(p.youtube_url)}" target="_blank" rel="noopener" style="font-size:12px;color:#4f46e5;">▶️ Videoyu Aç: ${escapeHtml(p.youtube_url)}</a>` : '')}
+              </div>`;
+            }).join('')}
+          </div>` : '<p style="font-size:12px;color:var(--muted)">Bu defterde henüz not kağıdı yok. Yukarıdan ilk notunu ekleyebilir veya Soru Havuzu\'ndaki bir soruyu buraya kaydedebilirsin.</p>'}
+        </article>
+      ` : '<article class="card"><p style="font-size:13px;color:var(--muted)">Soldaki panelden yeni bir defter oluşturarak başlayabilirsin.</p></article>'}
+    </div>
+  </div>`;
+};
 
 const questionsPage = () => {
   const canAnswer = state.role === 'teacher' || state.role === 'coach' || state.role === 'admin';
@@ -1122,6 +1290,13 @@ const questionsPage = () => {
           ? `<div style="background:var(--green-soft);padding:10px 12px;border-radius:12px;font-size:12px;"><strong>${escapeHtml(q.answered_by)} Çözümü:</strong> ${escapeHtml(q.answer_text)}</div>`
           : (canAnswer ? `<div style="display:flex;gap:8px;"><input id="ansInput_${q.id}" placeholder="Çözüm açıklamasını yazın..." style="flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;"><button class="btn btn-primary" style="padding:8px 14px;font-size:12px" data-answer-q="${q.id}">Yanıtla</button></div>` : '')
         }
+              ${(db.notebooks && db.notebooks.length) ? `
+          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line);">
+            <select id="saveToNbSelect_${q.id}" style="font-size:11.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);">
+              ${db.notebooks.map(nb => `<option value="${nb.id}">${escapeHtml(nb.title)}</option>`).join('')}
+            </select>
+            <button class="btn" style="padding:5px 10px;font-size:11.5px;" data-save-q-to-nb="${q.id}">📓 Deftere Kaydet</button>
+          </div>` : ''}
       </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Henüz size özel soru bulunmuyor.</p>'}
   </article>`;
 };
@@ -1674,7 +1849,117 @@ const qImageInput = document.getElementById('qImageInput');
     }
   });
 
- const submitQBtn = document.getElementById('submitQuestionBtn');
+   const nbShareMode = document.getElementById('nbShareMode');
+  if (nbShareMode) nbShareMode.addEventListener('change', (e) => {
+    const wrap = document.getElementById('nbShareTargetWrap');
+    if (wrap) wrap.classList.toggle('hidden', e.target.value !== 'shared');
+  });
+
+  const createNbBtn = document.getElementById('createNotebookBtn');
+  if (createNbBtn) createNbBtn.addEventListener('click', async () => {
+    const title = document.getElementById('nbTitle').value.trim();
+    const color = document.getElementById('nbColor').value;
+    const isShared = document.getElementById('nbShareMode').value === 'shared';
+    const targetSel = document.getElementById('nbShareTarget');
+    const sharedWithId = isShared ? (targetSel?.value || null) : null;
+    const sharedWithName = isShared ? (targetSel?.selectedOptions?.[0]?.dataset?.name || null) : null;
+
+    if (!title) return showToast('Lütfen defter adını yazın (Örn: Matematik).');
+    const { data, error } = await supabaseClient.from('notebooks').insert({
+      owner_id: DB.currentUser.id,
+      owner_name: state.userName,
+      title,
+      color,
+      is_shared: isShared,
+      shared_with_id: sharedWithId,
+      shared_with_name: sharedWithName
+    }).select().single();
+
+    if (error) return showToast('Defter oluşturulamadı: ' + error.message);
+    db.notebooks = await fetchNotebooks();
+    state.activeNotebookId = data.id;
+    db.notebookPages = [];
+    showToast(`"${title}" defteri oluşturuldu!`);
+    renderApp();
+  });
+
+  document.querySelectorAll('[data-select-nb]').forEach(el => {
+    el.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-delete-nb]')) return;
+      state.activeNotebookId = el.dataset.selectNb;
+      db.notebookPages = await fetchNotebookPages(state.activeNotebookId);
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll('[data-delete-nb]').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const nbId = btn.dataset.deleteNb;
+      await supabaseClient.from('notebooks').delete().eq('id', nbId);
+      db.notebooks = await fetchNotebooks();
+      state.activeNotebookId = db.notebooks[0]?.id || null;
+      db.notebookPages = state.activeNotebookId ? await fetchNotebookPages(state.activeNotebookId) : [];
+      showToast('Defter silindi.');
+      renderApp();
+    });
+  });
+
+  const addNpBtn = document.getElementById('addNotePageBtn');
+  if (addNpBtn) addNpBtn.addEventListener('click', async () => {
+    const title = document.getElementById('npTitle').value.trim();
+    const youtubeUrl = document.getElementById('npYoutube').value.trim();
+    const contentText = document.getElementById('npContent').value.trim();
+    if (!title && !contentText && !youtubeUrl) return showToast('Lütfen başlık, not veya YouTube linki girin.');
+
+    const { error } = await supabaseClient.from('notebook_pages').insert({
+      notebook_id: state.activeNotebookId,
+      author_id: DB.currentUser.id,
+      author_name: state.userName,
+      title: title || 'Çalışma Notu',
+      content_text: contentText,
+      youtube_url: youtubeUrl || null
+    });
+    if (error) return showToast('Not eklenemedi: ' + error.message);
+    db.notebookPages = await fetchNotebookPages(state.activeNotebookId);
+    showToast('Not kağıdı deftere kaydedildi!');
+    renderApp();
+  });
+
+  document.querySelectorAll('[data-delete-np]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await supabaseClient.from('notebook_pages').delete().eq('id', btn.dataset.deleteNp);
+      db.notebookPages = await fetchNotebookPages(state.activeNotebookId);
+      showToast('Not kağıdı silindi.');
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll('[data-save-q-to-nb]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const qId = btn.dataset.saveQToNb;
+      const nbId = document.getElementById(`saveToNbSelect_${qId}`)?.value;
+      const q = (db.questions || []).find(item => String(item.id) === String(qId));
+      if (!q || !nbId) return;
+
+      const combinedText = `❓ Soru (${q.subject}):\n${q.question_text}\n\n✅ ${q.answered_by || 'Eğitmen'} Çözümü:\n${q.answer_text || 'Henüz yanıtlanmadı.'}`;
+      const { error } = await supabaseClient.from('notebook_pages').insert({
+        notebook_id: nbId,
+        author_id: DB.currentUser.id,
+        author_name: state.userName,
+        title: `${q.subject} — Çözümlü Soru Kaydı`,
+        content_text: combinedText,
+        image_url: q.image_url || null
+      });
+      if (error) return showToast('Deftere kaydedilemedi: ' + error.message);
+      if (state.activeNotebookId === nbId) {
+        db.notebookPages = await fetchNotebookPages(nbId);
+      }
+      showToast('Soru ve çözümü seçtiğiniz deftere eklendi!');
+    });
+  });
+
+  const submitQBtn = document.getElementById('submitQuestionBtn');
   if (submitQBtn) submitQBtn.addEventListener('click', async () => {
     const subject = document.getElementById('qSubject').value;
     const recipientSelect = document.getElementById('qRecipient');
@@ -1720,6 +2005,8 @@ const qImageInput = document.getElementById('qImageInput');
       });
 
       db.questions = await fetchQuestionsPool();
+  db.notebooks = await fetchNotebooks();
+  db.notebookPages = db.notebooks[0] ? await fetchNotebookPages(db.notebooks[0].id) : [];
       showToast(`Sorunuz yalnızca ${recipientName} adlı eğitmene iletildi!`);
       renderApp();
     } catch (err) {
