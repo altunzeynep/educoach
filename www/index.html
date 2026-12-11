@@ -87,58 +87,168 @@
   </section>
 
   <!-- 2. GİRİŞ / KAYIT OL EKRANI -->
-  <section id="authSection" class="landing hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;">
-    <div class="modal-card" style="max-width:440px;width:100%;margin:auto;">
-      <div class="card-head">
-        <div>
-          <h3 id="authTitle">EduCoach'a Giriş Yap</h3>
-          <p id="authSubtitle">Hesabınla devam et veya yeni hesap oluştur</p>
+    <!-- 2. GİRİŞ & KAYIT EKRANI (3 KAPILI AKILLI MİMARİ) -->
+  <section id="authSection" class="auth-section hidden" style="min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#f4f6fb 0%,#e9ecf8 100%);">
+    <div style="width:100%;max-width:760px;background:#fff;border-radius:24px;padding:28px;box-shadow:0 20px 50px rgba(20,25,60,.08);border:1px solid #eceef8;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="brand-mark">E</span>
+          <div>
+            <strong style="font-size:18px;color:#181b34;">EduCoach</strong>
+            <div style="font-size:12px;color:#667085;">Okul Takip • Özel Ders • Soru Çözüm Ekosistemi</div>
+          </div>
         </div>
-        <button class="icon-btn" id="backToLanding" aria-label="Geri">←</button>
+        <button type="button" class="btn btn-light" id="backToLanding" style="font-size:12px;">← Ana Sayfaya Dön</button>
       </div>
 
-      <form id="authForm" style="display:grid;gap:12px;margin-top:12px;">
-        <div id="registerFields" class="hidden" style="display:grid;gap:12px;">
+      <!-- ADIM A: 3 ANA KAPI SEÇİMİ -->
+      <div id="gateSelectorBox">
+        <h2 style="font-size:20px;margin:0 0 4px;color:#181b34;">Hangi amaçla giriş yapıyorsunuz?</h2>
+        <p style="font-size:13px;color:#667085;margin:0 0 16px;">Size özel sadeleştirilmiş paneli açmak için aşağıdan bir alan seçin.</p>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;">
+          <!-- KAPI 1: OKUL TAKİP -->
+          <div class="gate-card" data-select-gate="school" style="cursor:pointer;border:2px solid #e2e8f0;border-radius:18px;padding:18px;background:#fafbff;transition:.2s;">
+            <div style="font-size:28px;margin-bottom:8px;">🏫</div>
+            <strong style="font-size:15px;color:#181b34;display:block;margin-bottom:6px;">Okul Takip Sistemi</strong>
+            <p style="font-size:12px;color:#667085;line-height:1.5;margin:0 0 10px;">İlkokul, Ortaokul, LGS, Lise ve YKS için öğrenci, veli ve okul öğretmeni takip paneli.</p>
+            <span style="font-size:11px;font-weight:700;color:#5b5bd6;">Öğrenci • Veli • Öğretmen →</span>
+          </div>
+
+          <!-- KAPI 2: ÖZEL DERS -->
+          <div class="gate-card" data-select-gate="tutoring" style="cursor:pointer;border:2px solid #e2e8f0;border-radius:18px;padding:18px;background:#fffaf5;transition:.2s;">
+            <div style="font-size:28px;margin-bottom:8px;">⭐</div>
+            <strong style="font-size:15px;color:#181b34;display:block;margin-bottom:6px;">Özel Ders Platformu</strong>
+            <p style="font-size:12px;color:#667085;line-height:1.5;margin:0 0 10px;">4. sınıftan YKS ve KPSS'ye kadar branş/seviye bazlı özel ders ilanı verin veya hoca bulun.</p>
+            <span style="font-size:11px;font-weight:700;color:#d97706;">Ders Al • İlan Ver →</span>
+          </div>
+
+          <!-- KAPI 3: SORU ÇÖZÜM & KOÇLUK -->
+          <div class="gate-card" data-select-gate="qa" style="cursor:pointer;border:2px solid #e2e8f0;border-radius:18px;padding:18px;background:#f4fbf8;transition:.2s;">
+            <div style="font-size:28px;margin-bottom:8px;">📸</div>
+            <strong style="font-size:15px;color:#181b34;display:block;margin-bottom:6px;">Soru Çözüm & Koçluk</strong>
+            <p style="font-size:12px;color:#667085;line-height:1.5;margin:0 0 10px;">YKS, LGS, KPSS ve mezunlar için fotoğraflı soru sorma ve üniversiteli koç/çözücü başvurusu.</p>
+            <span style="font-size:11px;font-weight:700;color:#059669;">Soru Sor • Koç Başvurusu →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADIM B: ALT ROL SEÇİMİ + GİRİŞ / KAYIT FORMU -->
+      <div id="authFormContainer" class="hidden" style="margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:10px 14px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:16px;">
           <div>
-            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Ad Soyad</label>
-            <input type="text" id="authName" placeholder="Örn: Zeynep Altun" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+            <span id="selectedGateBadge" style="font-size:11px;font-weight:700;color:#5b5bd6;text-transform:uppercase;">OKUL TAKİP SİSTEMİ</span>
+            <h3 id="authTitle" style="margin:2px 0 0;font-size:17px;">Giriş Yap</h3>
           </div>
-          <div>
-            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Hesap Türü (Rol)</label>
-            <select id="authRole" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;background:#fff;">
-              <option value="student">Öğrenci</option>
-              <option value="parent">Veli</option>
-              <option value="coach">Eğitim Koçu / Öğretmen</option>
-            </select>
+          <button type="button" id="changeGateBtn" class="btn btn-light" style="font-size:11.5px;padding:6px 10px;">← Alan Değiştir</button>
+        </div>
+
+        <!-- ALT ROL BUTONLARI -->
+        <div id="subRoleButtons" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:16px;"></div>
+
+        <p id="authSubtitle" style="font-size:12.5px;color:#667085;margin:0 0 14px;">Hesabınla devam et veya yeni hesap oluştur</p>
+
+        <form id="authForm" style="display:flex;flex-direction:column;gap:12px;">
+          <input type="hidden" id="authRole" value="student" />
+          <input type="hidden" id="authGate" value="school" />
+
+          <!-- KAYIT EK ALANLARI -->
+          <div id="registerFields" class="hidden" style="display:none;flex-direction:column;gap:12px;background:#f9fafb;padding:14px;border-radius:14px;border:1px solid #e5e7eb;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+              <div>
+                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Ad Soyad *</label>
+                <input type="text" id="authName" placeholder="Örn: Zehra Altun" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+              </div>
+              <div id="birthYearWrap">
+                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Doğum Yılı (Yaş Doğrulama)</label>
+                <input type="number" id="authBirthYear" min="1950" max="2020" placeholder="Örn: 2001" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Telefon Numarası (Doğrulama İçin)</label>
+                <input type="tel" id="authPhone" placeholder="05XX XXX XX XX" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+              </div>
+            </div>
+
+            <!-- Kademe & Sınav Alanı (Öğrenci / Özel Ders Alan / Soru Soran) -->
+            <div id="studentLevelWrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+              <div>
+                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Eğitim Kademesi / Sınav *</label>
+                <select id="authGradeLevel" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;">
+                  <option value="ilkokul">İlkokul (1 - 4. Sınıf)</option>
+                  <option value="ortaokul">Ortaokul (5 - 7. Sınıf)</option>
+                  <option value="lgs">LGS (8. Sınıf)</option>
+                  <option value="lise">Lise Ara Sınıf (9 - 11. Sınıf)</option>
+                  <option value="yks" selected>YKS (12. Sınıf / Mezun)</option>
+                  <option value="kpss">KPSS / DGS / ALES (Mezun)</option>
+                </select>
+              </div>
+              <div id="yksTrackWrap">
+                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">YKS Alanı *</label>
+                <select id="authExamTrack" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;">
+                  <option value="SAY">Sayısal (TYT + AYT SAY)</option>
+                  <option value="EA">Eşit Ağırlık (TYT + AYT EA)</option>
+                  <option value="SOZ">Sözel (TYT + AYT SÖZ)</option>
+                  <option value="DIL">Dil (TYT + YDT)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Eğitmen / Okul Öğretmeni / Üniversiteli Koç Alanları -->
+            <div id="educatorWrap" class="hidden" style="display:none;flex-direction:column;gap:10px;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+                <div>
+                  <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Statü / Ünvan *</label>
+                  <select id="authTutorStatus" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;">
+                    <option value="uni_student">Üniversite Öğrencisi</option>
+                    <option value="graduate">Yeni Mezun</option>
+                    <option value="school_teacher">MEB / Özel Okul Öğretmeni</option>
+                    <option value="expert">Uzman Eğitmen / Akademisyen</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Üniversite & Bölüm / Okul *</label>
+                  <input type="text" id="authEducationInfo" placeholder="Örn: İstanbul Üni. - YBS (3. Sınıf)" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+                </div>
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Branşlar & Derece Bilgisi *</label>
+                <input type="text" id="authBranches" placeholder="Örn: İlkokul-Ortaokul Matematik, LGS, TYT Mat (YKS İlk 5000)" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Kendinizi Tanıtın (Öğrenci ve Veliler Görecek) *</label>
+                <textarea id="authBio" rows="3" placeholder="Eğitim geçmişiniz, ders işleyiş tarzınız ve hangi seviyelere destek verdiğiniz..." style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-family:inherit;"></textarea>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">E-posta</label>
-          <input type="email" id="authEmail" required placeholder="ornek@email.com" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
-        </div>
-
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <label style="font-size:12px;font-weight:600;">Şifre</label>
-            <button type="button" id="forgotPasswordBtn" style="border:0;background:transparent;color:#5b5bd6;font-size:12px;font-weight:600;cursor:pointer;">Şifremi Unuttum</button>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+            <div>
+              <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">E-posta *</label>
+              <input type="email" id="authEmail" required placeholder="ornek@email.com" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <label style="font-size:12px;font-weight:600;">Şifre *</label>
+                <button type="button" id="forgotPasswordBtn" style="border:0;background:transparent;color:#5b5bd6;font-size:11.5px;font-weight:600;cursor:pointer;">Şifremi Unuttum</button>
+              </div>
+              <input type="password" id="authPassword" required minlength="6" placeholder="En az 6 karakter" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+            </div>
           </div>
-          <input type="password" id="authPassword" required minlength="6" placeholder="En az 6 karakter" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
+
+          <div id="consentBox" class="hidden" style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;font-size:12px;line-height:1.5;">
+            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="authConsent" style="margin-top:3px;" />
+              <span>13 yaşından büyük olduğumu (veya veli izniyle kayıt olduğumu), <a href="privacy.html" target="_blank" style="color:#5b5bd6;font-weight:600;">Gizlilik Politikası</a> ve KVKK Aydınlatma Metni'ni okuduğumu onaylıyorum.</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;margin-top:4px;padding:12px;font-size:14px;">Giriş Yap</button>
+        </form>
+
+        <div style="text-align:center;margin-top:14px;font-size:13px;">
+          <span id="authSwitchText">Hesabın yok mu?</span>
+          <button type="button" id="toggleAuthMode" style="border:0;background:transparent;color:#5b5bd6;font-weight:700;cursor:pointer;">Hemen Kayıt Ol</button>
         </div>
-
-        <div id="consentBox" class="hidden" style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;font-size:12px;line-height:1.5;">
-          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
-            <input type="checkbox" id="authConsent" style="margin-top:3px;" />
-            <span>13 yaşından büyük olduğumu (veya veli izniyle kayıt olduğumu), <a href="privacy.html" target="_blank" style="color:#5b5bd6;font-weight:600;">Gizlilik Politikası</a> ve KVKK Aydınlatma Metni'ni okuduğumu onaylıyorum.</span>
-          </label>
-        </div>
-
-        <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;margin-top:6px;">Giriş Yap</button>
-      </form>
-
-      <div style="text-align:center;margin-top:14px;font-size:13px;">
-        <span id="authSwitchText">Hesabın yok mu?</span>
-        <button type="button" id="toggleAuthMode" style="border:0;background:transparent;color:#5b5bd6;font-weight:700;cursor:pointer;">Kayıt Ol</button>
       </div>
     </div>
   </section>
@@ -179,6 +289,9 @@
         </div>
 
         <div class="topbar-actions">
+          <div id="quickRoleSwitcherWrap" style="display:none;align-items:center;gap:6px;">
+            <select id="quickRoleSwitcher" title="Aktif Rolü Değiştir" style="padding:6px 10px;border-radius:10px;border:1px solid #d5daf0;background:#f5f6ff;color:#3730a3;font-size:12px;font-weight:700;cursor:pointer;"></select>
+          </div>
           <button class="icon-btn notification-btn" id="notificationBtn" aria-label="Bildirimler">🔔<i></i></button>
           <div class="profile">
             <div class="avatar" id="userAvatar">EC</div>
@@ -197,4 +310,6 @@
   <script src="app.js"></script>
 </body>
 </html>
+
+
 

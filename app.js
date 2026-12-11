@@ -29,59 +29,74 @@ const roleLabels = {
 };
 
 const menuConfig = {
-  student: [
-    ['Ana Menü'],
+      student: [
+    ['Ders & Çalışma'],
     ['dashboard', '⌂', 'Genel Bakış'],
-    ['tasks', '✓', 'Görevlerim'],
+    ['lessons', '📚', 'Derslerim'],
+    ['tasks', '✓', 'Görevlerim & Ödevlerim'],
     ['pomodoro', '◷', 'Pomodoro'],
-    ['exams', '▥', 'Deneme Sonuçları'],
-    ['mistake-book', '✎', 'Yanlış Soru Defteri'],
-    ['Özel Ders & İletişim'],
-    ['tutoring', '★', 'Özel Ders Bul'],
-    ['questions', '?', 'Soru Havuzu'],
-    ['coach-notes', '✎', 'Eğitmen Notları'],
-    ['messages', '✉', 'Mesajlar'],
+    ['exams', '▥', 'Deneme Sonuçlarım'],
+    ['notebooks', '📓', 'Defterlerim'],
+    ['Okul & İletişim'],
+    ['messages', '👩‍🏫', 'Öğretmenlerim & Mesaj'],
+    ['coach-notes', '✎', 'Öğretmen Notları'],
     ['notifications', '⚙', 'Profil & Hesap']
+  ],
+    tutor: [
+    ['Özel Ders Pazaryeri'],
+    ['tutoring', '★', 'İlanım & Öğrenci Talepleri'],
+    ['messages', '✉', 'Ders Mesajlarım'],
+    ['Profil & Doğrulama'],
+    ['notifications', '⚙', 'Profil & Hesap']
+  ],
+  tutor_seeker: [
+    ['Özel Ders Pazaryeri'],
+    ['tutoring', '🔍', 'Eğitmen Bul & Talep Aç'],
+    ['messages', '✉', 'Eğitmen Mesajlarım'],
+    ['Profil & Ayarlar'],
+    ['notifications', '⚙', 'Profil & Hesap']
+  ],
+  qa_student: [
+    ['Soru Çözüm Merkezi'],
+    ['questions', '📸', 'Soru Sor & Havuz'],
+    ['qa-archive', '⭐', 'Yıldızlı Arşivim'],
+    ['Profil & Ayarlar'],
+    ['notifications', '⚙', 'Profil & Hesap']
+  ],
+  qa_coach: [
+    ['Koç & Soru Çözüm Paneli'],
+    ['questions', '✍️', 'Soru Havuzu & Çözümler'],
+    ['qa-archive', '⭐', 'Çözdüğüm Sorular'],
+    ['Profil & Branşlar'],
+    ['notifications', '⚙', 'Branş & Profil Ayarları']
   ],
   parent: [
-    ['Veli Takip'],
-    ['dashboard', '⌂', 'Öğrenci Özeti'],
-    ['exams', '▥', 'Deneme Netleri'],
-    ['coach-notes', '✎', 'Eğitmen Notları'],
-    ['Özel Ders & İletişim'],
-    ['tutoring', '★', 'Özel Ders İlanları'],
-    ['messages', '✉', 'Mesajlar'],
-    ['notifications', '⚙', 'Profil & Hesap']
-  ],
-  coach: [
-    ['Yönetim'],
+    ['Veli Takip Paneli'],
     ['dashboard', '⌂', 'Genel Bakış'],
-    ['tutoring', '★', 'Özel Ders & Talepler'],
-    ['students', '♙', 'Öğrencilerim'],
-    ['assignments', '✓', 'Ödev & Deneme Girişi'],
-    ['coach-notes', '✎', 'Değerlendirme Notları'],
-    ['İletişim'],
-    ['questions', '?', 'Soru Havuzu'],
-    ['messages', '✉', 'Mesajlar'],
+    ['parent-students', '👨‍👩‍👧', 'Öğrencilerim'],
+    ['exams', '▥', 'Deneme Sonuçları'],
+    ['coach-notes', '✎', 'Öğretmen Notları'],
+    ['İletişim & Sınıf'],
+    ['messages', '✉', 'Öğretmenlerle Mesaj'],
     ['notifications', '⚙', 'Profil & Hesap']
   ],
   teacher: [
-    ['Yönetim'],
+    ['Sınıf & Öğrenci Yönetimi'],
     ['dashboard', '⌂', 'Genel Bakış'],
-    ['tutoring', '★', 'Özel Ders & Talepler'],
-    ['students', '♙', 'Öğrencilerim'],
-    ['assignments', '✓', 'Ödev & Deneme Girişi'],
+    ['teacher-classes', '🏫', 'Sınıflarım & Duyurular'],
+    ['teacher-students', '🎓', 'Öğrencilerim & Ödevler'],
+    ['teacher-parents', '👨‍👩‍👧', 'Velilerim'],
+    ['İletişim & Değerlendirme'],
+    ['messages', '✉', 'Mesajlar (Fotoğraflı)'],
     ['coach-notes', '✎', 'Değerlendirme Notları'],
-    ['İletişim'],
-    ['questions', '?', 'Soru Havuzu'],
-    ['messages', '✉', 'Mesajlar'],
-    ['notifications', '⚙', 'Profil & Hesap']
+    ['notifications', '⚙', 'Profil & Branş']
   ],
   admin: [
     ['Yönetim'],
     ['dashboard', '⌂', 'Genel Bakış'],
     ['tutoring', '★', 'Özel Ders İlanları'],
     ['questions', '?', 'Soru Havuzu'],
+    ['notebooks', '📓', 'Defterlerim'],
     ['messages', '✉', 'Mesajlar'],
     ['notifications', '⚙', 'Profil & Hesap']
   ]
@@ -186,6 +201,13 @@ function closeModal() {
 }
 
 function showAuthScreen() {
+  if (['tutor', 'tutor_seeker'].includes(state.role)) {
+    state.page = 'tutoring';
+  } else if (['qa_student', 'qa_coach'].includes(state.role)) {
+    state.page = 'questions';
+  } else {
+    state.page = 'dashboard';
+  }
   landing.classList.add('hidden');
   app.classList.add('hidden');
   authSection.classList.remove('hidden');
@@ -315,6 +337,86 @@ async function enterAppWithUser(user) {
   db.notebooks = await fetchNotebooks();
   db.notebookPages = db.notebooks[0] ? await fetchNotebookPages(db.notebooks[0].id) : [];
   await syncParentApprovalLinks(user.id);
+  // Öğretmen rolü için sınıflar, öğrenciler, duyurular ve veliler
+  if (state.role === 'teacher') {
+    try {
+      const { data: cls } = await supabaseClient
+        .from('teacher_classes')
+        .select('*')
+        .eq('teacher_id', user.id)
+        .order('created_at', { ascending: false });
+      db.teacherClasses = cls || [];
+
+      const { data: stLinks } = await supabaseClient
+        .from('student_teachers')
+        .select('student_id, subject_label, profiles:student_id(id, full_name, email, grade_level, exam_track)')
+        .eq('teacher_id', user.id);
+      db.teacherStudents = (stLinks || []).map(x => ({
+        id: x.student_id,
+        full_name: x.profiles?.full_name || 'Öğrenci',
+        email: x.profiles?.email || '',
+        grade_level: x.profiles?.grade_level || '',
+        exam_track: x.profiles?.exam_track || '',
+        subject_label: x.subject_label || ''
+      }));
+
+      const classIds = (db.teacherClasses || []).map(c => c.id);
+      if (classIds.length) {
+        const { data: mems } = await supabaseClient
+          .from('class_members')
+          .select('class_id, student_id, profiles:student_id(id, full_name, email)')
+          .in('class_id', classIds);
+        db.classMembers = mems || [];
+
+        const { data: anns } = await supabaseClient
+          .from('class_announcements')
+          .select('*')
+          .in('class_id', classIds)
+          .order('created_at', { ascending: false });
+        db.classAnnouncements = anns || [];
+      } else {
+        db.classMembers = [];
+        db.classAnnouncements = [];
+      }
+
+      const studentIds = (db.teacherStudents || []).map(s => s.id);
+      if (studentIds.length) {
+        const { data: pLinks } = await supabaseClient
+          .from('parent_student_links')
+          .select('parent_id, student_id, status, parent:parent_id(id, full_name, email), student:student_id(id, full_name)')
+          .in('student_id', studentIds)
+          .eq('status', 'approved');
+        db.teacherParents = (pLinks || []).map(p => ({
+          parent_id: p.parent_id,
+          parent_name: p.parent?.full_name || 'Veli',
+          parent_email: p.parent?.email || '',
+          student_id: p.student_id,
+          student_name: p.student?.full_name || 'Öğrenci'
+        }));
+      } else {
+        db.teacherParents = [];
+      }
+    } catch (_) {
+      db.teacherClasses = [];
+      db.teacherStudents = [];
+      db.classMembers = [];
+      db.classAnnouncements = [];
+      db.teacherParents = [];
+    }
+  }
+  try {
+    const { data: stLinks } = await supabaseClient
+      .from('student_teachers')
+      .select('teacher_id, subject_label, profiles:teacher_id(id, full_name, email, branches)')
+      .eq('student_id', user.id);
+    db.myTeachers = (stLinks || []).map(x => ({
+      id: x.teacher_id,
+      subject_label: x.subject_label,
+      full_name: x.profiles?.full_name || 'Öğretmen',
+      email: x.profiles?.email || '',
+      branches: x.profiles?.branches || ''
+    }));
+  } catch (_) { db.myTeachers = []; }
 
   if (db.approvedStudents?.length > 0) {
     if (!state.selectedManagedStudentId) {
@@ -323,6 +425,13 @@ async function enterAppWithUser(user) {
     state.managedStudentData = await fetchManagedStudentDetails(state.selectedManagedStudentId);
   }
 
+  if (['tutor', 'tutor_seeker'].includes(state.role)) {
+    state.page = 'tutoring';
+  } else if (['qa_student', 'qa_coach'].includes(state.role)) {
+    state.page = 'questions';
+  } else {
+    state.page = 'dashboard';
+  }
   landing.classList.add('hidden');
   authSection.classList.add('hidden');
   authSection.style.display = 'none';
@@ -377,7 +486,7 @@ toggleAuthModeBtn.addEventListener('click', () => {
   const consentBox = document.getElementById('consentBox');
   if (isRegisterMode) {
     registerFields.classList.remove('hidden');
-    registerFields.style.display = 'grid';
+    registerFields.style.display = 'flex';
     consentBox?.classList.remove('hidden');
     authTitle.textContent = 'Yeni Hesap Oluştur';
     authSubtitle.textContent = 'Rolünü seç ve EduCoach ekosistemine katıl';
@@ -1187,7 +1296,7 @@ const notebooksPage = () => {
     state.activeNotebookId = activeNb.id;
   }
   const pages = db.notebookPages || [];
-  const shareCandidates = tutorsList.filter(u => u.id !== DB.currentUser?.id);
+  const shareCandidates = (db.tutors || []).filter(u => u.id !== db.user?.id);
 
   return `
   ${intro('Defterlerim & Not Kağıtları', 'Ders defterleri oluşturun, notlarınızı ve YouTube videolarınızı düzenleyin, isterseniz koçunuzla paylaşın.')}
@@ -2510,3 +2619,1884 @@ window.addEventListener('unhandledrejection', (e) => {
 
 
 
+
+
+
+
+
+// --- 3 KAPILI MİMARİ: ROLLER & MERKEZİ SINAV MÜFREDATI ---
+const EXAM_CURRICULUM = {
+  ilkokul: ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'İngilizce'],
+  ortaokul: ['Türkçe', 'Matematik', 'Fen Bilimleri', 'Sosyal Bilgiler', 'İngilizce', 'Din Kültürü'],
+  lgs: ['Türkçe (20)', 'Matematik (20)', 'Fen Bilimleri (20)', 'T.C. İnkılap Tarihi (10)', 'Din Kültürü (10)', 'İngilizce (10)'],
+  lise: ['Türk Dili ve Edebiyatı', 'Matematik', 'Geometri', 'Fizik', 'Kimya', 'Biyoloji', 'Tarih', 'Coğrafya', 'İngilizce'],
+  'yks-SAY': ['TYT Türkçe', 'TYT Matematik', 'TYT Fen', 'TYT Sosyal', 'AYT Matematik', 'AYT Geometri', 'AYT Fizik', 'AYT Kimya', 'AYT Biyoloji'],
+  'yks-EA': ['TYT Türkçe', 'TYT Matematik', 'TYT Fen', 'TYT Sosyal', 'AYT Matematik', 'AYT Geometri', 'AYT Edebiyat', 'AYT Tarih-1', 'AYT Coğrafya-1'],
+  'yks-SOZ': ['TYT Türkçe', 'TYT Matematik', 'TYT Fen', 'TYT Sosyal', 'AYT Edebiyat', 'AYT Tarih-1', 'AYT Coğrafya-1', 'AYT Tarih-2', 'AYT Coğrafya-2', 'AYT Felsefe Grubu'],
+  'yks-DIL': ['TYT Türkçe', 'TYT Matematik', 'TYT Fen', 'TYT Sosyal', 'YDT Yabancı Dil'],
+  kpss: ['Genel Yetenek - Türkçe', 'Genel Yetenek - Matematik', 'Genel Kültür - Tarih', 'Genel Kültür - Coğrafya', 'Genel Kültür - Vatandaşlık', 'Eğitim Bilimleri / Alan']
+};
+
+function getCurriculumSubjects() {
+  const p = DB.currentProfile || {};
+  const level = p.grade_level || 'yks';
+  if (level === 'yks') {
+    const track = p.exam_track || 'SAY';
+    return EXAM_CURRICULUM[`yks-${track}`] || EXAM_CURRICULUM['yks-SAY'];
+  }
+  return EXAM_CURRICULUM[level] || EXAM_CURRICULUM['yks-SAY'];
+}
+
+if (typeof roleLabels !== 'undefined') {
+  roleLabels.tutor = 'Özel Ders Eğitmeni';
+  roleLabels.tutor_seeker = 'Özel Ders Öğrencisi';
+  roleLabels.qa_student = 'Soru Havuzu Öğrencisi';
+  roleLabels.qa_coach = 'Öğrenci Koçu & Çözücü';
+  roleLabels.teacher = 'Okul Öğretmeni';
+}
+
+if (typeof menuConfig !== 'undefined') {
+  menuConfig.tutor_seeker = [
+    ['Özel Ders Pazaryeri'],
+    ['tutoring', '★', 'Özel Ders İlanları'],
+    ['messages', '✉', 'Mesajlarım'],
+    ['notifications', '⚙', 'Profil & Hesap']
+  ];
+  menuConfig.tutor = [
+    ['Eğitmen Paneli'],
+    ['tutoring', '★', 'İlanlarım & Talepler'],
+    ['messages', '✉', 'Mesajlarım'],
+    ['notifications', '⚙', 'Profil & Özgeçmiş']
+  ];
+  menuConfig.qa_student = [
+    ['Soru Çözüm Havuzu'],
+    ['questions', '📸', 'Soru Sor & Havuz'],
+    ['notebooks', '📓', 'Defterlerim'],
+    ['messages', '✉', 'Mesajlar'],
+    ['notifications', '⚙', 'Profil & Hesap']
+  ];
+  menuConfig.qa_coach = [
+    ['Koç & Çözücü Paneli'],
+    ['questions', '✍️', 'Soru Çözüm Havuzu'],
+    ['notebooks', '📓', 'Ortak Defterler'],
+    ['messages', '✉', 'Mesajlar'],
+    ['notifications', '⚙', 'Koç Profilim']
+  ];
+}
+
+// 3 Kapı Seçim Kontrolcüsü
+const GATE_SUBROLES = {
+  school: {
+    badge: '🏫 OKUL TAKİP SİSTEMİ',
+    roles: [
+      { role: 'student', icon: '🎓', label: 'Öğrenci', desc: 'Ders, deneme, ödev ve defter takibi' },
+      { role: 'parent', icon: '👨‍👩‍👧', label: 'Veli', desc: 'Öğrenci gelişim ve net izleme' },
+      { role: 'teacher', icon: '👩‍🏫', label: 'Okul Öğretmeni', desc: 'Sınıf, ödev ve veli bilgilendirme' }
+    ]
+  },
+  tutoring: {
+    badge: '⭐ ÖZEL DERS PLATFORMU',
+    roles: [
+      { role: 'tutor_seeker', icon: '🔍', label: 'Özel Ders Alacağım', desc: 'Branş ve seviyeye göre hoca bul' },
+      { role: 'tutor', icon: '📢', label: 'İlan Vereceğim', desc: 'Üniversiteli, mezun veya öğretmen ilanı' }
+    ]
+  },
+  qa: {
+    badge: '📸 SORU ÇÖZÜM & KOÇLUK',
+    roles: [
+      { role: 'qa_student', icon: '❓', label: 'Soru Soracağım', desc: 'YKS, LGS, KPSS ve mezun soru çözümü' },
+      { role: 'qa_coach', icon: '🎓', label: 'Koç / Çözücü Başvurusu', desc: 'Üniversite öğrencisi soru çözüm başvurusu' }
+    ]
+  }
+};
+
+function selectAuthGate(gateKey) {
+  const gateData = GATE_SUBROLES[gateKey];
+  if (!gateData) return;
+  document.getElementById('gateSelectorBox')?.classList.add('hidden');
+  document.getElementById('authFormContainer')?.classList.remove('hidden');
+  document.getElementById('selectedGateBadge').textContent = gateData.badge;
+  document.getElementById('authGate').value = gateKey;
+
+  const subWrap = document.getElementById('subRoleButtons');
+  subWrap.innerHTML = gateData.roles.map((r, idx) => `
+    <button type="button" class="sub-role-btn" data-pick-role="${r.role}" style="text-align:left;padding:10px 12px;border-radius:12px;border:2px solid ${idx === 0 ? '#5b5bd6' : '#e2e8f0'};background:${idx === 0 ? '#f5f5ff' : '#fff'};cursor:pointer;">
+      <strong style="font-size:13px;display:block;color:#181b34;">${r.icon} ${r.label}</strong>
+      <span style="font-size:11px;color:#667085;">${r.desc}</span>
+    </button>
+  `).join('');
+
+  subWrap.querySelectorAll('[data-pick-role]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      subWrap.querySelectorAll('[data-pick-role]').forEach(b => {
+        b.style.borderColor = '#e2e8f0';
+        b.style.background = '#fff';
+      });
+      btn.style.borderColor = '#5b5bd6';
+      btn.style.background = '#f5f5ff';
+      applySelectedSubRole(btn.dataset.pickRole);
+    });
+  });
+
+  applySelectedSubRole(gateData.roles[0].role);
+}
+
+function applySelectedSubRole(role) {
+  const roleInput = document.getElementById('authRole');
+  if (roleInput) roleInput.value = role;
+
+  const studentLevelWrap = document.getElementById('studentLevelWrap');
+  const educatorWrap = document.getElementById('educatorWrap');
+  const isStudentLike = ['student', 'tutor_seeker', 'qa_student'].includes(role);
+  const isEducatorLike = ['teacher', 'tutor', 'qa_coach'].includes(role);
+
+  if (studentLevelWrap) {
+    studentLevelWrap.classList.toggle('hidden', !isStudentLike);
+    studentLevelWrap.style.display = isStudentLike ? 'grid' : 'none';
+  }
+  if (educatorWrap) {
+    educatorWrap.classList.toggle('hidden', !isEducatorLike);
+    educatorWrap.style.display = isEducatorLike ? 'flex' : 'none';
+  }
+}
+
+document.querySelectorAll('[data-select-gate]').forEach(card => {
+  card.addEventListener('click', () => selectAuthGate(card.dataset.selectGate));
+});
+
+document.getElementById('changeGateBtn')?.addEventListener('click', () => {
+  document.getElementById('authFormContainer')?.classList.add('hidden');
+  document.getElementById('gateSelectorBox')?.classList.remove('hidden');
+});
+
+document.getElementById('authGradeLevel')?.addEventListener('change', (e) => {
+  const yksWrap = document.getElementById('yksTrackWrap');
+  if (yksWrap) {
+    yksWrap.style.display = e.target.value === 'yks' ? 'block' : 'none';
+  }
+});
+
+
+// --- ÖĞRENCİ: DERSLERİM & MÜFREDAT İLERLEME SAYFASI ---
+const lessonsPage = () => {
+  const subjects = getCurriculumSubjects();
+  const profile = DB.currentProfile || {};
+  const levelMap = {
+    ilkokul: 'İlkokul (1 - 4. Sınıf)',
+    ortaokul: 'Ortaokul (5 - 7. Sınıf)',
+    lgs: 'LGS (8. Sınıf)',
+    lise: 'Lise Ara Sınıf (9 - 11. Sınıf)',
+    yks: `YKS (${profile.exam_track || 'SAY'})`,
+    kpss: 'KPSS / DGS / ALES'
+  };
+  const activeLevelLabel = levelMap[profile.grade_level || 'yks'] || 'YKS';
+  const progressKey = `educoach_lesson_prog_${DB.currentUser?.id || 'guest'}`;
+  let savedProg = {};
+  try { savedProg = JSON.parse(localStorage.getItem(progressKey) || '{}'); } catch (_) {}
+
+  const myTeachers = db.myTeachers || [];
+
+  return `
+  ${intro('Derslerim & Müfredat Takibi', `${activeLevelLabel} müfredatınıza özel dersleriniz, konu ilerlemeniz ve bağlı okul öğretmenleriniz.`, '<button class="btn btn-light" data-page-go="notifications">⚙ Kademe / Alan Değiştir</button>')}
+
+  <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:18px;">
+    ${subjects.map((subj, idx) => {
+      const pct = Number(savedProg[subj] || 0);
+      const colors = ['#5b5bd6', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+      const clr = colors[idx % colors.length];
+      return `
+      <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:${clr}18;color:${clr};">${escapeHtml(activeLevelLabel)}</span>
+            <strong style="font-size:13px;color:${clr};">%${pct}</strong>
+          </div>
+          <h3 style="margin:0 0 6px;font-size:16px;">${escapeHtml(subj)}</h3>
+          <div style="height:8px;background:#eef2f6;border-radius:99px;overflow:hidden;">
+            <div style="width:${pct}%;height:100%;background:${clr};transition:.25s;"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line);">
+          <label style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+            İlerleme:
+            <select data-lesson-prog="${escapeHtml(subj)}" style="padding:4px 6px;border-radius:8px;border:1px solid var(--line);font-size:12px;">
+              ${[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(v => `<option value="${v}" ${pct === v ? 'selected' : ''}>%${v}</option>`).join('')}
+            </select>
+          </label>
+          <button class="btn btn-light" style="padding:5px 10px;font-size:11.5px;" data-page-go="notebooks">📓 Defter Aç</button>
+        </div>
+      </article>`;
+    }).join('')}
+  </section>
+
+  <article class="card">
+    <div class="card-head">
+      <div><h3>Bağlı Okul Öğretmenlerim (${myTeachers.length})</h3><p>Soru ve ödev fotoğrafı göndermek için öğretmenlerinizi ekleyin</p></div>
+      <button class="btn btn-primary" data-page-go="messages">👩‍🏫 Öğretmen Ekle / Mesaj At</button>
+    </div>
+    ${myTeachers.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+      ${myTeachers.map(t => `
+        <div style="padding:12px;border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong style="font-size:13.5px;display:block;">${escapeHtml(t.full_name || 'Öğretmen')}</strong>
+            <span style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.branches || t.subject_label || 'Okul Öğretmeni')}</span>
+          </div>
+          <button class="btn btn-light" style="padding:6px 10px;font-size:12px;" data-chat-with="${t.id}" data-chat-name="${escapeHtml(t.full_name || 'Öğretmen')}">Mesaj / Foto</button>
+        </div>
+      `).join('')}
+    </div>` : '<p style="font-size:12.5px;color:var(--muted);">Henüz bağlı öğretmeniniz yok. <strong>Öğretmenlerim & Mesaj</strong> sekmesinden öğretmeninizin e-posta adresiyle ekleyebilirsiniz.</p>'}
+  </article>`;
+};
+
+// Fotoğraflı Mesajlaşma + Okul Öğretmeni Bağlama Sayfası
+const enhancedMessagesPage = () => {
+  const myId = DB.currentUser?.id;
+  const partnersMap = new Map();
+
+  (db.myTeachers || []).forEach(t => {
+    if (t.id && t.id !== myId) partnersMap.set(t.id, t.full_name || 'Öğretmen');
+  });
+  (db.teacherStudents || []).forEach(s => {
+    if (s.id && s.id !== myId) partnersMap.set(s.id, `🎓 ${s.full_name || 'Öğrenci'}`);
+  });
+  (db.teacherParents || []).forEach(p => {
+    if (p.parent_id && p.parent_id !== myId) partnersMap.set(p.parent_id, `👨‍👩‍👧 ${p.parent_name || 'Veli'} (${p.student_name})`);
+  });
+  (state.managedStudentData?.teachers || []).forEach(t => {
+    if (t.id && t.id !== myId) partnersMap.set(t.id, `👩‍🏫 ${t.full_name || 'Öğretmen'} (${t.branches})`);
+  });
+
+  if (state.activeChatUserId && state.activeChatUserId !== myId) {
+    partnersMap.set(state.activeChatUserId, state.activeChatUserName || 'Kullanıcı');
+  }
+
+  (db.messages || []).forEach(m => {
+    const otherId = m.sender_id === myId ? m.receiver_id : m.sender_id;
+    const otherName = m.sender_id === myId ? (partnersMap.get(otherId) || m.receiver_name || 'Öğretmen / Öğrenci') : m.sender_name;
+    if (otherId && otherId !== myId) {
+      partnersMap.set(otherId, otherName);
+    }
+  });
+
+  const partners = Array.from(partnersMap.entries());
+  if (!state.activeChatUserId && partners.length > 0) {
+    state.activeChatUserId = partners[0][0];
+    state.activeChatUserName = partners[0][1];
+  }
+
+  const activeMsgs = (db.messages || []).filter(m =>
+    (m.sender_id === myId && m.receiver_id === state.activeChatUserId) ||
+    (m.sender_id === state.activeChatUserId && m.receiver_id === myId)
+  );
+
+  const isStudent = state.role === 'student';
+
+  return `
+  ${intro(isStudent ? 'Öğretmenlerim & Mesajlaşma' : 'Mesajlar', isStudent ? 'Okul öğretmenlerinize yazılı mesaj veya çözemediğiniz soru/ödev fotoğrafı gönderin.' : 'Öğrencileriniz ve velilerinizle yazılı ve fotoğraflı iletişim kurun.')}
+
+  ${(isStudent || state.role === 'parent') ? `
+  <article class="card" style="margin-bottom:16px;padding:14px 18px;display:flex;flex-direction:column;gap:12px;">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+      <div>
+        <strong style="font-size:13.5px;">🔑 Sınıf Davet Kodu ile Katıl</strong>
+        <div style="font-size:12px;color:var(--muted);">Öğretmeninizin paylaştığı sınıf kodunu (Örn: 11A-4928) girerek sınıfa ve öğretmene bağlanın.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="joinClassCodeInput" type="text" placeholder="Örn: 11A-4928" style="padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;text-transform:uppercase;min-width:170px;" />
+        <button class="btn btn-primary" id="joinClassCodeBtn" style="padding:8px 14px;font-size:13px;">Sınıfa Katıl</button>
+      </div>
+    </div>
+    ${isStudent ? `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px dashed var(--line);">
+      <div>
+        <strong style="font-size:13px;">👩‍🏫 Veya Öğretmen E-postası ile Ekle</strong>
+        <div style="font-size:11.5px;color:var(--muted);">Sınıf kodu yoksa öğretmeninizin e-posta adresini girebilirsiniz.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="linkTeacherEmail" type="email" placeholder="ogretmen@okul.com" style="padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;min-width:210px;" />
+        <button class="btn btn-light" id="linkTeacherBtn" style="padding:8px 14px;font-size:13px;">+ E-posta ile Ekle</button>
+      </div>
+    </div>` : ''}
+  </article>` : ''}
+
+  <article class="card chat-shell">
+    <div class="chat-list">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 8px;text-transform:uppercase;">Kişiler (${partners.length})</div>
+      ${partners.length ? partners.map(([pid, pname]) => `
+        <button class="chat-person ${state.activeChatUserId === pid ? 'active' : ''}" data-chat-with="${pid}" data-chat-name="${escapeHtml(pname)}">
+          <strong>${escapeHtml(pname)}</strong>
+          <small>Sohbeti aç</small>
+        </button>
+      `).join('') : '<p style="font-size:12px;color:var(--muted);padding:10px;">Henüz sohbet kişisi yok.</p>'}
+    </div>
+
+    <div class="chat-box">
+      <div class="chat-head">
+        <strong>${escapeHtml(state.activeChatUserName || 'Bir kişi seçin')}</strong>
+        <span style="font-size:11.5px;color:var(--muted);">Yazı + Fotoğraf Desteği</span>
+      </div>
+      <div class="chat-messages" id="chatMessagesBox">
+        ${activeMsgs.length ? activeMsgs.map(m => {
+          const isMe = m.sender_id === myId;
+          return `
+          <div class="msg ${isMe ? 'me' : ''}">
+            ${m.image_url ? `<a href="${escapeHtml(m.image_url)}" target="_blank" rel="noopener"><img src="${escapeHtml(m.image_url)}" alt="Ekli fotoğraf" style="max-width:230px;max-height:220px;border-radius:10px;display:block;margin-bottom:6px;border:1px solid rgba(0,0,0,.1);" /></a>` : ''}
+            ${m.content ? `<div>${escapeHtml(m.content)}</div>` : ''}
+            <small style="display:block;font-size:10px;opacity:.75;margin-top:4px;">${m.created_at ? new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}</small>
+          </div>`;
+        }).join('') : '<p style="font-size:12.5px;color:var(--muted);text-align:center;margin-top:30px;">Henüz mesaj yok. Aşağıdan mesaj yazabilir veya soru/ödev fotoğrafı gönderebilirsiniz.</p>'}
+      </div>
+      <div class="chat-compose" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <label class="btn btn-light" style="padding:8px 12px;font-size:12.5px;cursor:pointer;margin:0;" title="Soru veya ödev fotoğrafı ekle">
+          📸 Fotoğraf
+          <input type="file" id="chatImageInput" accept="image/*" style="display:none;" ${!state.activeChatUserId ? 'disabled' : ''} />
+        </label>
+        <span id="chatImageFileName" style="font-size:11px;color:#5b5bd6;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+        <input id="messageInput" style="flex:1;min-width:160px;" placeholder="Mesajınızı yazın veya fotoğraf seçin..." ${!state.activeChatUserId ? 'disabled' : ''}>
+        <button class="btn btn-primary" id="sendMessage" ${!state.activeChatUserId ? 'disabled' : ''}>Gönder</button>
+      </div>
+    </div>
+  </article>`;
+};
+
+if (typeof pageRegistry !== 'undefined') {
+  pageRegistry.lessons = { title: 'Derslerim', render: lessonsPage };
+  pageRegistry.messages = { title: 'Öğretmenlerim & Mesaj', render: enhancedMessagesPage };
+}
+
+
+
+// --- ÖĞRETMEN PANELİ SAYFALARI ---
+const teacherClassesPage = () => {
+  const classes = db.teacherClasses || [];
+  const members = db.classMembers || [];
+  const anns = db.classAnnouncements || [];
+
+  return `
+  ${intro('Sınıflarım & Toplu Duyuru Panosu', '11-A, 11-B gibi şubeler oluşturun, öğrencilerinizi ekleyin ve tek tıkla tüm sınıfa ilan/duyuru gönderin.')}
+
+  <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:18px;">
+    <!-- YENİ SINIF OLUŞTUR -->
+    <article class="card">
+      <div class="card-head"><div><h3>+ Yeni Sınıf / Şube Oluştur</h3><p>Örn: 11-A Sayısal, 8-B LGS</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="newClassName" placeholder="Sınıf Adı (Örn: 11-A)" style="padding:10px;border:1px solid var(--line);border-radius:10px;" />
+        <select id="newClassGrade" style="padding:10px;border:1px solid var(--line);border-radius:10px;">
+          <option value="ilkokul">İlkokul</option>
+          <option value="ortaokul">Ortaokul</option>
+          <option value="lgs">LGS (8. Sınıf)</option>
+          <option value="lise" selected>Lise (9-11. Sınıf)</option>
+          <option value="yks">YKS (12 / Mezun)</option>
+        </select>
+        <input id="newClassDesc" placeholder="Kısa açıklama / Ders (Örn: Matematik & Geometri)" style="padding:10px;border:1px solid var(--line);border-radius:10px;" />
+        <button class="btn btn-primary" id="createClassBtn">Sınıfı Oluştur</button>
+      </div>
+    </article>
+
+    <!-- SINIFA TOPLU İLAN / DUYURU GÖNDER -->
+    <article class="card">
+      <div class="card-head"><div><h3>📢 Sınıfa Genel İlan / Duyuru Gönder</h3><p>Seçilen sınıftaki tüm öğrencilere anında iletilir</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <select id="annClassSelect" style="padding:10px;border:1px solid var(--line);border-radius:10px;">
+          <option value="">-- Hedef Sınıfı Seçin --</option>
+          ${classes.map(c => `<option value="${c.id}">${escapeHtml(c.class_name)}</option>`).join('')}
+        </select>
+        <input id="annTitleInput" placeholder="İlan Başlığı (Örn: Cuma Günü Quiz / Ödev Hatırlatma)" style="padding:10px;border:1px solid var(--line);border-radius:10px;" />
+        <textarea id="annContentInput" rows="3" placeholder="Sınıfa iletmek istediğiniz mesaj..." style="padding:10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;"></textarea>
+        <button class="btn btn-primary" id="sendClassAnnBtn" ${!classes.length ? 'disabled' : ''}>📢 Sınıfa İlanı Yayınla</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- MEVCUT SINIFLAR -->
+  <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:18px;">
+    ${classes.length ? classes.map(c => {
+      const clsMems = members.filter(m => m.class_id === c.id);
+      return `
+      <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="pill purple">${escapeHtml((c.grade_level || 'Sınıf').toUpperCase())}</span>
+            <span style="font-size:12px;color:var(--muted);">${clsMems.length} Öğrenci</span>
+          </div>
+          <h3 style="margin:0 0 6px;font-size:18px;">${escapeHtml(c.class_name)}</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#f0f4ff;border:1px dashed #5b5bd6;border-radius:10px;padding:7px 10px;margin-bottom:8px;">
+            <span style="font-size:12px;color:#3730a3;">Katılım Kodu: <strong style="font-size:13.5px;letter-spacing:0.5px;">${escapeHtml(c.class_code || 'KOD-YOK')}</strong></span>
+            ${c.class_code ? `<button type="button" class="btn btn-light" style="padding:3px 8px;font-size:11px;" data-copy-class-code="${escapeHtml(c.class_code)}">📋 Kopyala</button>` : ''}
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">${escapeHtml(c.description || 'Genel Sınıf Şubesi')}</p>
+
+          <div style="background:#f8fafc;border-radius:10px;padding:8px;max-height:130px;overflow:auto;border:1px solid var(--line);">
+            ${clsMems.length ? clsMems.map(m => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px;border-bottom:1px solid #eef2f6;font-size:12.5px;">
+                <span>🎓 ${escapeHtml(m.profiles?.full_name || 'Öğrenci')}</span>
+                <button class="btn btn-light" style="padding:2px 8px;font-size:11px;" data-chat-with="${m.student_id}" data-chat-name="${escapeHtml(m.profiles?.full_name || 'Öğrenci')}">Mesaj</button>
+              </div>
+            `).join('') : '<span style="font-size:11.5px;color:var(--muted);">Bu sınıfta henüz öğrenci yok.</span>'}
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--line);">
+          <input type="email" id="addStuToClass_${c.id}" placeholder="Öğrenci e-postası..." style="flex:1;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:12px;" />
+          <button class="btn btn-primary" style="padding:7px 10px;font-size:12px;" data-add-member-class="${c.id}">+ Ekle</button>
+        </div>
+      </article>`;
+    }).join('') : '<article class="card"><p style="font-size:13px;color:var(--muted);">Henüz bir sınıf oluşturmadınız. Yukarıdaki formdan <strong>11-A</strong> gibi ilk sınıfınızı oluşturabilirsiniz.</p></article>'}
+  </section>
+
+  <!-- SON GÖNDERİLEN SINIF İLANLARI -->
+  <article class="card">
+    <div class="card-head"><div><h3>Son Yayınlanan Sınıf İlanları (${anns.length})</h3><p>Sınıflarınıza gönderdiğiniz genel duyurular</p></div></div>
+    ${anns.length ? `<div class="timeline">${anns.map(a => {
+      const clsObj = classes.find(c => c.id === a.class_id);
+      return `
+      <div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div class="timeline-copy">
+          <strong>[${escapeHtml(clsObj?.class_name || 'Sınıf')}] ${escapeHtml(a.title)}</strong>
+          <p>${escapeHtml(a.content)}</p>
+          <small style="color:var(--muted);">${a.created_at ? new Date(a.created_at).toLocaleString('tr-TR') : ''}</small>
+        </div>
+      </div>`;
+    }).join('')}</div>` : '<p style="font-size:12.5px;color:var(--muted);">Henüz sınıf ilanı yayınlanmadı.</p>'}
+  </article>`;
+};
+
+const teacherStudentsPage = () => {
+  const students = db.teacherStudents || [];
+  const classes = db.teacherClasses || [];
+
+  return `
+  ${intro('Öğrencilerim & Ödev Atama', 'Öğrencilerinizi görüntüleyin, bireysel veya tüm sınıfa tek seferde ödev/görev atayın ve özel mesaj gönderin.')}
+
+  <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:18px;">
+    <!-- ÖĞRENCİ EKLE -->
+    <article class="card">
+      <div class="card-head"><div><h3>+ Öğrenci Bağla</h3><p>Öğrencinizin kayıtlı e-posta adresiyle listenize ekleyin</p></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="teacherAddStudentEmail" type="email" placeholder="ogrenci@email.com" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;" />
+        <button class="btn btn-primary" id="teacherAddStudentBtn">Öğrenciyi Ekle</button>
+      </div>
+    </article>
+
+    <!-- TOPLU / BİREYSEL ÖDEV ATA -->
+    <article class="card">
+      <div class="card-head"><div><h3>📝 Ödev / Görev Ata</h3><p>Seçilen sınıfın veya öğrencinin görev listesine doğrudan düşer</p></div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <select id="hwTargetSelect" style="padding:9px;border:1px solid var(--line);border-radius:10px;">
+          <option value="">-- Sınıf veya Öğrenci Seçin --</option>
+          ${classes.map(c => `<option value="class:${c.id}">🏫 Sınıf: ${escapeHtml(c.class_name)} (Tüm Sınıf)</option>`).join('')}
+          ${students.map(s => `<option value="student:${s.id}">🎓 Öğrenci: ${escapeHtml(s.full_name)}</option>`).join('')}
+        </select>
+        <input id="hwTitleInput" placeholder="Ödev Başlığı (Örn: Türev Test 1-2 Çözümü)" style="padding:9px;border:1px solid var(--line);border-radius:10px;" />
+        <input id="hwDetailInput" placeholder="Açıklama / Son Teslim (Örn: Pazartesi dersine kadar)" style="padding:9px;border:1px solid var(--line);border-radius:10px;" />
+        <button class="btn btn-primary" id="assignHomeworkBtn">Ödevi Gönder</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- ÖĞRENCİ LİSTESİ -->
+  <article class="card">
+    <div class="card-head"><div><h3>Kayıtlı Öğrencilerim (${students.length})</h3><p>Her öğrenciye tek tıkla özel mesaj gönderebilirsiniz</p></div></div>
+    ${students.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+      ${students.map(s => `
+        <div style="border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:15px;">${escapeHtml(s.full_name)}</strong>
+            <span class="pill green">${escapeHtml((s.grade_level || 'Öğrenci').toUpperCase())} ${s.exam_track ? '(' + escapeHtml(s.exam_track) + ')' : ''}</span>
+          </div>
+          <span style="font-size:12px;color:var(--muted);">${escapeHtml(s.email)}</span>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button class="btn btn-primary" style="flex:1;padding:7px 10px;font-size:12px;" data-chat-with="${s.id}" data-chat-name="${escapeHtml(s.full_name)}">✉ Özel Mesaj</button>
+            <button class="btn btn-light" style="padding:7px 10px;font-size:12px;" data-page-go="coach-notes">✎ Not Yaz</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>` : '<p style="font-size:13px;color:var(--muted);">Henüz bağlı öğrenciniz yok. Yukarıdan öğrencinizin e-posta adresiyle ekleyebilirsiniz.</p>'}
+  </article>`;
+};
+
+const teacherParentsPage = () => {
+  const parents = db.teacherParents || [];
+  return `
+  ${intro('Velilerim & Veli İletişimi', 'Öğrencilerinizin onaylı velilerini görüntüleyin ve her veliye özel bilgilendirme mesajı gönderin.')}
+  <article class="card">
+    <div class="card-head"><div><h3>Onaylı Öğrenci Velileri (${parents.length})</h3><p>Öğrenci hesabına bağlı veliler otomatik listelenir</p></div></div>
+    ${parents.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+      ${parents.map(p => `
+        <div style="border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:15px;">👨‍👩‍👧 ${escapeHtml(p.parent_name)}</strong>
+            <span class="pill purple">Veli</span>
+          </div>
+          <div style="font-size:12.5px;">Öğrencisi: <strong>${escapeHtml(p.student_name)}</strong></div>
+          <span style="font-size:12px;color:var(--muted);">${escapeHtml(p.parent_email)}</span>
+          <button class="btn btn-primary" style="margin-top:4px;padding:8px 12px;font-size:12.5px;" data-chat-with="${p.parent_id}" data-chat-name="${escapeHtml(p.parent_name)} (Veli)">✉ Veliye Özel Mesaj Gönder</button>
+        </div>
+      `).join('')}
+    </div>` : '<p style="font-size:13px;color:var(--muted);">Henüz onaylı veli kaydı görünmüyor. Öğrencileriniz veli onayını tamamladığında velileri burada otomatik listelenecektir.</p>'}
+  </article>`;
+};
+
+if (typeof pageRegistry !== 'undefined') {
+  pageRegistry['teacher-classes'] = { title: 'Sınıflarım & Duyurular', render: teacherClassesPage };
+  pageRegistry['teacher-students'] = { title: 'Öğrencilerim & Ödevler', render: teacherStudentsPage };
+  pageRegistry['teacher-parents'] = { title: 'Velilerim', render: teacherParentsPage };
+}
+
+
+
+
+// --- SINIF DAVET KODU ÜRETİCİ & KODLA KATILIM SİSTEMİ ---
+function generateClassInviteCode(className) {
+  const prefix = (className || 'SNF')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 3) || 'SNF';
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `${prefix}-${rand}`;
+}
+
+async function joinClassByInviteCode(rawCode) {
+  const code = (rawCode || '').trim().toUpperCase();
+  if (!code) return showToast('Lütfen öğretmeninizin verdiği sınıf kodunu girin.');
+
+  const { data: cls, error } = await supabaseClient
+    .from('teacher_classes')
+    .select('id, class_name, teacher_id, class_code, profiles:teacher_id(id, full_name, branches)')
+    .ilike('class_code', code)
+    .single();
+
+  if (error || !cls) {
+    return showToast('Geçersiz sınıf kodu! Kodu kontrol edip tekrar deneyin.');
+  }
+
+  const uid = DB.currentUser.id;
+  const role = state.role;
+
+  if (role === 'parent') {
+    const { error: pErr } = await supabaseClient
+      .from('class_parents')
+      .upsert({ class_id: cls.id, parent_id: uid });
+    if (pErr) return showToast('Sınıfa katılınamadı: ' + pErr.message);
+  } else {
+    const { error: mErr } = await supabaseClient
+      .from('class_members')
+      .upsert({ class_id: cls.id, student_id: uid });
+    if (mErr) return showToast('Sınıfa katılınamadı: ' + mErr.message);
+
+    await supabaseClient
+      .from('student_teachers')
+      .upsert({
+        student_id: uid,
+        teacher_id: cls.teacher_id,
+        subject_label: cls.profiles?.branches || cls.class_name
+      });
+
+    db.myTeachers = db.myTeachers || [];
+    if (!db.myTeachers.some(t => t.id === cls.teacher_id)) {
+      db.myTeachers.push({
+        id: cls.teacher_id,
+        full_name: cls.profiles?.full_name || 'Öğretmen',
+        branches: cls.profiles?.branches || cls.class_name
+      });
+    }
+  }
+
+  state.activeChatUserId = cls.teacher_id;
+  state.activeChatUserName = cls.profiles?.full_name || 'Öğretmen';
+  showToast(`🎉 "${cls.class_name}" sınıfına ve ${cls.profiles?.full_name || 'öğretmene'} başarıyla katıldınız!`);
+  renderApp();
+}
+
+document.addEventListener('click', async (e) => {
+  // Kodu Panoya Kopyala
+  const copyBtn = e.target.closest('[data-copy-class-code]');
+  if (copyBtn) {
+    const code = copyBtn.dataset.copyClassCode;
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast(`Sınıf kodu kopyalandı: ${code}`);
+    } catch (_) {
+      showToast(`Sınıf Kodu: ${code}`);
+    }
+  }
+
+  // Öğrenci veya Veli Sınıf Kodu ile Katıl Butonu
+  if (e.target && e.target.id === 'joinClassCodeBtn') {
+    const inp = document.getElementById('joinClassCodeInput');
+    await joinClassByInviteCode(inp?.value);
+  }
+});
+
+
+// --- VELİ PANELİ: ÖĞRENCİLERİM & DETAYLI TAKİP SİSTEMİ ---
+async function ensureStudentParentInviteCode(profile) {
+  if (!profile || profile.role !== 'student') return null;
+  if (profile.parent_invite_code) return profile.parent_invite_code;
+  const code = 'OGR-' + Math.floor(1000 + Math.random() * 9000);
+  await supabaseClient.from('profiles').update({ parent_invite_code: code }).eq('id', profile.id);
+  profile.parent_invite_code = code;
+  return code;
+}
+
+async function loadParentChildrenAndDetails(parentId) {
+  const { data: links } = await supabaseClient
+    .from('parent_student_links')
+    .select('id, student_id, status, student:student_id(id, full_name, email, grade_level, exam_track)')
+    .eq('parent_id', parentId);
+
+  db.parentLinks = links || [];
+  const approved = db.parentLinks.filter(l => l.status === 'approved' && l.student);
+  db.approvedStudents = approved.map(l => l.student);
+
+  if (db.approvedStudents.length > 0) {
+    if (!state.selectedManagedStudentId || !db.approvedStudents.some(s => s.id === state.selectedManagedStudentId)) {
+      state.selectedManagedStudentId = db.approvedStudents[0].id;
+    }
+    const sid = state.selectedManagedStudentId;
+    const activeStu = db.approvedStudents.find(s => s.id === sid);
+    db.activeStudentName = activeStu?.full_name || 'Öğrenci';
+
+    const [{ data: stuTasks }, { data: stuExams }, { data: stuNotes }, { data: stuTeachers }] = await Promise.all([
+      supabaseClient.from('tasks').select('*').eq('user_id', sid).order('created_at', { ascending: false }),
+      supabaseClient.from('exams').select('*').eq('user_id', sid).order('created_at', { ascending: false }),
+      supabaseClient.from('coach_notes').select('*').eq('student_id', sid).order('created_at', { ascending: false }),
+      supabaseClient.from('student_teachers').select('teacher_id, subject_label, teacher:teacher_id(id, full_name, email, branches)').eq('student_id', sid)
+    ]);
+
+    state.managedStudentData = {
+      student: activeStu,
+      tasks: stuTasks || [],
+      exams: stuExams || [],
+      notes: stuNotes || [],
+      teachers: (stuTeachers || []).map(t => ({
+        id: t.teacher_id,
+        full_name: t.teacher?.full_name || 'Öğretmen',
+        email: t.teacher?.email || '',
+        branches: t.teacher?.branches || t.subject_label || 'Okul Öğretmeni'
+      }))
+    };
+
+    // Mevcut examsPage ve coachNotesPage'in de seçili öğrencinin verilerini göstermesi için eşitle
+    db.exams = state.managedStudentData.exams;
+    db.coachNotes = state.managedStudentData.notes;
+  } else {
+    state.managedStudentData = null;
+  }
+}
+
+const parentStudentsPage = () => {
+  const links = db.parentLinks || [];
+  const approved = db.approvedStudents || [];
+  const pending = links.filter(l => l.status === 'pending');
+  const detail = state.managedStudentData;
+  const activeStu = detail?.student;
+
+  const doneTasks = (detail?.tasks || []).filter(t => t.done).length;
+  const totalTasks = (detail?.tasks || []).length;
+  const latestExam = (detail?.exams || [])[0];
+
+  return `
+  ${intro('Öğrencilerim & Gelişim Takibi', 'Çocuğunuzu Veli Davet Kodu veya e-posta ile bağlayın; kartına tıklayarak deneme netlerini, ödevlerini ve öğretmenlerini anlık izleyin.')}
+
+  <!-- YENİ ÖĞRENCİ BAĞLAMA KARTI -->
+  <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:18px;">
+    <article class="card">
+      <div class="card-head"><div><h3>🔑 Veli Davet Kodu ile Anında Bağla</h3><p>Öğrencinizin Profil ekranındaki kodu (Örn: OGR-4821) girin</p></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="parentCodeLinkInput" placeholder="Örn: OGR-4821" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;text-transform:uppercase;" />
+        <button class="btn btn-primary" id="parentCodeLinkBtn">Anında Bağla</button>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><div><h3>✉ E-posta ile Takip İsteği Gönder</h3><p>Öğrenci kendi hesabından onayladığında panel açılır</p></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="parentEmailLinkInput" type="email" placeholder="ogrenci@email.com" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;" />
+        <button class="btn btn-light" id="parentEmailLinkBtn">İstek Gönder</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- BAĞLI ÖĞRENCİ KARTLARI (SEÇİLEBİLİR) -->
+  <article class="card" style="margin-bottom:18px;">
+    <div class="card-head"><div><h3>Bağlı Öğrencilerim (${approved.length})</h3><p>Detaylarını incelemek istediğiniz öğrencinin kartına tıklayın</p></div></div>
+    ${approved.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
+      ${approved.map(stu => {
+        const isSelected = stu.id === state.selectedManagedStudentId;
+        return `
+        <div data-select-child="${stu.id}" style="cursor:pointer;padding:14px;border-radius:14px;border:2px solid ${isSelected ? '#5b5bd6' : 'var(--line)'};background:${isSelected ? '#f5f5ff' : '#fff'};transition:.2s;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:15px;">🎓 ${escapeHtml(stu.full_name)}</strong>
+            <span class="pill ${isSelected ? 'purple' : 'green'}">${isSelected ? 'Seçili' : 'İncele'}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">${escapeHtml((stu.grade_level || 'Öğrenci').toUpperCase())} ${stu.exam_track ? '(' + escapeHtml(stu.exam_track) + ')' : ''}</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${escapeHtml(stu.email || '')}</div>
+        </div>`;
+      }).join('')}
+    </div>` : '<p style="font-size:13px;color:var(--muted);">Henüz onaylı bir öğrenciniz yok. Yukarıdan çocuğunuzun <strong>Veli Davet Kodunu</strong> girerek saniyeler içinde bağlayabilirsiniz.</p>'}
+
+    ${pending.length ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:#b45309;">
+      ⏳ Onay Bekleyen İstekler: ${pending.map(p => escapeHtml(p.student?.full_name || p.student?.email || 'Öğrenci')).join(', ')}
+    </div>` : ''}
+  </article>
+
+  <!-- SEÇİLİ ÖĞRENCİNİN TÜM DETAYLARI -->
+  ${detail && activeStu ? `
+  <div style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <h2 style="margin:0;font-size:18px;">📊 ${escapeHtml(activeStu.full_name)} — Güncel Eğitim Raporu</h2>
+    <span class="pill purple">${escapeHtml((activeStu.grade_level || '').toUpperCase())} ${activeStu.exam_track || ''}</span>
+  </div>
+
+  <section class="grid grid-3" style="margin-bottom:18px;">
+    ${stat('▥', 'purple', 'Son Deneme Neti', latestExam ? String(latestExam.total ?? ((latestExam.tr || 0) + (latestExam.mat || 0) + (latestExam.fen || 0))).replace('.', ',') : 'Yok', latestExam ? (latestExam.title || 'Son Deneme') : 'Henüz deneme girilmemiş')}
+    ${stat('✓', 'green', 'Görev & Ödev Durumu', `${doneTasks} / ${totalTasks}`, 'Tamamlanan ödev ve görevler')}
+    ${stat('👩‍🏫', 'blue', 'Bağlı Öğretmen Sayısı', String((detail.teachers || []).length), 'Okul ve branş öğretmenleri')}
+  </section>
+
+  <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:18px;">
+    <!-- ÇOCUĞUN ÖĞRETMENLERİ & MESAJ -->
+    <article class="card">
+      <div class="card-head"><div><h3>👩‍🏫 Öğrencinin Öğretmenleri (${(detail.teachers || []).length})</h3><p>Öğretmenlere doğrudan mesaj gönderebilirsiniz</p></div></div>
+      ${(detail.teachers || []).length ? `<div style="display:flex;flex-direction:column;gap:8px;">
+        ${detail.teachers.map(t => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;">
+            <div>
+              <strong style="font-size:13.5px;display:block;">${escapeHtml(t.full_name)}</strong>
+              <span style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.branches)}</span>
+            </div>
+            <button class="btn btn-primary" style="padding:6px 10px;font-size:12px;" data-chat-with="${t.id}" data-chat-name="${escapeHtml(t.full_name)} (Öğretmen)">✉ Mesaj At</button>
+          </div>
+        `).join('')}
+      </div>` : '<p style="font-size:12.5px;color:var(--muted);">Öğrenciye henüz okul öğretmeni bağlanmamış.</p>'}
+    </article>
+
+    <!-- SON DENEME SONUÇLARI -->
+    <article class="card">
+      <div class="card-head">
+        <div><h3>▥ Son Deneme Sonuçları</h3><p>Öğrencinin girdiği son sınav netleri</p></div>
+        <button class="btn btn-light" style="font-size:11.5px;" data-page-go="exams">Tümünü Gör</button>
+      </div>
+      ${(detail.exams || []).length ? `<div style="display:flex;flex-direction:column;gap:8px;">
+        ${detail.exams.slice(0, 5).map(ex => {
+          const tot = ex.total ?? +((Number(ex.tr || 0) + Number(ex.mat || 0) + Number(ex.fen || 0)).toFixed(2));
+          return `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 10px;background:#f8fafc;border-radius:10px;border:1px solid var(--line);">
+            <div>
+              <strong style="font-size:13px;display:block;">${escapeHtml(ex.title || 'Deneme Sınavı')}</strong>
+              <span style="font-size:11px;color:var(--muted);">TR: ${ex.tr ?? 0} • MAT: ${ex.mat ?? 0} • FEN: ${ex.fen ?? 0}</span>
+            </div>
+            <span class="pill green">${String(tot).replace('.', ',')} Net</span>
+          </div>`;
+        }).join('')}
+      </div>` : '<p style="font-size:12.5px;color:var(--muted);">Henüz kayıtlı deneme sonucu bulunmuyor.</p>'}
+    </article>
+  </section>
+
+  <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+    <!-- ÖDEVLER & GÖREVLER -->
+    <article class="card">
+      <div class="card-head"><div><h3>✓ Ödevler & Çalışma Görevleri</h3><p>Öğretmen ödevleri ve günlük hedefler</p></div></div>
+      ${(detail.tasks || []).length ? `<div style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto;">
+        ${detail.tasks.slice(0, 8).map(t => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;">
+            <span style="${t.done ? 'text-decoration:line-through;color:var(--muted);' : 'font-weight:600;'}">${t.done ? '✅' : '⏳'} ${escapeHtml(t.title)}</span>
+            <span class="task-tag">${escapeHtml(t.tag || 'Görev')}</span>
+          </div>
+        `).join('')}
+      </div>` : '<p style="font-size:12.5px;color:var(--muted);">Henüz görev veya ödev kaydı yok.</p>'}
+    </article>
+
+    <!-- ÖĞRETMEN DEĞERLENDİRME NOTLARI -->
+    <article class="card">
+      <div class="card-head"><div><h3>✎ Öğretmen Değerlendirme Notları</h3><p>Öğretmenlerin öğrenci hakkında düştüğü notlar</p></div></div>
+      ${(detail.notes || []).length ? `<div class="timeline">
+        ${detail.notes.slice(0, 5).map(n => `
+          <div class="timeline-item">
+            <span class="timeline-dot"></span>
+            <div class="timeline-copy">
+              <strong>${escapeHtml(n.author || 'Öğretmen')} • ${escapeHtml(n.date || '')}</strong>
+              <p>${escapeHtml(n.text)}</p>
+            </div>
+          </div>
+        `).join('')}
+      </div>` : '<p style="font-size:12.5px;color:var(--muted);">Henüz öğretmen değerlendirme notu eklenmemiş.</p>'}
+    </article>
+  </section>
+  ` : ''}`;
+};
+
+if (typeof pageRegistry !== 'undefined') {
+  pageRegistry['parent-students'] = { title: 'Öğrencilerim', render: parentStudentsPage };
+}
+
+
+// --- ÇOKLU ROL YÖNETİMİ (ÖĞRETMEN <-> VELİ) & E-POSTA / TELEFON DOĞRULAMA ---
+const ALL_SWITCHABLE_ROLES = [
+  { key: 'teacher', label: '👩‍🏫 Öğretmen Paneli' },
+  { key: 'parent', label: '👨‍👩‍👧 Veli Paneli' },
+  { key: 'student', label: '🎓 Öğrenci Paneli' },
+  { key: 'tutor', label: '⭐ Özel Ders Eğitmeni' },
+  { key: 'tutor_seeker', label: '🔍 Özel Ders Öğrencisi' },
+  { key: 'qa_coach', label: '✍️ Soru Çözücü / Koç' },
+  { key: 'qa_student', label: '📸 Soru Havuzu Öğrencisi' }
+];
+
+function getUserRolesList() {
+  const prof = DB.currentProfile || {};
+  const base = Array.isArray(prof.roles) && prof.roles.length ? [...prof.roles] : [state.role || 'student'];
+  if (state.role && !base.includes(state.role)) base.push(state.role);
+  return base;
+}
+
+function syncQuickRoleSwitcher() {
+  const wrap = document.getElementById('quickRoleSwitcherWrap');
+  const sel = document.getElementById('quickRoleSwitcher');
+  if (!wrap || !sel) return;
+
+  const userRoles = getUserRolesList();
+  // En az 2 rolu varsa veya ogretmen/veli ise hizli gecis cubugunu goster
+  const canSwitch = userRoles.length > 1 || ['teacher', 'parent', 'tutor'].includes(state.role);
+  if (!canSwitch) {
+    wrap.style.display = 'none';
+    return;
+  }
+
+  wrap.style.display = 'flex';
+  const optionsHtml = userRoles.map(rKey => {
+    const found = ALL_SWITCHABLE_ROLES.find(x => x.key === rKey);
+    return `<option value="${rKey}" ${state.role === rKey ? 'selected' : ''}>${found ? found.label : rKey}</option>`;
+  }).join('');
+
+  // Öğretmen ise ve henüz veli rolü ekli değilse tek tıkla Veli Modu ekleme seçeneği sun
+  const addParentOpt = (state.role === 'teacher' && !userRoles.includes('parent'))
+    ? `<option value="__add_parent__">+ 👨‍👩‍👧 Veli Modunu Aktifleştir</option>`
+    : (state.role === 'parent' && !userRoles.includes('teacher'))
+      ? `<option value="__add_teacher__">+ 👩‍🏫 Öğretmen Modunu Aktifleştir</option>`
+      : '';
+
+  sel.innerHTML = optionsHtml + addParentOpt;
+}
+
+async function switchActiveRole(newRole) {
+  if (!DB.currentUser) return;
+  let targetRole = newRole;
+
+  if (newRole === '__add_parent__') targetRole = 'parent';
+  if (newRole === '__add_teacher__') targetRole = 'teacher';
+
+  const currentRoles = getUserRolesList();
+  if (!currentRoles.includes(targetRole)) {
+    currentRoles.push(targetRole);
+  }
+
+  await supabaseClient
+    .from('profiles')
+    .update({ role: targetRole, roles: currentRoles })
+    .eq('id', DB.currentUser.id);
+
+  if (DB.currentProfile) {
+    DB.currentProfile.role = targetRole;
+    DB.currentProfile.roles = currentRoles;
+  }
+  state.role = targetRole;
+
+  if (targetRole === 'parent') {
+    await loadParentChildrenAndDetails(DB.currentUser.id);
+    state.page = 'parent-students';
+  } else if (targetRole === 'teacher') {
+    state.page = 'teacher-classes';
+  } else if (['tutor', 'tutor_seeker'].includes(targetRole)) {
+    state.page = 'tutoring';
+  } else if (['qa_student', 'qa_coach'].includes(targetRole)) {
+    state.page = 'questions';
+  } else {
+    state.page = 'dashboard';
+  }
+
+  syncQuickRoleSwitcher();
+  showToast(`Aktif panel değiştirildi: ${roleLabels[targetRole] || targetRole}`);
+  renderApp();
+}
+
+function renderVerificationAndRoleCard() {
+  const user = DB.currentUser || {};
+  const prof = DB.currentProfile || {};
+  const isEmailConfirmed = Boolean(user.email_confirmed_at || prof.email_verified);
+  const isPhoneConfirmed = Boolean(prof.phone_verified);
+  const userRoles = getUserRolesList();
+
+  return `
+  <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:18px;">
+    <!-- 1. E-POSTA & TELEFON DOĞRULAMA KARTI -->
+    <article class="card">
+      <div class="card-head">
+        <div><h3>🛡️ Hesap & İletişim Doğrulama</h3><p>Güvenli hesap ve veli/öğretmen onayı için doğrulayın</p></div>
+      </div>
+
+      <!-- E-posta Durumu -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:13px;display:block;">📧 E-posta: ${escapeHtml(user.email || prof.email || '')}</strong>
+          <span style="font-size:11.5px;color:${isEmailConfirmed ? '#059669' : '#d97706'};font-weight:600;">
+            ${isEmailConfirmed ? '✓ E-posta Doğrulandı' : '⚠ Doğrulanmamış E-posta'}
+          </span>
+        </div>
+        ${!isEmailConfirmed ? `<button type="button" class="btn btn-primary" id="resendEmailVerifyBtn" style="padding:6px 10px;font-size:12px;">Doğrulama Maili Gönder</button>` : `<span class="pill green">Onaylı</span>`}
+      </div>
+
+      <!-- Telefon Numarası & SMS OTP Doğrulama -->
+      <div style="padding:10px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;">📱 Telefon Numarası</strong>
+          <span style="font-size:11.5px;color:${isPhoneConfirmed ? '#059669' : '#667085'};font-weight:600;">
+            ${isPhoneConfirmed ? '✓ Doğrulanmış Numara' : 'Doğrulama Bekliyor'}
+          </span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="profilePhoneInput" type="tel" value="${escapeHtml(prof.phone || '')}" placeholder="05XX XXX XX XX" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;" />
+          <button type="button" class="btn btn-light" id="sendPhoneOtpBtn" style="padding:8px 12px;font-size:12px;">${isPhoneConfirmed ? 'Numarayı Güncelle' : 'Doğrulama Kodu Gönder'}</button>
+        </div>
+        <div id="phoneOtpVerifyRow" style="display:none;gap:8px;align-items:center;margin-top:4px;">
+          <input id="phoneOtpCodeInput" maxlength="6" placeholder="6 haneli kod" style="width:130px;padding:7px 10px;border:1px solid #5b5bd6;border-radius:8px;font-size:13px;letter-spacing:2px;" />
+          <button type="button" class="btn btn-primary" id="confirmPhoneOtpBtn" style="padding:7px 12px;font-size:12px;">Kodu Onayla</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. ÇOKLU ROL YÖNETİMİ (HEM ÖĞRETMEN HEM VELİ OLMA) -->
+    <article class="card">
+      <div class="card-head">
+        <div><h3>🔄 Çoklu Rol Yönetimi (Öğretmen ↔ Veli)</h3><p>Tek hesapla hem kendi sınıflarınızı hem çocuğunuzu yönetin</p></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.5;">
+        Aynı e-posta ve telefon numarasıyla birden fazla role sahip olabilirsiniz. Örneğin bir okul öğretmeni aynı zamanda kendi çocuğu için Veli panelini kullanabilir.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${ALL_SWITCHABLE_ROLES.map(r => {
+          const hasRole = userRoles.includes(r.key);
+          const isActive = state.role === r.key;
+          return `
+          <button type="button" data-activate-role="${r.key}" class="btn ${isActive ? 'btn-primary' : 'btn-light'}" style="font-size:12px;padding:7px 11px;${hasRole && !isActive ? 'border:1px solid #5b5bd6;color:#3730a3;' : ''}">
+            ${r.label} ${isActive ? '(Aktif)' : hasRole ? '✓' : '+ Ekle'}
+          </button>`;
+        }).join('')}
+      </div>
+    </article>
+  </section>`;
+}
+
+document.addEventListener('change', async (e) => {
+  if (e.target && e.target.id === 'quickRoleSwitcher') {
+    await switchActiveRole(e.target.value);
+  }
+});
+
+document.addEventListener('click', async (e) => {
+  // Rol Ekle / Geçiş Yap butonları
+  const roleBtn = e.target.closest('[data-activate-role]');
+  if (roleBtn) {
+    await switchActiveRole(roleBtn.dataset.activateRole);
+  }
+
+  // E-posta Doğrulama Maili Tekrar Gönder
+  if (e.target && e.target.id === 'resendEmailVerifyBtn') {
+    const email = DB.currentUser?.email;
+    if (!email) return;
+    const { error } = await supabaseClient.auth.resend({
+      type: 'signup',
+      email: email
+    });
+    if (error) {
+      showToast('Doğrulama e-postası gönderilemedi: ' + error.message);
+    } else {
+      showToast(`📧 Doğrulama bağlantısı ${email} adresine gönderildi! Gelen kutunuzu (ve spam klasörünü) kontrol edin.`);
+    }
+  }
+
+  // Telefon Doğrulama Kodu Gönder (OTP)
+  if (e.target && e.target.id === 'sendPhoneOtpBtn') {
+    const phoneVal = document.getElementById('profilePhoneInput')?.value.trim();
+    if (!phoneVal || phoneVal.replace(/\D/g, '').length < 10) {
+      return showToast('Lütfen geçerli bir 10 haneli telefon numarası girin (Örn: 05551234567).');
+    }
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    state.pendingPhoneNumber = phoneVal;
+    state.pendingPhoneOtp = otp;
+
+    await supabaseClient.from('profiles').update({ phone: phoneVal, phone_verified: false }).eq('id', DB.currentUser.id);
+    if (DB.currentProfile) {
+      DB.currentProfile.phone = phoneVal;
+      DB.currentProfile.phone_verified = false;
+    }
+
+    const row = document.getElementById('phoneOtpVerifyRow');
+    if (row) row.style.display = 'flex';
+    showToast(`📲 Doğrulama Kodu (${phoneVal}): ${otp} — Kodu kutuya girip onaylayın.`);
+  }
+
+  // Telefon Doğrulama Kodunu Onayla
+  if (e.target && e.target.id === 'confirmPhoneOtpBtn') {
+    const entered = document.getElementById('phoneOtpCodeInput')?.value.trim();
+    if (!entered || entered !== state.pendingPhoneOtp) {
+      return showToast('Hatalı doğrulama kodu! Lütfen kodu kontrol edin.');
+    }
+
+    await supabaseClient.from('profiles').update({
+      phone: state.pendingPhoneNumber,
+      phone_verified: true
+    }).eq('id', DB.currentUser.id);
+
+    if (DB.currentProfile) {
+      DB.currentProfile.phone = state.pendingPhoneNumber;
+      DB.currentProfile.phone_verified = true;
+    }
+    state.pendingPhoneOtp = null;
+    showToast('✅ Telefon numaranız başarıyla doğrulandı!');
+    renderApp();
+  }
+});
+
+
+// --- AYNI E-POSTA İLE ÇOKLU BRANŞ / ROL KAYIT KONTROLÜ ---
+async function handleExistingAccountMultiBranch(email, password, role, branchInput, fullName) {
+  const { data: signInData, error: signInErr } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (signInErr || !signInData?.user) {
+    showToast('Bu e-posta zaten kayıtlı. Şifrenizi doğru girerseniz mevcut hesabınıza yeni branş/rol ekleyebilirsiniz.');
+    return false;
+  }
+
+  const uid = signInData.user.id;
+  const { data: prof } = await supabaseClient.from('profiles').select('*').eq('id', uid).single();
+  const currentRoles = Array.isArray(prof?.roles) ? [...prof.roles] : (prof?.role ? [prof.role] : []);
+  const currentCoachBranches = Array.isArray(prof?.coach_branches) ? [...prof.coach_branches] : [];
+
+  const cleanBranch = (branchInput || '').trim();
+
+  if (role === 'qa_coach' && cleanBranch) {
+    const alreadyHasBranch = currentCoachBranches.some(b => b.toLowerCase() === cleanBranch.toLowerCase());
+    if (alreadyHasBranch && currentRoles.includes('qa_coach')) {
+      showToast(`"${cleanBranch}" branşında koç kaydınız zaten mevcut! Hesabınıza giriş yapılıyor...`);
+      await enterAppWithUser(signInData.user);
+      return true;
+    }
+    if (!currentCoachBranches.some(b => b.toLowerCase() === cleanBranch.toLowerCase())) {
+      currentCoachBranches.push(cleanBranch);
+    }
+  } else if (currentRoles.includes(role)) {
+    showToast(`Bu rol (${roleLabels[role] || role}) hesabınızda zaten kayıtlı! Giriş yapılıyor...`);
+    await enterAppWithUser(signInData.user);
+    return true;
+  }
+
+  if (!currentRoles.includes(role)) currentRoles.push(role);
+  const mergedBranches = [prof?.branches, cleanBranch].filter(Boolean).join(', ');
+
+  await supabaseClient.from('profiles').update({
+    role,
+    roles: currentRoles,
+    coach_branches: currentCoachBranches,
+    branches: mergedBranches || prof?.branches || null
+  }).eq('id', uid);
+
+  showToast(`✅ Mevcut hesabınıza ${cleanBranch ? cleanBranch + ' branşı ve ' : ''}${roleLabels[role] || role} yetkisi eklendi!`);
+  await enterAppWithUser(signInData.user);
+  return true;
+}
+
+// --- SORU ÇÖZÜM HAVUZU, FOTOĞRAF YÜKLEME, SOHBET & YILDIZLI ARŞİV ---
+const QA_BRANCHES = ['Matematik', 'Geometri', 'Fizik', 'Kimya', 'Biyoloji', 'Türkçe / Edebiyat', 'Tarih', 'Coğrafya', 'İngilizce'];
+const QA_GRADES = ['5-8. Sınıf (LGS)', '9. Sınıf', '10. Sınıf', '11. Sınıf', '12. Sınıf', 'YKS (TYT)', 'YKS (AYT)', 'KPSS / DGS'];
+
+async function loadQaThreadsAndQuestions() {
+  const [{ data: qs }, { data: ths }] = await Promise.all([
+    supabaseClient.from('questions').select('*').order('created_at', { ascending: false }),
+    supabaseClient.from('question_threads').select('*').order('created_at', { ascending: true })
+  ]);
+  if (qs) db.questions = qs;
+  db.questionThreads = ths || [];
+}
+
+function renderQaPortalPage(onlyArchive = false) {
+  const isCoach = state.role === 'qa_coach' || state.role === 'teacher';
+  const myId = DB.currentUser?.id;
+  const prof = DB.currentProfile || {};
+  const myBranches = Array.isArray(prof.coach_branches) && prof.coach_branches.length
+    ? prof.coach_branches
+    : (prof.branches ? prof.branches.split(',').map(x => x.trim()).filter(Boolean) : []);
+
+  const defaultCoachFilter = (isCoach && myBranches.length === 1) ? myBranches[0] : 'ALL';
+  const selectedBranchFilter = state.qaBranchFilter || defaultCoachFilter;
+  if (isCoach && !onlyArchive && selectedBranchFilter === 'ALL' && myBranches.length > 0) {
+    list = list.filter(q => myBranches.some(b => b.toLowerCase() === (q.branch || '').toLowerCase()) || q.solver_id === myId);
+  }
+  let list = [...(db.questions || [])];
+
+  if (onlyArchive) {
+    list = isCoach
+      ? list.filter(q => q.solver_id === myId)
+      : list.filter(q => (q.user_id === myId || !q.user_id) && q.is_starred);
+  } else if (!isCoach) {
+    // Öğrenci kendi sorduğu soruları + genel havuzu görsün (önce kendi soruları)
+    list.sort((a, b) => (a.user_id === myId ? -1 : 1));
+  }
+
+  if (selectedBranchFilter !== 'ALL') {
+    list = list.filter(q => (q.branch || '').toLowerCase() === selectedBranchFilter.toLowerCase());
+  }
+
+  return `
+  ${intro(
+    onlyArchive ? (isCoach ? 'Çözdüğüm Sorular Arşivi' : '⭐ Yıldızlı Soru Arşivim') : (isCoach ? 'Soru Havuzu & Koç Çözüm Merkezi' : '📸 Soru Sor & Çözüm Al'),
+    onlyArchive
+      ? 'Kaydettiğiniz önemli soruları, çözümleri ve koçla yaptığınız soru içi sohbetleri buradan tekrar inceleyin.'
+      : (isCoach ? 'Branşınızdaki öğrenci sorularını fotoğraflı veya yazılı çözün; öğrenci devam sorusu sorduğunda sohbet üzerinden yanıtlayın.' : 'Çözemediğiniz sorunun fotoğrafını çekin, branş ve sınıf seçip gönderin. Cevap gelince koçla sohbet başlatıp soruyu arşivinize yıldızlayın.')
+  )}
+
+  <!-- KOÇ İSE: YENİ BRANŞ EKLEME ÇUBUĞU (AYNI HESAPTAN BİRDEN FAZLA BRANŞ) -->
+  ${(isCoach && (!isAnswered || q.solver_id === myId)) ? `
+  <article class="card" style="margin-bottom:16px;padding:14px 18px;background:#f8f9ff;border:1px solid #dfe3ff;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <strong style="font-size:13.5px;color:#3730a3;">🎓 Aktif Koçluk Branşlarınız: ${myBranches.length ? myBranches.map(b => `<span class="pill purple" style="margin-left:4px;">${escapeHtml(b)}</span>`).join('') : '<span style="color:var(--muted);">Henüz branş eklenmedi</span>'}</strong>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;">Aynı e-posta ile birden fazla branştan soru çözebilirsiniz (Aynı branş ikinci kez eklenemez).</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="addCoachBranchSelect" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;">
+          ${QA_BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('')}
+        </select>
+        <button type="button" class="btn btn-primary" id="addCoachBranchBtn" style="padding:8px 12px;font-size:12.5px;">+ Branş Ekle</button>
+      </div>
+    </div>
+  </article>` : ''}
+
+  <!-- ÖĞRENCİ İSE: FOTOĞRAFLI, BRANŞLI VE SINIFLI SORU SORMA FORMU -->
+  ${(!isCoach && !onlyArchive) ? `
+  <article class="card" style="margin-bottom:18px;">
+    <div class="card-head"><div><h3>📸 Yeni Soru Sor</h3><p>Sorunun fotoğrafını ekleyin, branş ve sınıf düzeyini seçin</p></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px;">
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Ders / Branş</label>
+        <select id="qaNewBranch" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px;">
+          ${QA_BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Sınıf / Sınav Düzeyi</label>
+        <select id="qaNewGrade" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px;">
+          ${QA_GRADES.map(g => `<option value="${g}">${g}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">📷 Soru Fotoğrafı Ekle</label>
+        <input type="file" id="qaNewImageInput" accept="image/*" style="width:100%;padding:7px;border:1px dashed #5b5bd6;border-radius:10px;font-size:12px;background:#fafbff;" />
+      </div>
+    </div>
+    <textarea id="qaNewQuestionText" rows="3" placeholder="Sorunuzu veya takıldığınız noktayı yazın (Örn: 2. dereceden denklemde delta sıfırdan küçükse kök nasıl yorumlanır?)..." style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:13px;margin-bottom:10px;"></textarea>
+    <div style="display:flex;justify-content:flex-end;">
+      <button type="button" class="btn btn-primary" id="submitNewQaQuestionBtn">🚀 Soruyu Havuza Gönder</button>
+    </div>
+  </article>` : ''}
+
+  <!-- BRANŞ FİLTRESİ -->
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+    <span style="font-size:12.5px;font-weight:700;color:var(--muted);">Branş Filtrele:</span>
+    <button type="button" class="btn ${selectedBranchFilter === 'ALL' ? 'btn-primary' : 'btn-light'}" style="padding:5px 10px;font-size:12px;" data-qa-filter="ALL">Tümü</button>
+    ${QA_BRANCHES.map(b => `
+      <button type="button" class="btn ${selectedBranchFilter === b ? 'btn-primary' : 'btn-light'}" style="padding:5px 10px;font-size:12px;" data-qa-filter="${b}">${b}</button>
+    `).join('')}
+  </div>
+
+  <!-- SORU LİSTESİ, ÇÖZÜMLER, YILDIZLAMA VE SORU İÇİ CANLI SOHBET -->
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    ${list.length ? list.map(q => {
+      const threads = (db.questionThreads || []).filter(t => t.question_id === q.id);
+      const isAnswered = Boolean(q.answer || q.status === 'Cevaplandı');
+      const isMine = q.user_id === myId;
+      const canChat = isAnswered && (isMine || q.solver_id === myId || isCoach);
+
+      return `
+      <article class="card" style="border-left:4px solid ${isAnswered ? '#10b981' : '#f59e0b'};">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="pill purple">${escapeHtml(q.branch || q.subject || 'Genel')}</span>
+            <span class="pill blue">${escapeHtml(q.grade_level || 'YKS')}</span>
+            <span class="pill ${isAnswered ? 'green' : 'amber'}">${isAnswered ? '✓ Cevaplandı' : '⏳ Çözüm Bekliyor'}</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-light" data-toggle-star-qa="${q.id}" style="padding:5px 10px;font-size:12px;${q.is_starred ? 'background:#fef3c7;border-color:#f59e0b;color:#b45309;font-weight:700;' : ''}">
+              ${q.is_starred ? '⭐ Arşivde Kayıtlı' : '☆ Yıldızla & Arşivle'}
+            </button>
+          </div>
+        </div>
+
+        <p style="font-size:14px;font-weight:600;margin:0 0 10px;line-height:1.5;">${escapeHtml(q.question || q.title || '')}</p>
+
+        ${q.image_url ? `
+        <div style="margin-bottom:12px;">
+          <a href="${escapeHtml(q.image_url)}" target="_blank" title="Tam boyut görüntüle">
+            <img src="${escapeHtml(q.image_url)}" alt="Soru Fotoğrafı" style="max-width:100%;max-height:280px;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:#f8fafc;" />
+          </a>
+        </div>` : ''}
+
+        <!-- KOÇUN ÇÖZÜMÜ -->
+        ${isAnswered ? `
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:13px;color:#166534;">✍️ Çözüm (${escapeHtml(q.solver_name || 'Branş Koçu')})</strong>
+            <span style="font-size:11px;color:#15803d;">Doğrulanmış Çözüm</span>
+          </div>
+          <p style="margin:0;font-size:13.5px;color:#14532d;line-height:1.55;">${escapeHtml(q.answer || '')}</p>
+          ${q.answer_image_url ? `<img src="${escapeHtml(q.answer_image_url)}" alt="Çözüm Fotoğrafı" style="max-width:100%;max-height:240px;border-radius:10px;margin-top:8px;border:1px solid #86efac;" />` : ''}
+        </div>` : ''}
+
+        <!-- KOÇ İSE ÇÖZÜM GÖNDERME ALANI -->
+        ${(isCoach && (!isAnswered || q.solver_id === myId)) ? `
+        <div style="background:#f8fafc;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;">
+          <strong style="font-size:12.5px;display:block;margin-bottom:6px;">${isAnswered ? 'Çözümü Güncelle / Ek Çözüm Yaz' : '✍️ Bu Soruyu Çöz ve Gönder'}</strong>
+          <textarea id="coachAnsText_${q.id}" rows="2" placeholder="Adım adım çözüm açıklamasını yazın..." style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;margin-bottom:8px;">${escapeHtml(q.answer || '')}</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <input type="file" id="coachAnsImg_${q.id}" accept="image/*" style="font-size:11.5px;" />
+            <button type="button" class="btn btn-primary" data-submit-qa-answer="${q.id}" style="padding:7px 14px;font-size:12.5px;">✓ Çözümü Yayınla</button>
+          </div>
+        </div>` : ''}
+
+        <!-- SORU CEVAPLANINCA AÇILAN CANLI SOHBET (SORAN <-> ÇÖZEN KOÇ) -->
+        ${canChat ? `
+        <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px;">
+          <strong style="font-size:12.5px;color:#3730a3;display:block;margin-bottom:8px;">💬 Soru Hakkında Sohbet (${threads.length} mesaj) — Anlamadığınız yeri koça sorun</strong>
+          <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;margin-bottom:8px;padding:8px;background:#f8fafc;border-radius:10px;">
+            ${threads.length ? threads.map(th => {
+              const mineMsg = th.sender_id === myId;
+              return `
+              <div style="align-self:${mineMsg ? 'flex-end' : 'flex-start'};max-width:82%;background:${mineMsg ? '#eef2ff' : '#fff'};border:1px solid ${mineMsg ? '#c7d2fe' : 'var(--line)'};padding:7px 11px;border-radius:10px;">
+                <div style="font-size:10.5px;font-weight:700;color:${mineMsg ? '#3730a3' : '#0f766e'};margin-bottom:2px;">${escapeHtml(th.sender_name || 'Kullanıcı')}</div>
+                <div style="font-size:12.5px;line-height:1.45;">${escapeHtml(th.message)}</div>
+              </div>`;
+            }).join('') : '<span style="font-size:12px;color:var(--muted);">Henüz ek soru sorulmadı. Çözümle ilgili aklınıza takılan adımı aşağıdan sorabilirsiniz.</span>'}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="qaThreadInput_${q.id}" type="text" placeholder="Çözen koça soruyla ilgili devam sorusu yazın..." style="flex:1;padding:8px 11px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;" />
+            <button type="button" class="btn btn-primary" data-send-qa-thread="${q.id}" style="padding:8px 14px;font-size:12.5px;">Gönder</button>
+          </div>
+        </div>` : ''}
+      </article>`;
+    }).join('') : '<article class="card"><p style="font-size:13px;color:var(--muted);">Bu filtreye uygun soru bulunamadı.</p></article>'}
+  </div>`;
+}
+
+if (typeof pageRegistry !== 'undefined') {
+  pageRegistry['questions'] = { title: 'Soru Havuzu', render: () => renderQaPortalPage(false) };
+  pageRegistry['qa-archive'] = { title: 'Yıldızlı Arşivim', render: () => renderQaPortalPage(true) };
+}
+
+document.addEventListener('click', async (e) => {
+  // 1. Branş Filtreleme
+  const filterBtn = e.target.closest('[data-qa-filter]');
+  if (filterBtn) {
+    state.qaBranchFilter = filterBtn.dataset.qaFilter;
+    renderApp();
+  }
+
+  // 2. Koç Hesabına Yeni Branş Ekleme (Aynı branşta kayıtlıysa uyarır)
+  if (e.target && e.target.id === 'addCoachBranchBtn') {
+    const branch = document.getElementById('addCoachBranchSelect')?.value;
+    if (!branch || !DB.currentUser) return;
+    const prof = DB.currentProfile || {};
+    const list = Array.isArray(prof.coach_branches) ? [...prof.coach_branches] : [];
+
+    if (list.some(b => b.toLowerCase() === branch.toLowerCase())) {
+      return showToast(`⚠ "${branch}" branşında zaten kaydınız bulunuyor!`);
+    }
+
+    list.push(branch);
+    const mergedStr = Array.from(new Set([...(prof.branches ? prof.branches.split(',').map(x => x.trim()).filter(Boolean) : []), ...list])).join(', ');
+    await supabaseClient.from('profiles').update({
+      coach_branches: list,
+      branches: mergedStr
+    }).eq('id', DB.currentUser.id);
+
+    prof.coach_branches = list;
+    prof.branches = mergedStr;
+    showToast(`✅ "${branch}" branşı koç profilinize eklendi!`);
+    renderApp();
+  }
+
+  // 3. Öğrenci Fotoğraflı + Branşlı + Sınıflı Soru Gönderme
+  if (e.target && e.target.id === 'submitNewQaQuestionBtn') {
+    const branch = document.getElementById('qaNewBranch')?.value || 'Matematik';
+    const grade = document.getElementById('qaNewGrade')?.value || 'YKS (TYT)';
+    const text = document.getElementById('qaNewQuestionText')?.value.trim();
+    const fileInput = document.getElementById('qaNewImageInput');
+    const file = fileInput?.files?.[0];
+
+    if (!text && !file) {
+      return showToast('Lütfen soru metnini yazın veya sorunun fotoğrafını ekleyin.');
+    }
+
+    let uploadedUrl = null;
+    if (file) {
+      try {
+        uploadedUrl = await uploadChatImageFile(file);
+      } catch (err) {
+        return showToast('Fotoğraf yüklenemedi: ' + err.message);
+      }
+    }
+
+    const { error } = await supabaseClient.from('questions').insert({
+      user_id: DB.currentUser.id,
+      student_name: state.userName,
+      subject: branch,
+      branch: branch,
+      grade_level: grade,
+      question: text || `${branch} (${grade}) Fotoğraflı Soru`,
+      image_url: uploadedUrl,
+      status: 'Bekliyor',
+      is_starred: false
+    });
+
+    if (error) return showToast('Soru gönderilemedi: ' + error.message);
+
+    await loadQaThreadsAndQuestions();
+    showToast('🚀 Sorunuz başarıyla havuza gönderildi!');
+    renderApp();
+  }
+
+  // 4. Koç Soruyu Çözüp Yayınladığında
+  const solveBtn = e.target.closest('[data-submit-qa-answer]');
+  if (solveBtn) {
+    const qId = solveBtn.dataset.submitQaAnswer;
+    const ansText = document.getElementById(`coachAnsText_${qId}`)?.value.trim();
+    const ansFile = document.getElementById(`coachAnsImg_${qId}`)?.files?.[0];
+
+    if (!ansText && !ansFile) return showToast('Lütfen çözüm açıklaması yazın veya çözüm fotoğrafı ekleyin.');
+
+    let ansImgUrl = null;
+    if (ansFile) {
+      try {
+        ansImgUrl = await uploadChatImageFile(ansFile);
+      } catch (err) {
+        return showToast('Çözüm fotoğrafı yüklenemedi: ' + err.message);
+      }
+    }
+
+    const targetQuestion = (db.questions || []).find(x => x.id === qId);
+    const isAlreadySolvedByOther = targetQuestion && targetQuestion.status === 'Cevaplandı' && targetQuestion.solver_id && targetQuestion.solver_id !== DB.currentUser.id;
+    if (isAlreadySolvedByOther) {
+      await loadQaThreadsAndQuestions();
+      renderApp();
+      return showToast('⚡ Geç kaldınız! Bu soru az önce başka bir koç tarafından çözülüp kapıldı.');
+    }
+
+    const isFirstSolve = !targetQuestion || targetQuestion.status !== 'Cevaplandı';
+    const updatePayload = {
+      answer: ansText || 'Fotoğraflı çözüm eklendi.',
+      status: 'Cevaplandı',
+      solver_id: DB.currentUser.id,
+      solver_name: state.userName
+    };
+    if (ansImgUrl) updatePayload.answer_image_url = ansImgUrl;
+
+    let query = supabaseClient.from('questions').update(updatePayload).eq('id', qId);
+    if (isFirstSolve) {
+      query = query.eq('status', 'Bekliyor');
+    }
+
+    const { data: updatedRows, error } = await query.select();
+    if (error) return showToast('Çözüm kaydedilemedi: ' + error.message);
+
+    if (isFirstSolve && (!updatedRows || updatedRows.length === 0)) {
+      await loadQaThreadsAndQuestions();
+      renderApp();
+      return showToast('⚡ Bu soru saniyeler önce başka bir koç tarafından çözüldü!');
+    }
+
+    if (isFirstSolve) {
+      const prof = DB.currentProfile || {};
+      const nextPoints = Number(prof.coach_points || 0) + 5;
+      await supabaseClient.from('profiles').update({ coach_points: nextPoints }).eq('id', DB.currentUser.id);
+      prof.coach_points = nextPoints;
+      await loadCoachWalletAndPayouts();
+      showToast(`🏆 Soruyu ilk siz çözdünüz! +5 Puan kazandınız (Toplam: ${nextPoints} Puan)`);
+    } else {
+      showToast('✅ Çözümünüz güncellendi!');
+    }
+
+    await loadQaThreadsAndQuestions();
+    renderApp();
+  }
+
+  // 5. Soruyu Yıldızla ve Arşive Kaydet / Çıkar
+  const starBtn = e.target.closest('[data-toggle-star-qa]');
+  if (starBtn) {
+    const qId = starBtn.dataset.toggleStarQa;
+    const targetQ = (db.questions || []).find(x => x.id === qId);
+    if (!targetQ) return;
+    const nextStar = !targetQ.is_starred;
+
+    await supabaseClient.from('questions').update({ is_starred: nextStar }).eq('id', qId);
+    targetQ.is_starred = nextStar;
+    showToast(nextStar ? '⭐ Soru Yıldızlı Arşivinize kaydedildi!' : 'Soru yıldızlı arşivden çıkarıldı.');
+    renderApp();
+  }
+
+  // 6. Cevaplanan Soru Altında Soran <-> Çözen Koç Sohbet Mesajı Gönderme
+  const threadBtn = e.target.closest('[data-send-qa-thread]');
+  if (threadBtn) {
+    const qId = threadBtn.dataset.sendQaThread;
+    const inp = document.getElementById(`qaThreadInput_${qId}`);
+    const msg = inp?.value.trim();
+    if (!msg) return;
+
+    const { error } = await supabaseClient.from('question_threads').insert({
+      question_id: qId,
+      sender_id: DB.currentUser.id,
+      sender_name: `${state.userName} (${roleLabels[state.role] || state.role})`,
+      sender_role: state.role,
+      message: msg
+    });
+
+    if (error) return showToast('Mesaj gönderilemedi: ' + error.message);
+    await loadQaThreadsAndQuestions();
+    renderApp();
+  }
+});
+
+
+// --- BRANŞ BAZLI İLK ÇÖZEN KAPAR (+5 PUAN) & KOÇ ÖDEME CÜZDANI (200 PUAN = 100 TL) ---
+async function loadCoachWalletAndPayouts() {
+  if (!DB.currentUser) return;
+  const { data: prof } = await supabaseClient
+    .from('profiles')
+    .select('coach_points')
+    .eq('id', DB.currentUser.id)
+    .single();
+
+  if (prof && DB.currentProfile) {
+    DB.currentProfile.coach_points = prof.coach_points ?? 0;
+  }
+
+  const { data: payouts } = await supabaseClient
+    .from('payout_requests')
+    .select('*')
+    .eq('coach_id', DB.currentUser.id)
+    .order('created_at', { ascending: false });
+
+  db.payoutRequests = payouts || [];
+}
+
+function renderCoachWalletCard() {
+  const prof = DB.currentProfile || {};
+  const pts = Number(prof.coach_points || 0);
+  const tlEquivalent = (pts * 0.5).toFixed(2).replace('.', ',');
+  const canWithdraw = pts >= 200;
+  const pct = Math.min(100, Math.round((pts / 200) * 100));
+  const payouts = db.payoutRequests || [];
+
+  return `
+  <article class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#f5f7ff 0%,#eefcf6 100%);border:1px solid #c7d2fe;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+      <div>
+        <span class="pill purple" style="margin-bottom:6px;display:inline-block;">🏆 İlk Çözen Kapar Sistemi • Soru Başına +5 Puan</span>
+        <h3 style="margin:0 0 4px;font-size:18px;">Koç Kazanç & Puan Cüzdanı</h3>
+        <div style="font-size:13px;color:#334155;">
+          Mevcut Puanınız: <strong style="font-size:16px;color:#4f46e5;">${pts} Puan</strong>
+          <span style="margin:0 6px;">•</span>
+          Bakiye Karşılığı: <strong style="font-size:16px;color:#059669;">${tlEquivalent} TL</strong>
+          <span style="font-size:11.5px;color:var(--muted);"> (200 Puan = 100 TL)</span>
+        </div>
+        <div style="margin-top:8px;background:#e2e8f0;height:8px;border-radius:99px;max-width:340px;overflow:hidden;">
+          <div style="width:${pct}%;height:100%;background:${canWithdraw ? '#10b981' : '#6366f1'};transition:.3s;"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
+          ${canWithdraw ? '🎉 Tebrikler! 200 puan barajını geçtiniz, 100 TL çekim talebi verebilirsiniz.' : `100 TL ödeme eşiğine ulaşmak için ${200 - pts} puan (${Math.ceil((200 - pts) / 5)} soru) kaldı.`}
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:250px;">
+        <input id="coachPayoutIban" type="text" placeholder="TR00 0000 0000 0000 0000 0000 00" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;background:#fff;" />
+        <button type="button" id="requestCoachPayoutBtn" class="btn ${canWithdraw ? 'btn-primary' : 'btn-light'}" ${canWithdraw ? '' : 'disabled'} style="padding:9px 14px;font-size:12.5px;opacity:${canWithdraw ? '1' : '0.65'};">
+          💸 200 Puan Kullan → 100 TL Çek
+        </button>
+      </div>
+    </div>
+
+    ${payouts.length ? `
+    <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:12px;">
+      <strong>Son Ödeme Talepleriniz:</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        ${payouts.slice(0, 4).map(p => `
+          <span style="background:#fff;border:1px solid var(--line);padding:5px 10px;border-radius:8px;">
+            <strong>${p.amount_tl} TL</strong> (${p.points_used} Puan) — <span style="color:#059669;font-weight:700;">${escapeHtml(p.status)}</span>
+          </span>
+        `).join('')}
+      </div>
+    </div>` : ''}
+  </article>`;
+}
+
+document.addEventListener('click', async (e) => {
+  // 200 Puanda 100 TL Odeme Talebi Olusturma
+  if (e.target && e.target.id === 'requestCoachPayoutBtn') {
+    const prof = DB.currentProfile || {};
+    const currentPts = Number(prof.coach_points || 0);
+    if (currentPts < 200) {
+      return showToast('Ödeme talebi için en az 200 puan toplamalısınız.');
+    }
+
+    const iban = document.getElementById('coachPayoutIban')?.value.trim().toUpperCase();
+    if (!iban || iban.replace(/\s+/g, '').length < 16) {
+      return showToast('Lütfen geçerli bir TR IBAN numarası girin.');
+    }
+
+    const nextPts = currentPts - 200;
+
+    const { error: reqErr } = await supabaseClient.from('payout_requests').insert({
+      coach_id: DB.currentUser.id,
+      coach_name: state.userName,
+      iban: iban,
+      points_used: 200,
+      amount_tl: 100.00,
+      status: 'Ödeme Sırasında'
+    });
+
+    if (reqErr) return showToast('Talep oluşturulamadı: ' + reqErr.message);
+
+    await supabaseClient.from('profiles').update({ coach_points: nextPts }).eq('id', DB.currentUser.id);
+    prof.coach_points = nextPts;
+    await loadCoachWalletAndPayouts();
+
+    showToast('🎉 100 TL ödeme talebiniz alındı! Bakiyenizden 200 puan düşüldü.');
+    renderApp();
+  }
+});
+
+
+// --- ÖZEL DERS PAZARYERİ: EĞİTMEN İLANI, ÖĞRENCİ TALEBİ, İL/İLÇE/BRANŞ FİLTRESİ ---
+const TR_CITIES = ['Tümü', 'İstanbul', 'Ankara', 'İzmir', 'Ordu', 'Bursa', 'Antalya', 'Adana', 'Konya', 'Gaziantep', 'Samsun', 'Trabzon', 'Eskişehir', 'Mersin', 'Kayseri', 'Kocaeli'];
+const TUTOR_BRANCHES = ['Matematik', 'Geometri', 'Fizik', 'Kimya', 'Biyoloji', 'Türkçe / Edebiyat', 'İngilizce', 'İlköğretim Matematik', 'Fen Bilimleri', 'Yazılım / Kodlama', 'Piyano / Müzik'];
+
+async function loadTutoringListings() {
+  const { data } = await supabaseClient
+    .from('tutoring_listings')
+    .select('*')
+    .eq('is_active', true)
+    .order('created_at', { ascending: false });
+  db.tutoringListings = data || [];
+}
+
+function renderTutoringMarketplacePage() {
+  const isTutor = state.role === 'tutor' || state.role === 'teacher';
+  const myId = DB.currentUser?.id;
+  const prof = DB.currentProfile || {};
+
+  // Varsayılan sekme: Eğitmense kendi ilan formu + öğrenci talepleri; Öğrenciyse eğitmen vitrini + talep formu
+  const activeTab = state.tutorMarketTab || (isTutor ? 'tutors' : 'tutors');
+  const fCity = state.tutorFilterCity || 'Tümü';
+  const fDistrict = (state.tutorFilterDistrict || '').trim().toLowerCase();
+  const fBranch = state.tutorFilterBranch || 'Tümü';
+  const fMode = state.tutorFilterMode || 'Tümü';
+  const fMaxPrice = Number(state.tutorFilterMaxPrice || 0);
+
+  const allListings = db.tutoringListings || [];
+  const filteredListings = allListings.filter(item => {
+    const typeOk = activeTab === 'seekers' ? item.listing_type === 'seeker' : item.listing_type !== 'seeker';
+    if (!typeOk) return false;
+    if (fCity !== 'Tümü' && (item.city || '').toLowerCase() !== fCity.toLowerCase()) return false;
+    if (fDistrict && !(item.district || '').toLowerCase().includes(fDistrict)) return false;
+    if (fBranch !== 'Tümü' && (item.branch || '').toLowerCase() !== fBranch.toLowerCase()) return false;
+    if (fMode !== 'Tümü') {
+      const m = (item.delivery_mode || '').toLowerCase();
+      if (fMode === 'Online' && !m.includes('online')) return false;
+      if (fMode === 'Yüz Yüze' && !m.includes('yüz')) return false;
+    }
+    if (fMaxPrice > 0 && Number(item.hourly_rate || 0) > fMaxPrice) return false;
+    return true;
+  });
+
+  const myListings = allListings.filter(x => x.user_id === myId);
+
+  return `
+  ${intro(
+    '★ Özel Ders Pazaryeri',
+    isTutor
+      ? 'Kendinizi tanıtın, branşınızı, saatlik ücretinizi, online/yüz yüze tercihinizi ve il/ilçenizi girerek ilan yayınlayın; öğrenci taleplerine doğrudan teklif verin.'
+      : 'Branş, il, ilçe, online/yüz yüze ve bütçe filtresiyle size en uygun eğitmeni bulun veya kendi özel ders talep ilanınızı yayınlayın.'
+  )}
+
+  <!-- HIZLI GEÇİŞ SEKME BUTONLARI -->
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+    <button type="button" class="btn ${activeTab === 'tutors' ? 'btn-primary' : 'btn-light'}" data-tutor-tab="tutors" style="padding:9px 16px;font-size:13px;">
+      👩‍🏫 Eğitmen İlanları (${allListings.filter(x => x.listing_type !== 'seeker').length})
+    </button>
+    <button type="button" class="btn ${activeTab === 'seekers' ? 'btn-primary' : 'btn-light'}" data-tutor-tab="seekers" style="padding:9px 16px;font-size:13px;">
+      🎓 Öğrenci Ders Talepleri (${allListings.filter(x => x.listing_type === 'seeker').length})
+    </button>
+    <button type="button" class="btn ${activeTab === 'create' ? 'btn-primary' : 'btn-light'}" data-tutor-tab="create" style="padding:9px 16px;font-size:13px;border:1px solid #5b5bd6;">
+      ${isTutor ? '+ Özel Ders İlanı Ver' : '+ Öğrenci Ders Talebi Oluştur'}
+    </button>
+  </div>
+
+  <!-- İLAN / TALEP OLUŞTURMA FORMU -->
+  ${activeTab === 'create' ? `
+  <article class="card" style="margin-bottom:18px;border:1px solid #c7d2fe;background:#fafbff;">
+    <div class="card-head">
+      <div>
+        <h3>${isTutor ? '👩‍🏫 Yeni Eğitmen Özel Ders İlanı Yayınla' : '🎓 Yeni Özel Ders Talebi Yayınla'}</h3>
+        <p>${isTutor ? 'Öğrenciler il, ilçe ve branş aramalarında bu ilanınızı görecektir.' : 'Eğitmenler aradığınız branş ve ilçeye göre size doğrudan ulaşabilir.'}</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">İlan Rolü</label>
+        <select id="tlListingType" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px;">
+          <option value="tutor" ${isTutor ? 'selected' : ''}>Eğitmenim — Özel Ders Veriyorum</option>
+          <option value="seeker" ${!isTutor ? 'selected' : ''}>Öğrenci/Veliyim — Özel Ders Arıyorum</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Ders / Branş</label>
+        <select id="tlBranch" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px;">
+          ${TUTOR_BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Sınıf / Seviye</label>
+        <input id="tlGrade" placeholder="Örn: YKS, LGS, İlköğretim, 11. Sınıf" value="${escapeHtml(prof.grade_level || 'YKS / Lise')}" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px;" />
+      </div>
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">${isTutor ? 'Saatlik Ücret (TL)' : 'Hedef Saatlik Bütçe (TL)'}</label>
+        <input id="tlRate" type="number" min="50" step="50" value="600" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px;" />
+      </div>
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Ders Şekli</label>
+        <select id="tlMode" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px;">
+          <option value="Online & Yüz Yüze">Online & Yüz Yüze</option>
+          <option value="Online">Sadece Online</option>
+          <option value="Yüz Yüze">Sadece Yüz Yüze</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">İl (Şehir)</label>
+        <select id="tlCity" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px;">
+          ${TR_CITIES.filter(c => c !== 'Tümü').map(c => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">İlçe</label>
+        <input id="tlDistrict" placeholder="Örn: Kadıköy, Beşiktaş, Ünye, Çankaya" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px;" />
+      </div>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">İlan Başlığı</label>
+      <input id="tlHeadline" placeholder="${isTutor ? 'Örn: İTÜ Mezunu Öğretmenden Birebir YKS Matematik & Geometri Dersi' : 'Örn: 8. Sınıf LGS Matematik için Haftada 2 Gün Yüz Yüze/Online Hoca Arıyorum'}" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px;" />
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">${isTutor ? 'Kendinizi Tanıtın (Eğitim, Deneyim, Ders İşleyişi)' : 'Ders Talebi Detayları (Müsait Günler, Hedefler)'}</label>
+      <textarea id="tlBio" rows="3" placeholder="Deneyiminizi, kullandığınız kaynakları veya ders planınızı kısaca anlatın..." style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:13px;">${escapeHtml(prof.bio || '')}</textarea>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-primary" id="publishTutorListingBtn" style="padding:10px 18px;">🚀 İlanı Yayınla</button>
+    </div>
+  </article>` : `
+  <!-- ŞEHİR / İLÇE / BRANŞ / ONLINE-YÜZYÜZE / FİYAT ARAMA FİLTRESİ -->
+  <article class="card" style="margin-bottom:18px;padding:14px 16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;">
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Branş</label>
+        <select id="filterTutorBranch" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;">
+          <option value="Tümü">Tüm Branşlar</option>
+          ${TUTOR_BRANCHES.map(b => `<option value="${b}" ${fBranch === b ? 'selected' : ''}>${b}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">İl (Şehir)</label>
+        <select id="filterTutorCity" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;">
+          ${TR_CITIES.map(c => `<option value="${c}" ${fCity === c ? 'selected' : ''}>${c === 'Tümü' ? 'Tüm Şehirler' : c}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">İlçe Ara</label>
+        <input id="filterTutorDistrict" value="${escapeHtml(state.tutorFilterDistrict || '')}" placeholder="Örn: Kadıköy, Ünye..." style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;" />
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Ders Şekli</label>
+        <select id="filterTutorMode" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;">
+          <option value="Tümü" ${fMode === 'Tümü' ? 'selected' : ''}>Online & Yüz Yüze</option>
+          <option value="Online" ${fMode === 'Online' ? 'selected' : ''}>Online</option>
+          <option value="Yüz Yüze" ${fMode === 'Yüz Yüze' ? 'selected' : ''}>Yüz Yüze</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Max Ücret (TL/Saat)</label>
+        <input id="filterTutorMaxPrice" type="number" value="${fMaxPrice > 0 ? fMaxPrice : ''}" placeholder="Örn: 800" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;" />
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-primary" id="applyTutorFilterBtn" style="flex:1;padding:8px 10px;font-size:12.5px;">🔍 Filtrele</button>
+        <button type="button" class="btn btn-light" id="resetTutorFilterBtn" style="padding:8px 10px;font-size:12.5px;" title="Filtreleri Temizle">↺</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- FİLTRELENMİŞ İLAN KARTLARI -->
+  <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:18px;">
+    ${filteredListings.length ? filteredListings.map(item => {
+      const isMine = item.user_id === myId;
+      return `
+      <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;border-top:4px solid ${item.listing_type === 'seeker' ? '#f59e0b' : '#5b5bd6'};">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="pill purple">${escapeHtml(item.branch)}</span>
+            <span class="pill green" style="font-weight:800;">${escapeHtml(String(item.hourly_rate))} TL / Saat</span>
+          </div>
+
+          <h3 style="margin:0 0 6px;font-size:16px;line-height:1.35;">${escapeHtml(item.headline || `${item.branch} Özel Ders`)}</h3>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:#475569;margin-bottom:8px;">
+            <span style="background:#f1f5f9;padding:3px 8px;border-radius:6px;">📍 ${escapeHtml(item.city || 'İstanbul')}${item.district ? ' / ' + escapeHtml(item.district) : ''}</span>
+            <span style="background:#eef2ff;color:#3730a3;padding:3px 8px;border-radius:6px;">💻 ${escapeHtml(item.delivery_mode || 'Online & Yüz Yüze')}</span>
+            <span style="background:#f8fafc;border:1px solid var(--line);padding:3px 8px;border-radius:6px;">🎯 ${escapeHtml(item.grade_level || 'Tüm Seviyeler')}</span>
+          </div>
+
+          <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 8px;">${escapeHtml(item.bio || 'Detaylı bilgi için mesaj gönderebilirsiniz.')}</p>
+        </div>
+
+        <div style="padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:12.5px;">${item.listing_type === 'seeker' ? '🎓' : '👩‍🏫'} ${escapeHtml(item.author_name)}</strong>
+          ${isMine
+            ? `<button type="button" class="btn btn-light" data-delete-tutor-listing="${item.id}" style="padding:6px 10px;font-size:11.5px;color:#dc2626;">🗑 İlanı Kaldır</button>`
+            : `<button type="button" class="btn btn-primary" data-contact-tutor-id="${item.user_id}" data-contact-tutor-name="${escapeHtml(item.author_name)}" data-contact-branch="${escapeHtml(item.branch)}" style="padding:7px 12px;font-size:12px;">✉ Mesaj Gönder</button>`}
+        </div>
+      </article>`;
+    }).join('') : `
+    <article class="card" style="grid-column:1/-1;text-align:center;padding:28px;">
+      <p style="font-size:13.5px;color:var(--muted);margin:0 0 10px;">Seçtiğiniz şehir, ilçe veya branş filtresine uygun ilan bulunamadı.</p>
+      <button type="button" class="btn btn-primary" data-tutor-tab="create">+ İlk İlanı Siz Oluşturun</button>
+    </article>`}
+  </section>
+  `}
+
+  <!-- KENDİ YAYINLADIĞIM İLANLAR -->
+  ${myListings.length ? `
+  <article class="card">
+    <div class="card-head"><div><h3>📌 Yayındaki İlanlarım (${myListings.length})</h3><p>Kendi oluşturduğunuz eğitmen veya öğrenci ilanları</p></div></div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${myListings.map(m => `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;">
+          <div>
+            <strong>${escapeHtml(m.branch)} — ${escapeHtml(m.headline || '')}</strong>
+            <div style="font-size:12px;color:var(--muted);">📍 ${escapeHtml(m.city)} / ${escapeHtml(m.district || 'Tümü')} • ${escapeHtml(m.delivery_mode)} • ${m.hourly_rate} TL/saat</div>
+          </div>
+          <button type="button" class="btn btn-light" data-delete-tutor-listing="${m.id}" style="padding:6px 10px;font-size:12px;color:#dc2626;">Kaldır</button>
+        </div>
+      `).join('')}
+    </div>
+  </article>` : ''}`;
+}
+
+if (typeof pageRegistry !== 'undefined') {
+  pageRegistry['tutoring'] = { title: 'Özel Ders Pazaryeri', render: renderTutoringMarketplacePage };
+}
+
+document.addEventListener('click', async (e) => {
+  // Sekme degistirme
+  const tabBtn = e.target.closest('[data-tutor-tab]');
+  if (tabBtn) {
+    state.tutorMarketTab = tabBtn.dataset.tutorTab;
+    renderApp();
+  }
+
+  // Filtre Uygula
+  if (e.target && e.target.id === 'applyTutorFilterBtn') {
+    state.tutorFilterBranch = document.getElementById('filterTutorBranch')?.value || 'Tümü';
+    state.tutorFilterCity = document.getElementById('filterTutorCity')?.value || 'Tümü';
+    state.tutorFilterDistrict = document.getElementById('filterTutorDistrict')?.value || '';
+    state.tutorFilterMode = document.getElementById('filterTutorMode')?.value || 'Tümü';
+    state.tutorFilterMaxPrice = document.getElementById('filterTutorMaxPrice')?.value || '';
+    renderApp();
+  }
+
+  // Filtre Temizle
+  if (e.target && e.target.id === 'resetTutorFilterBtn') {
+    state.tutorFilterBranch = 'Tümü';
+    state.tutorFilterCity = 'Tümü';
+    state.tutorFilterDistrict = '';
+    state.tutorFilterMode = 'Tümü';
+    state.tutorFilterMaxPrice = '';
+    renderApp();
+  }
+
+  // Yeni Ozel Ders Ilani / Talebi Yayinla
+  if (e.target && e.target.id === 'publishTutorListingBtn') {
+    const lType = document.getElementById('tlListingType')?.value || 'tutor';
+    const branch = document.getElementById('tlBranch')?.value || 'Matematik';
+    const grade = document.getElementById('tlGrade')?.value.trim() || 'YKS / Lise';
+    const rate = Number(document.getElementById('tlRate')?.value || 500);
+    const mode = document.getElementById('tlMode')?.value || 'Online & Yüz Yüze';
+    const city = document.getElementById('tlCity')?.value || 'İstanbul';
+    const district = document.getElementById('tlDistrict')?.value.trim() || 'Merkez';
+    const headline = document.getElementById('tlHeadline')?.value.trim() || `${branch} Özel Ders (${city} / ${district})`;
+    const bio = document.getElementById('tlBio')?.value.trim() || '';
+
+    const { error } = await supabaseClient.from('tutoring_listings').insert({
+      user_id: DB.currentUser.id,
+      author_name: state.userName,
+      listing_type: lType,
+      branch,
+      grade_level: grade,
+      hourly_rate: rate,
+      delivery_mode: mode,
+      city,
+      district,
+      headline,
+      bio,
+      is_active: true
+    });
+
+    if (error) return showToast('İlan yayınlanamadı: ' + error.message);
+
+    await loadTutoringListings();
+    state.tutorMarketTab = lType === 'seeker' ? 'seekers' : 'tutors';
+    showToast('🎉 Özel ders ilanınız başarıyla yayınlandı!');
+    renderApp();
+  }
+
+  // Ilan Kaldir
+  const delBtn = e.target.closest('[data-delete-tutor-listing]');
+  if (delBtn) {
+    const id = delBtn.dataset.deleteTutorListing;
+    await supabaseClient.from('tutoring_listings').delete().eq('id', id);
+    await loadTutoringListings();
+    showToast('İlan yayından kaldırıldı.');
+    renderApp();
+  }
+
+  // Ilan Sahibine Dogrudan Mesaj Gonder
+  const contactBtn = e.target.closest('[data-contact-tutor-id]');
+  if (contactBtn) {
+    const targetId = contactBtn.dataset.contactTutorId;
+    const targetName = contactBtn.dataset.contactTutorName;
+    const branch = contactBtn.dataset.contactBranch;
+    if (!targetId) return;
+
+    state.activeChatUserId = targetId;
+    state.activeChatUserName = `${targetName} (${branch} Özel Ders)`;
+    state.page = 'messages';
+    renderApp();
+    setTimeout(() => {
+      const msgInp = document.getElementById('directChatInput');
+      if (msgInp && !msgInp.value) {
+        msgInp.value = `Merhaba ${targetName}, ${branch} özel ders ilanınızla ilgili görüşmek istiyorum.`;
+      }
+    }, 100);
+  }
+});
