@@ -1,3 +1,7 @@
 ﻿node_modules/
 android/
 educoach-app.apk
+
+*.jks
+*.aab
+*.apk

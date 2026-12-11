@@ -1,19 +1,10 @@
-# EduCoach Taslak Prototip
+# EduCoach - Coklu Modullu Egitim, Kocluk ve Ozel Ders Platformu
 
-Bu klasör, eğitim takip sistemi için hazırlanmış ön yüz taslağıdır.
+## Ozellikler
+- **Okul Takip & Sinif Yonetimi:** Sinif katilim kodlari (11A-XXXX), veli baglanti kodlari (OGR-XXXX), sinif duyurulari ve fotografli mesajlasma.
+- **Soru Cozum Havuzu & Puan Cuzdani:** Brans eslesmeli fotografli soru havuzu, Ilk Cozen Kapar (+5 Puan), 200 Puanda 100 TL IBAN odeme talebi, soru ici sohbet ve yildizli arsiv.
+- **Ozel Ders Pazaryeri:** Egitmen ve ogrenci ilanlari; Il, Ilce, Brans, Online/Yuz Yuze ve ucret filtreleme.
+- **Coklu Rol & Dogrulama:** Tek hesapla Ogretmen/Veli/Koc gecisi, e-posta ve telefon dogrulama.
 
-## İçerik
-- Tanıtım / giriş ekranı
-- Öğrenci, veli, koç, öğretmen ve yönetici rol geçişleri
-- Öğrenci programı, görevler, pomodoro, konu takibi, deneme analizi, raporlar ve rozetler
-- Veli izleme ekranları
-- Koç / öğretmen ödev, program, not ve deneme giriş ekranları
-- Soru havuzu ve soru kotası
-- Uygulama içi mesajlaşma taslağı
-- Paket, üyelik, iyzico ödeme ve log yönetimi taslakları
-- Responsive mobil görünüm
-
-## Çalıştırma
-`index.html` dosyasını çift tıklayarak tarayıcıda açabilirsiniz.
-
-Bu sürüm yalnızca ön yüz prototipidir. Gerçek kullanıcı girişi, veritabanı, dosya yükleme, mesajlaşma, iyzico ve e-posta entegrasyonları sonraki geliştirme aşamasında eklenmelidir.
+## Teknolojiler
+HTML5, CSS3, Vanilla JavaScript, Supabase (PostgreSQL + Auth + Storage), Capacitor 6.
