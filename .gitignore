@@ -5,3 +5,12 @@ educoach-app.apk
 *.jks
 *.aab
 *.apk
+
+# Supabase
+supabase/.temp/
+supabase/.branches/
+
+# Environment variables
+.env
+.env.*
+!.env.example
