@@ -1076,6 +1076,79 @@ const pomodoroPage = () => `
   </section>`;
 
 
+function analyzeStudentWeaknesses(examsList, questionsList) {
+  const subjectStats = {};
+  (examsList || []).forEach(ex => {
+    const subj = ex.subject || ex.lesson || 'Genel';
+    const net = Number(ex.net ?? ex.score ?? 0);
+    if (!subjectStats[subj]) subjectStats[subj] = { totalNet: 0, count: 0, wrongQ: 0 };
+    subjectStats[subj].totalNet += net;
+    subjectStats[subj].count += 1;
+  });
+
+  (questionsList || []).forEach(q => {
+    const subj = q.subject || 'Genel';
+    if (!subjectStats[subj]) subjectStats[subj] = { totalNet: 0, count: 0, wrongQ: 0 };
+    subjectStats[subj].wrongQ += 1;
+  });
+
+  return Object.entries(subjectStats).map(([subject, st]) => {
+    const avgNet = st.count ? Number((st.totalNet / st.count).toFixed(1)) : null;
+    const needsSupport = (avgNet !== null && avgNet < 12) || st.wrongQ >= 3;
+    return { subject, avgNet, wrongQ: st.wrongQ, needsSupport };
+  }).sort((a, b) => (b.wrongQ - a.wrongQ));
+}
+
+function renderGoalAndRadarWidget(isParentView = false) {
+  const goalKey = `educoach_goal_${DB.currentUser?.id || 'guest'}`;
+  const savedGoal = JSON.parse(localStorage.getItem(goalKey) || '{"targetSchool":"Hedef Üniversite / Lise","targetScore":"450+","streak":4}');
+  const examsSource = isParentView ? (state.managedStudentData?.exams || []) : (db.exams || []);
+  const questionsSource = isParentView ? (state.managedStudentData?.questions || []) : (db.questions || []);
+  const weaknesses = analyzeStudentWeaknesses(examsSource, questionsSource);
+  const weakSubjects = weaknesses.filter(w => w.needsSupport);
+
+  return `
+  <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:18px;">
+    <article class="card" style="background:linear-gradient(135deg,#eef2ff 0%,#ffffff 100%);border:1px solid #c7d2fe;">
+      <div class="card-head">
+        <div>
+          <h3>🎯 ${isParentView ? 'Öğrenci Hedef & Çalışma Serisi' : 'Hedefim & Günlük Seri'}</h3>
+          <p>${escapeHtml(savedGoal.targetSchool)} • Hedef: <strong>${escapeHtml(savedGoal.targetScore)}</strong></p>
+        </div>
+        <span style="background:#fef3c7;color:#92400e;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;">🔥 ${savedGoal.streak || 1} Gün Seri</span>
+      </div>
+      ${!isParentView ? `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <input id="goalSchoolInput" value="${escapeHtml(savedGoal.targetSchool)}" placeholder="Hedef Okul / Bölüm" style="flex:1;min-width:130px;font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);" />
+        <input id="goalScoreInput" value="${escapeHtml(savedGoal.targetScore)}" placeholder="Hedef Puan/Net" style="width:95px;font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);" />
+        <button class="btn btn-primary" id="saveGoalBtn" style="padding:6px 12px;font-size:12px;">Kaydet</button>
+      </div>` : ''}
+    </article>
+
+    <article class="card" style="border-left:4px solid ${weakSubjects.length ? '#ef4444' : '#10b981'};">
+      <div class="card-head">
+        <div>
+          <h3>📡 ${isParentView ? 'Veli Eksik Ders & Özel Ders Radarı' : 'Eksik Konu & Takviye Radarı'}</h3>
+          <p>Deneme netleri ve çözülemeyen soru yoğunluğuna göre otomatik analiz</p>
+        </div>
+      </div>
+      ${weakSubjects.length ? `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${weakSubjects.map(w => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;">
+              <div>
+                <strong style="font-size:12.5px;color:#991b1b;">⚠️ ${escapeHtml(w.subject)}</strong>
+                <div style="font-size:11px;color:#7f1d1d;">${w.avgNet !== null ? `Ort. Net: ${w.avgNet} • ` : ''}Havuzda ${w.wrongQ} takılınan soru</div>
+              </div>
+              <button class="btn" data-find-tutor-subject="${escapeHtml(w.subject)}" style="padding:5px 10px;font-size:11.5px;background:#fff;border-color:#fca5a5;color:#b91c1c;">👩‍🏫 Eğitmen Bul</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : '<p style="font-size:12px;color:var(--muted);">Şu an kritik seviyede eksik ders görünmüyor. Deneme ve soru kaydı eklendikçe burası otomatik güncellenir.</p>'}
+    </article>
+  </div>`;
+}
+
 async function fetchNotebooks() {
   if (!DB.currentUser) return [];
   const { data } = await supabaseClient
@@ -1865,7 +1938,26 @@ const qImageInput = document.getElementById('qImageInput');
     }
   });
 
-   const nbShareMode = document.getElementById('nbShareMode');
+     const saveGoalBtn = document.getElementById('saveGoalBtn');
+  if (saveGoalBtn) saveGoalBtn.addEventListener('click', () => {
+    const goalKey = `educoach_goal_${DB.currentUser?.id || 'guest'}`;
+    const prev = JSON.parse(localStorage.getItem(goalKey) || '{"streak":4}');
+    const targetSchool = document.getElementById('goalSchoolInput')?.value.trim() || 'Hedef Üniversite';
+    const targetScore = document.getElementById('goalScoreInput')?.value.trim() || '450+';
+    localStorage.setItem(goalKey, JSON.stringify({ ...prev, targetSchool, targetScore }));
+    showToast('Hedeflerin güncellendi!');
+    renderApp();
+  });
+
+  document.querySelectorAll('[data-find-tutor-subject]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.tutorFilter = btn.dataset.findTutorSubject;
+      state.page = 'tutors';
+      renderApp();
+    });
+  });
+
+  const nbShareMode = document.getElementById('nbShareMode');
   if (nbShareMode) nbShareMode.addEventListener('change', (e) => {
     const wrap = document.getElementById('nbShareTargetWrap');
     if (wrap) wrap.classList.toggle('hidden', e.target.value !== 'shared');
@@ -2401,4 +2493,5 @@ function blockUserLocally(userId) {
   showToast('Kullanıcı engellendi. Bu kullanıcıdan gelen içerikler gizlenecek.');
   renderApp();
 }
+
 
