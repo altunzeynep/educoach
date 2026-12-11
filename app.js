@@ -1192,6 +1192,17 @@ const notebooksPage = () => {
               <label>Notlar & Yapılacaklar</label>
               <textarea id="npContent" rows="4" placeholder="- Bu konunun soru çözüm videosu izlenecek&#10;- Formül: Δ = b² - 4ac&#10;- Koçun çözdüğü soruyu tekrar çöz"></textarea>
             </div>
+            <div class="field full">
+              <label>✏️ Çizim & Karalama Tuvali (Tablet Kalemi / Parmak / Fare)</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+                <button type="button" class="btn" data-pen-color="#1e293b" style="padding:4px 10px;font-size:11.5px;">⚫ Siyah</button>
+                <button type="button" class="btn" data-pen-color="#ef4444" style="padding:4px 10px;font-size:11.5px;">🔴 Kırmızı</button>
+                <button type="button" class="btn" data-pen-color="#2563eb" style="padding:4px 10px;font-size:11.5px;">🔵 Mavi</button>
+                <button type="button" class="btn" data-pen-color="#facc15" data-pen-size="14" style="padding:4px 10px;font-size:11.5px;">🟡 Fosforlu</button>
+                <button type="button" class="btn" id="clearSketchBtn" style="padding:4px 10px;font-size:11.5px;">🧹 Temizle</button>
+              </div>
+              <canvas id="noteSketchCanvas" width="760" height="260" style="width:100%;height:260px;background:#ffffff;border:1.5px dashed var(--line);border-radius:12px;touch-action:none;cursor:crosshair;"></canvas>
+            </div>
           </div>
           <button class="btn btn-primary" style="margin-top:12px;" id="addNotePageBtn">Not Kağıdını Kaydet</button>
         </article>
@@ -1217,6 +1228,11 @@ const notebooksPage = () => {
                     </a>
                   </div>` : ''}
                 ${p.content_text ? `<pre style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.65;margin:0 0 10px 0;color:var(--ink);">${escapeHtml(p.content_text)}</pre>` : ''}
+                ${p.sketch_image_url ? `
+                  <div style="margin-bottom:10px;background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line);">
+                    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">✏️ El Çizimi / Karalama:</div>
+                    <img src="${escapeHtml(p.sketch_image_url)}" alt="Çizim" style="max-width:100%;max-height:260px;border-radius:8px;" />
+                  </div>` : ''}
                 ${ytId ? `
                   <div style="margin-top:8px;border-radius:12px;overflow:hidden;border:1px solid var(--line);max-width:480px;">
                     <iframe width="100%" height="240" src="https://www.youtube.com/embed/${ytId}" title="YouTube video" frameborder="0" allowfullscreen></iframe>
@@ -1905,12 +1921,71 @@ const qImageInput = document.getElementById('qImageInput');
     });
   });
 
+  const sketchCanvas = document.getElementById('noteSketchCanvas');
+  let hasSketch = false;
+  if (sketchCanvas) {
+    const ctx = sketchCanvas.getContext('2d');
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.5;
+    let drawing = false;
+
+    const getPos = (e) => {
+      const rect = sketchCanvas.getBoundingClientRect();
+      const scaleX = sketchCanvas.width / rect.width;
+      const scaleY = sketchCanvas.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    };
+
+    sketchCanvas.addEventListener('pointerdown', (e) => {
+      drawing = true;
+      hasSketch = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    });
+
+    sketchCanvas.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    });
+
+    const stopDraw = () => { drawing = false; };
+    sketchCanvas.addEventListener('pointerup', stopDraw);
+    sketchCanvas.addEventListener('pointerleave', stopDraw);
+
+    document.querySelectorAll('[data-pen-color]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isHighlighter = Boolean(btn.dataset.penSize);
+        ctx.globalAlpha = isHighlighter ? 0.35 : 1.0;
+        ctx.strokeStyle = btn.dataset.penColor;
+        ctx.lineWidth = Number(btn.dataset.penSize || 2.5);
+      });
+    });
+
+    const clearBtn = document.getElementById('clearSketchBtn');
+    if (clearBtn) clearBtn.addEventListener('click', () => {
+      ctx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+      hasSketch = false;
+    });
+  }
+
   const addNpBtn = document.getElementById('addNotePageBtn');
   if (addNpBtn) addNpBtn.addEventListener('click', async () => {
     const title = document.getElementById('npTitle').value.trim();
     const youtubeUrl = document.getElementById('npYoutube').value.trim();
     const contentText = document.getElementById('npContent').value.trim();
-    if (!title && !contentText && !youtubeUrl) return showToast('Lütfen başlık, not veya YouTube linki girin.');
+    if (!title && !contentText && !youtubeUrl && !hasSketch) {
+      return showToast('Lütfen başlık, not, YouTube linki veya çizim ekleyin.');
+    }
+
+    const sketchDataUrl = (sketchCanvas && hasSketch) ? sketchCanvas.toDataURL('image/png') : null;
 
     const { error } = await supabaseClient.from('notebook_pages').insert({
       notebook_id: state.activeNotebookId,
@@ -1918,11 +1993,12 @@ const qImageInput = document.getElementById('qImageInput');
       author_name: state.userName,
       title: title || 'Çalışma Notu',
       content_text: contentText,
-      youtube_url: youtubeUrl || null
+      youtube_url: youtubeUrl || null,
+      sketch_image_url: sketchDataUrl
     });
     if (error) return showToast('Not eklenemedi: ' + error.message);
     db.notebookPages = await fetchNotebookPages(state.activeNotebookId);
-    showToast('Not kağıdı deftere kaydedildi!');
+    showToast('Not kağıdı ve çizim deftere kaydedildi!');
     renderApp();
   });
 
@@ -2325,3 +2401,4 @@ function blockUserLocally(userId) {
   showToast('Kullanıcı engellendi. Bu kullanıcıdan gelen içerikler gizlenecek.');
   renderApp();
 }
+
