@@ -2495,3 +2495,8 @@ function blockUserLocally(userId) {
 }
 
 
+
+
+window.addEventListener('unhandledrejection', (e) => {
+  console.warn('EduCoach yakalanan asenkron uyarı:', e.reason);
+});
