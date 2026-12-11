@@ -4500,3 +4500,68 @@ document.addEventListener('click', async (e) => {
     }, 100);
   }
 });
+
+
+// --- CANLI PRODUCTION SYNC: MOCK TEMİZLİĞİ + SUPABASE REALTIME DİNLEYİCİ ---
+let eduRealtimeChannel = null;
+
+function purgeDemoSeedData() {
+  ['educoach_db_v1', 'educoach_demo_v1', 'educoach_v1'].forEach(k => {
+    try { localStorage.removeItem(k); } catch (e) {}
+  });
+  if (typeof db !== 'undefined') {
+    if (!DB.currentUser) {
+      db.students = [];
+      db.tasks = [];
+      db.exams = [];
+      db.notes = [];
+      db.messages = [];
+      db.announcements = [];
+    }
+  }
+}
+
+function initSupabaseRealtime() {
+  if (!supabaseClient || !DB.currentUser) return;
+  if (eduRealtimeChannel) {
+    try { supabaseClient.removeChannel(eduRealtimeChannel); } catch (e) {}
+  }
+
+  eduRealtimeChannel = supabaseClient
+    .channel('educoach-live-' + DB.currentUser.id)
+    // 1. Yeni soru veya cozum yayinlandiginda
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'questions' }, async (payload) => {
+      await loadQaThreadsAndQuestions();
+      if (payload.eventType === 'INSERT' && (state.role === 'qa_coach' || state.role === 'teacher')) {
+        showToast(`📸 Yeni ${payload.new.branch || ''} sorusu havuza düştü!`);
+      }
+      if (payload.eventType === 'UPDATE' && payload.new.user_id === DB.currentUser.id && payload.new.status === 'Cevaplandı') {
+        showToast(`✅ Sorunuz ${payload.new.solver_name || 'Koç'} tarafından çözüldü!`);
+      }
+      if (state.page === 'qa_hub' || state.page === 'qa_archive') renderApp();
+    })
+    // 2. Soru ici sohbette yeni mesaj geldiginde
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'question_threads' }, async (payload) => {
+      await loadQaThreadsAndQuestions();
+      if (payload.new.sender_id !== DB.currentUser.id) {
+        showToast(`💬 Soru sohbetinde yeni mesaj: ${payload.new.sender_name || ''}`);
+      }
+      if (state.page === 'qa_hub' || state.page === 'qa_archive') renderApp();
+    })
+    // 3. Direkt mesaj / Veli-Ogretmen / Ozel ders mesaji geldiginde
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async (payload) => {
+      if (payload.new.receiver_id === DB.currentUser.id) {
+        showToast(`✉️ ${payload.new.sender_name || 'Yeni Mesaj'}: ${(payload.new.content || 'Fotoğraf gönderdi').slice(0, 45)}`);
+        if (typeof loadDirectMessages === 'function') await loadDirectMessages();
+        if (state.page === 'messages') renderApp();
+      }
+    })
+    // 4. Yeni ozel ders ilani yayinlandiginda
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'tutoring_listings' }, async () => {
+      if (typeof loadTutoringListings === 'function') await loadTutoringListings();
+      if (state.page === 'tutoring') renderApp();
+    })
+    .subscribe();
+}
+
+purgeDemoSeedData();
