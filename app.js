@@ -800,6 +800,12 @@ function renderTutoringCardsHtml() {
 }
 
 const tutoringPage = () => {
+  const tutorsList = (db.tutors && db.tutors.length) ? db.tutors : [
+    { id: 'demo-t1', name: 'Elif Yılmaz', subject: 'Matematik', city: 'İstanbul / Online', price: '650 TL / saat', bio: 'YKS & LGS Matematik, yeni nesil soru çözüm teknikleri ve birebir koçluk.', rating: '4.9' },
+    { id: 'demo-t2', name: 'Mert Kaya', subject: 'Fizik', city: 'Online', price: '600 TL / saat', bio: 'AYT Fizik mekanik ve elektrik konularında görsel ve mantık odaklı dersler.', rating: '4.8' },
+    { id: 'demo-t3', name: 'Selin Demir', subject: 'Türkçe', city: 'İstanbul / Online', price: '550 TL / saat', bio: 'Paragraf hızlandırma, dil bilgisi kampı ve düzenli deneme analizi.', rating: '4.9' },
+    { id: 'demo-t4', name: 'Caner Öztürk', subject: 'İngilizce', city: 'Online', price: '600 TL / saat', bio: 'B2+ konuşma pratiği, YDT hazırlık ve akademik okuma stratejileri.', rating: '5.0' }
+  ];
   const canPost = state.role === 'teacher' || state.role === 'coach' || state.role === 'admin';
 
   const incomingRequestsHtml = (canPost && db.tutoringRequests.length > 0) ? `
@@ -1181,7 +1187,7 @@ const notebooksPage = () => {
     state.activeNotebookId = activeNb.id;
   }
   const pages = db.notebookPages || [];
-  const shareCandidates = (db.tutors || []).filter(u => u.id !== DB.currentUser?.id);
+  const shareCandidates = tutorsList.filter(u => u.id !== DB.currentUser?.id);
 
   return `
   ${intro('Defterlerim & Not Kağıtları', 'Ders defterleri oluşturun, notlarınızı ve YouTube videolarınızı düzenleyin, isterseniz koçunuzla paylaşın.')}
@@ -1322,7 +1328,7 @@ const notebooksPage = () => {
 const questionsPage = () => {
   const canAnswer = state.role === 'teacher' || state.role === 'coach' || state.role === 'admin';
   const list = db.questions || [];
-  const mentors = (db.tutors || []).filter(t => t.id !== DB.currentUser?.id);
+  const mentors = tutorsList.filter(t => t.id !== DB.currentUser?.id);
 
   return `
   ${intro('Birebir Soru & Çözüm', 'Sorunuzu yalnızca seçtiğiniz koç veya branş eğitmeni görür ve özel olarak yanıtlar.')}
@@ -1509,6 +1515,7 @@ const pageRegistry = {
   exams: { title: 'Deneme Sonuçları', render: examsPage },
   'mistake-book': { title: 'Yanlış Soru Defteri', render: mistakeBookPage },
   questions: { title: 'Soru Havuzu', render: questionsPage },
+  notebooks: { title: 'Defterlerim', render: notebooksPage },
   messages: { title: 'Mesajlar', render: messagesPage },
   notifications: { title: 'Profil & Hesap', render: notificationsPage },
   'coach-notes': { title: 'Eğitmen Notları', render: coachNotesPage },
@@ -2500,3 +2507,6 @@ function blockUserLocally(userId) {
 window.addEventListener('unhandledrejection', (e) => {
   console.warn('EduCoach yakalanan asenkron uyarı:', e.reason);
 });
+
+
+
