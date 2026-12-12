@@ -204,6 +204,7 @@ function closeModal() {
 }
 
 function showAuthScreen() {
+  document.getElementById("guestArena")?.classList.add("hidden");
   if (['tutor', 'tutor_seeker'].includes(state.role)) {
     state.page = 'tutoring';
   } else if (['qa_student', 'qa_coach'].includes(state.role)) {
@@ -218,6 +219,7 @@ function showAuthScreen() {
 }
 
 function showLandingScreen() {
+  document.getElementById("guestArena")?.classList.add("hidden");
   authSection.classList.add('hidden');
   authSection.style.display = 'none';
   app.classList.add('hidden');
@@ -364,6 +366,7 @@ async function syncParentApprovalLinks(userId) {
 }
 
 async function enterAppWithUser(user) {
+  document.getElementById("guestArena")?.classList.add("hidden");
   DB.currentUser = user;
   state.activeNotebookId = null;
   state.selectedManagedStudentId = null;
@@ -673,6 +676,7 @@ function renderNav() {
 }
 
 function renderApp() {
+  app.dataset.role = state.role;
   renderNav();
   profileRole.textContent = roleLabels[state.role] || state.role;
   const page = pageRegistry[state.page] || pageRegistry.dashboard;
@@ -680,6 +684,7 @@ function renderApp() {
   content.innerHTML = page.render();
   bindPageEvents();
   void hydratePrivateImages();
+  window.EduNavigation?.render();
 }
 
 const intro = (title, text, action = '') => `
