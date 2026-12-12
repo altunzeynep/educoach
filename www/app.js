@@ -6,7 +6,7 @@ let state = {
   role: 'student',
   userName: 'Kullanıcı',
   page: 'dashboard',
-  tutorFilter: 'Tüm',
+  tutorFilter: 'Tümü',
   tutorSearch: '',
   activeChatUserId: null,
   activeChatUserName: null,
@@ -25,6 +25,7 @@ const roleLabels = {
   parent: 'Veli hesabı',
   coach: 'Koç / Eğitmen hesabı',
   teacher: 'Koç / Eğitmen hesabı',
+  tutor: 'Özel ders eğitmeni', tutor_seeker: 'Özel ders arayan', qa_student: 'Soru çözüm öğrencisi', qa_coach: 'Soru çözüm koçu',
   admin: 'Yönetici hesabı'
 };
 
@@ -39,6 +40,7 @@ const menuConfig = {
     ['notebooks', '📓', 'Defterlerim'],
     ['Okul & İletişim'],
     ['messages', '👩‍🏫', 'Öğretmenlerim & Mesaj'],
+    ['questions', '?', 'Öğretmene Soru Sor'],
     ['coach-notes', '✎', 'Öğretmen Notları'],
     ['notifications', '⚙', 'Profil & Hesap']
   ],
@@ -88,6 +90,7 @@ const menuConfig = {
     ['teacher-parents', '👨‍👩‍👧', 'Velilerim'],
     ['İletişim & Değerlendirme'],
     ['messages', '✉', 'Mesajlar (Fotoğraflı)'],
+    ['questions', '?', 'Öğrenci Soruları'],
     ['coach-notes', '✎', 'Değerlendirme Notları'],
     ['notifications', '⚙', 'Profil & Branş']
   ],
@@ -238,6 +241,7 @@ async function fetchQuestionsPool() {
 async function uploadQuestionImage(file) {
   if (!file || !DB.currentUser) return null;
 
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('JPEG, PNG veya WebP seçin.');
   const compressedBlob = await new Promise((resolve, reject) => {
     const img = new Image();
     const reader = new FileReader();
@@ -246,7 +250,7 @@ async function uploadQuestionImage(file) {
     reader.onload = (e) => { img.src = e.target.result; };
     img.onload = () => {
       const maxW = 1024;
-      const scale = img.width > maxW ? maxW / img.width : 1;
+      const scale = Math.min(1, maxW / Math.max(img.width,img.height));
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
@@ -347,7 +351,7 @@ async function syncParentApprovalLinks(userId) {
       .eq('parent_id', userId);
     const links = allLinks || [];
     db.pendingApprovalStudents = links.filter(l => l.status === 'pending');
-    const approvedLinks = links.filter(l => l.status !== 'pending');
+    const approvedLinks = links.filter(l => l.status === 'approved');
     db.linkedStudents = approvedLinks.map(l => ({ id: l.student_id, name: l.student_name }));
     if (db.linkedStudents.length > 0 && !db.linkedStudents.some(s => s.id === db.activeStudentId)) {
       db.activeStudentId = db.linkedStudents[0].id;
@@ -361,6 +365,9 @@ async function syncParentApprovalLinks(userId) {
 
 async function enterAppWithUser(user) {
   DB.currentUser = user;
+  state.activeNotebookId = null;
+  state.selectedManagedStudentId = null;
+  state.managedStudentData = null;
 
   const { data: profile, error: profileError } = await supabaseClient
     .from('profiles')
@@ -383,10 +390,14 @@ async function enterAppWithUser(user) {
 
   db = await DB.fetchCloudData();
   await loadDirectMessages();
-  db.questions = await fetchQuestionsPool();
+  if (['qa_student', 'qa_coach'].includes(state.role)) await loadQaThreadsAndQuestions();
+  else db.questions = await fetchQuestionsPool();
   db.notebooks = await fetchNotebooks();
-  db.notebookPages = db.notebooks[0] ? await fetchNotebookPages(db.notebooks[0].id) : [];
+  state.activeNotebookId = db.notebooks[0]?.id || null;
+  db.notebookPages = state.activeNotebookId ? await fetchNotebookPages(state.activeNotebookId) : [];
   await syncParentApprovalLinks(user.id);
+  if (state.role === 'student') await ensureStudentParentInviteCode(profile);
+  if (state.role === 'qa_coach') await loadCoachWalletAndPayouts();
   // Öğretmen rolü için sınıflar, öğrenciler, duyurular ve veliler
   if (state.role === 'teacher') {
     try {
@@ -468,7 +479,8 @@ async function enterAppWithUser(user) {
     }));
   } catch (_) { db.myTeachers = []; }
 
-  if (db.approvedStudents?.length > 0) {
+  await refreshSchoolData();
+  if (db.approvedStudents?.length > 0 && state.role !== 'parent') {
     if (!state.selectedManagedStudentId) {
       state.selectedManagedStudentId = db.approvedStudents[0].id;
     }
@@ -495,16 +507,17 @@ async function enterAppWithUser(user) {
   window.scrollTo(0, 0);
 }
 
-(async function initSession() {
-  if (!window.supabase) {
-    showToast('Bağlantı kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.');
+async function initSession() {
+  if (!supabaseClient) {
+    showToast('Supabase bağlantısı ayarlanmadı. config.js dosyasını kontrol edin.');
     return;
   }
-  const { data: { session } } = await supabaseClient.auth.getSession();
+  const { data: { session }, error } = await supabaseClient.auth.getSession();
+  if (error) return showToast(error.message);
   if (session?.user) {
     await enterAppWithUser(session.user);
   }
-})();
+}
 
 // --- LANDING & AUTH & SIDEBAR EVENTS ---
 document.getElementById('openDemoTop')?.addEventListener('click', showAuthScreen);
@@ -558,6 +571,7 @@ toggleAuthModeBtn.addEventListener('click', () => {
 
 // Şifremi Unuttum Akışı
 document.getElementById('forgotPasswordBtn')?.addEventListener('click', async () => {
+  if (!supabaseClient) return showToast('Supabase bağlantısı ayarlanmadı.');
   const email = document.getElementById('authEmail').value.trim();
   if (!email) {
     return showToast('Şifre sıfırlama bağlantısı için önce E-posta alanını doldurun.');
@@ -571,6 +585,7 @@ document.getElementById('forgotPasswordBtn')?.addEventListener('click', async ()
 
 document.getElementById('authForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!supabaseClient) return showToast('Supabase bağlantısı ayarlanmadı.');
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   authSubmitBtn.disabled = true;
@@ -623,8 +638,9 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
     await supabaseClient.removeChannel(eduRealtimeChannel);
     eduRealtimeChannel = null;
   }
-  await supabaseClient.auth.signOut();
-  db.messages = [];
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) return showToast('Çıkış yapılamadı: ' + error.message);
+  db = EduStorage.getEmpty();
   content.innerHTML = '';
   state.activeChatUserId = null;
   state.activeChatUserName = null;
@@ -633,7 +649,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   clearInterval(state.timerId);
   state.timerRunning = false;
   state.managedStudentData = null;
-  window.localStorage.clear();
+  EduStorage.clearLegacy();
   showToast('Güvenli çıkış yapıldı ve cihaz verileri temizlendi.');
   showLandingScreen();
 });
@@ -658,7 +674,7 @@ function renderNav() {
 
 function renderApp() {
   renderNav();
-  profileRole.textContent = roleLabels[state.role];
+  profileRole.textContent = roleLabels[state.role] || state.role;
   const page = pageRegistry[state.page] || pageRegistry.dashboard;
   pageTitle.textContent = page.title;
   content.innerHTML = page.render();
@@ -893,7 +909,7 @@ const adminDashboard = () => `
 
 // --- ÖZEL DERS SAYFASI (ARAMA ODAĞI KORUNAN RENDER) ---
 function renderTutoringCardsHtml() {
-  const canPost = state.role === 'teacher' || state.role === 'coach' || state.role === 'admin';
+  const canPost = ['teacher', 'coach', 'tutor'].includes(state.role);
   const filtered = db.tutoringListings.filter(item => {
     const matchCat = state.tutorFilter === 'Tümü' || item.subject.toLowerCase().includes(state.tutorFilter.toLowerCase());
     const q = state.tutorSearch.trim().toLowerCase();
@@ -947,22 +963,16 @@ function renderTutoringCardsHtml() {
 }
 
 const tutoringPage = () => {
-  const tutorsList = (db.tutors && db.tutors.length) ? db.tutors : [
-    { id: 'demo-t1', name: 'Elif Yılmaz', subject: 'Matematik', city: 'İstanbul / Online', price: '650 TL / saat', bio: 'YKS & LGS Matematik, yeni nesil soru çözüm teknikleri ve birebir koçluk.', rating: '4.9' },
-    { id: 'demo-t2', name: 'Mert Kaya', subject: 'Fizik', city: 'Online', price: '600 TL / saat', bio: 'AYT Fizik mekanik ve elektrik konularında görsel ve mantık odaklı dersler.', rating: '4.8' },
-    { id: 'demo-t3', name: 'Selin Demir', subject: 'Türkçe', city: 'İstanbul / Online', price: '550 TL / saat', bio: 'Paragraf hızlandırma, dil bilgisi kampı ve düzenli deneme analizi.', rating: '4.9' },
-    { id: 'demo-t4', name: 'Caner Öztürk', subject: 'İngilizce', city: 'Online', price: '600 TL / saat', bio: 'B2+ konuşma pratiği, YDT hazırlık ve akademik okuma stratejileri.', rating: '5.0' }
-  ];
-  const canPost = state.role === 'teacher' || state.role === 'coach' || state.role === 'admin';
+  const canPost = ['teacher', 'coach', 'tutor'].includes(state.role);
 
-  const incomingRequestsHtml = (canPost && db.tutoringRequests.length > 0) ? `
+  const incomingRequestsHtml = (canPost && db.tutoringRequests.some(r=>r.teacher_id===DB.currentUser.id)) ? `
     <article class="card" style="margin-bottom:18px;border:1px solid #d4d4ff;">
       <div class="card-head">
         <div><h3>Gelen Özel Ders Talepleri (${db.tutoringRequests.length})</h3><p>Onayladığınız öğrenciler doğrudan Öğrencilerim listenize eklenir</p></div>
         <span class="pill purple">Güncel</span>
       </div>
       <div class="table-wrap"><table class="data-table"><thead><tr><th>Öğrenci / Veli</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody>
-      ${db.tutoringRequests.map(req => `
+      ${db.tutoringRequests.filter(r=>r.teacher_id===DB.currentUser.id).map(req => `
         <tr>
           <td><strong>${escapeHtml(req.student_name)}</strong></td>
           <td><span class="pill ${req.status === 'Onaylandı' ? 'green' : req.status === 'Reddedildi' ? 'red' : 'orange'}">${escapeHtml(req.status)}</span></td>
@@ -1018,6 +1028,7 @@ const tasksPage = () => {
 
   return `
   ${intro('Görevlerim', 'Görevleriniz hesabınıza kaydedilir ve onaylı veliniz tarafından izlenebilir.', '<button class="btn btn-primary" data-action="new-task">+ Yeni görev</button>')}
+  ${(db.assignments || []).length ? `<article class="card"><h3>Öğretmen ödevleri</h3>${db.assignments.map(a=>`<p><strong>${escapeHtml(a.title)}</strong> — ${escapeHtml(a.description || '')}</p>`).join('')}</article>` : ''}
   <section class="grid grid-2">
     <article class="card">
       <div class="card-head"><div><h3>Tüm Görevler</h3><p>${db.tasks.length} görev</p></div><span class="pill purple">%${pct}</span></div>
@@ -1459,9 +1470,9 @@ const notebooksPage = () => {
 };
 
 const questionsPage = () => {
-  const canAnswer = state.role === 'teacher' || state.role === 'coach' || state.role === 'admin';
+  const canAnswer = state.role === 'teacher';
   const list = db.questions || [];
-  const mentors = tutorsList.filter(t => t.id !== DB.currentUser?.id);
+  const mentors = (db.myTeachers || []).map(t => ({id:t.id,name:t.full_name,subject:t.subject_label}));
 
   return `
   ${intro('Birebir Soru & Çözüm', 'Sorunuzu yalnızca seçtiğiniz koç veya branş eğitmeni görür ve özel olarak yanıtlar.')}
@@ -1536,6 +1547,7 @@ const notificationsPage = () => `
       <div class="form-grid" style="padding-bottom:16px;border-bottom:1px solid var(--line)">
         <div class="field"><label>Ad Soyad</label><input id="profileNameInput" value="${escapeHtml(state.userName)}"></div>
         <div class="field"><label>E-posta</label><input value="${escapeHtml(DB.currentUser?.email || '')}" disabled></div>
+        ${state.role === 'student' ? `<div class="field full"><label>Veli davet kodu</label><input readonly value="${escapeHtml(DB.currentProfile?.parent_invite_code || '')}"></div>` : ''}
         <div class="field full"><button class="btn btn-primary" style="width:fit-content" id="updateProfileBtn">Profil Bilgilerimi Güncelle</button></div>
       </div>
       <div class="question-card"><div class="question-thumb">☁️</div><div class="question-copy"><strong>Bulut Senkronizasyonu Aktif</strong><small>Tüm görev, deneme, odak süresi ve veli-öğrenci verileri hesabınızla senkronize edilir.</small></div><span class="pill green">Aktif</span></div>
@@ -1658,8 +1670,8 @@ const pageRegistry = {
 
 function bindTutoringCardEvents() {
   document.querySelectorAll('[data-apply-tutoring]').forEach(btn => btn.addEventListener('click', async () => {
-    const id = Number(btn.dataset.applyTutoring);
-    const listing = db.tutoringListings.find(x => x.id === id);
+    const id = btn.dataset.applyTutoring;
+    const listing = db.tutoringListings.find(x => String(x.id) === String(id));
     if (!listing || listing.applied || !DB.currentUser) return;
 
     btn.disabled = true;
@@ -1671,8 +1683,7 @@ function bindTutoringCardEvents() {
         listing_id: listing.id,
         student_id: DB.currentUser.id,
         student_name: state.userName,
-        teacher_id: listing.teacherId,
-        status: 'Bekliyor'
+        teacher_id: listing.teacherId
       });
 
     if (error) {
@@ -1693,10 +1704,10 @@ function bindTutoringCardEvents() {
   }));
 
   document.querySelectorAll('[data-delete-tutoring]').forEach(btn => btn.addEventListener('click', async () => {
-    const id = Number(btn.dataset.deleteTutoring);
-    const { error } = await supabaseClient.from('tutoring_listings').delete().eq('id', id);
-    if (error) return showToast('İlan silinemedi: ' + error.message);
-    db.tutoringListings = db.tutoringListings.filter(x => x.id !== id);
+    const id = btn.dataset.deleteTutoring;
+    const { data, error } = await supabaseClient.from('tutoring_listings').delete().eq('id', id).select('id');
+    if (error || !data?.length) return showToast(error?.message || 'Başvurusu olan veya size ait olmayan ilan silinemez.');
+    db.tutoringListings = db.tutoringListings.filter(x => String(x.id) !== String(id));
     DB.save(db);
     showToast('İlan yayından kaldırıldı.');
     const container = document.getElementById('tutoringCardsContainer');
@@ -1725,6 +1736,7 @@ function bindPageEvents() {
     const linkId = Number(btn.dataset.approveParent);
     const { error } = await supabaseClient
       .rpc('approve_parent_link', { p_link_id: linkId });
+    if (error) return showToast(error.message);
     if (!error) {
       db.pendingParentLinks = (db.pendingParentLinks || []).filter(x => x.id !== linkId);
       showToast('Veli bağlantısı onaylandı!');
@@ -1733,6 +1745,7 @@ function bindPageEvents() {
   }));
 
   document.querySelectorAll('[data-reject-parent]').forEach(btn => btn.addEventListener('click', async () => {
+    return showToast('Veli isteğini reddetme bu sürümde kapalı.');
     const linkId = Number(btn.dataset.rejectParent);
     const { error } = await supabaseClient
       .from('parent_student_links')
@@ -1790,7 +1803,7 @@ function bindPageEvents() {
 
   // Koç/Öğretmen: Öğrenciye Ödev Ata
   const createAssignBtn = document.getElementById('createAssignBtn');
-  if (createAssignBtn) createAssignBtn.addEventListener('click', async () => {
+  if (false && createAssignBtn) createAssignBtn.addEventListener('click', async () => {
     const studentId = document.getElementById('assignStudentSelect').value;
     const subject = document.getElementById('assignSubject').value;
     const dueDate = document.getElementById('assignDueDate').value || null;
@@ -1812,7 +1825,7 @@ function bindPageEvents() {
 
   // Koç/Öğretmen: Öğrenci Adına Deneme Sonucu Gir (LGS 3Y=1D / TYT 4Y=1D)
   const saveCoachExamBtn = document.getElementById('saveCoachExamBtn');
-  if (saveCoachExamBtn) saveCoachExamBtn.addEventListener('click', async () => {
+  if (false && saveCoachExamBtn) saveCoachExamBtn.addEventListener('click', async () => {
     const studentId = document.getElementById('examStudentSelect').value;
     const examType = document.getElementById('coachExamType').value;
     const name = document.getElementById('coachExamName').value.trim();
@@ -1856,7 +1869,7 @@ function bindPageEvents() {
 
   // Koç/Öğretmen: Not Kaydet
   const saveNoteBtn = document.getElementById('saveNoteBtn');
-  if (saveNoteBtn) saveNoteBtn.addEventListener('click', async () => {
+  if (false && saveNoteBtn) saveNoteBtn.addEventListener('click', async () => {
     const studentId = document.getElementById('noteStudentSelect').value;
     const text = document.getElementById('newNoteInput').value.trim();
     if (!studentId || !text) return showToast('Lütfen öğrenci seçin ve not yazın.');
@@ -1961,11 +1974,9 @@ function bindPageEvents() {
     const id = Number(cb.dataset.toggleTask);
     const task = db.tasks.find(t => t.id === id);
     if (task) {
-      task.done = cb.checked;
-      DB.save(db);
-      renderApp();
-      const { error } = await supabaseClient.from('tasks').update({ is_completed: task.done }).eq('id', id);
-      if (!error) showToast(task.done ? 'Görev tamamlandı!' : 'Görev geri alındı.');
+      const {data,error} = await supabaseClient.from('tasks').update({is_completed:cb.checked}).eq('id',id).select('id');
+      if (error || !data?.length) { cb.checked = task.done; return showToast(error?.message || 'Görev güncellenemedi.'); }
+      task.done = cb.checked; renderApp();
     }
   }));
 
@@ -1995,9 +2006,8 @@ function bindPageEvents() {
   document.querySelectorAll('[data-approve-req]').forEach(btn => btn.addEventListener('click', async () => {
     const reqId = Number(btn.dataset.approveReq);
     const { error } = await supabaseClient
-      .from('tutoring_requests')
-      .update({ status: 'Onaylandı' })
-      .eq('id', reqId);
+      .rpc('respond_tutoring_request', { p_request_id: reqId, p_accept: true });
+    if (error) return showToast(error.message);
 
     if (!error) {
       db = await DB.fetchCloudData();
@@ -2005,7 +2015,7 @@ function bindPageEvents() {
         state.selectedManagedStudentId = db.approvedStudents[0].id;
         state.managedStudentData = await fetchManagedStudentDetails(state.selectedManagedStudentId);
       }
-      showToast('Talep onaylandı ve öğrenci listenize eklendi!');
+      showToast('Özel ders talebi onaylandı!');
       renderApp();
     }
   }));
@@ -2013,9 +2023,8 @@ function bindPageEvents() {
   document.querySelectorAll('[data-reject-req]').forEach(btn => btn.addEventListener('click', async () => {
     const reqId = Number(btn.dataset.rejectReq);
     const { error } = await supabaseClient
-      .from('tutoring_requests')
-      .update({ status: 'Reddedildi' })
-      .eq('id', reqId);
+      .rpc('respond_tutoring_request', { p_request_id: reqId, p_accept: false });
+    if (error) return showToast(error.message);
 
     if (!error) {
       db = await DB.fetchCloudData();
@@ -2185,7 +2194,8 @@ const qImageInput = document.getElementById('qImageInput');
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const nbId = btn.dataset.deleteNb;
-      await supabaseClient.from('notebooks').delete().eq('id', nbId);
+      const {data,error} = await supabaseClient.from('notebooks').delete().eq('id', nbId).select('id');
+      if(error || !data?.length) return showToast(error?.message || 'Silme yetkiniz yok.');
       db.notebooks = await fetchNotebooks();
       state.activeNotebookId = db.notebooks[0]?.id || null;
       db.notebookPages = state.activeNotebookId ? await fetchNotebookPages(state.activeNotebookId) : [];
@@ -2277,7 +2287,8 @@ const qImageInput = document.getElementById('qImageInput');
 
   document.querySelectorAll('[data-delete-np]').forEach(btn => {
     btn.addEventListener('click', async () => {
-      await supabaseClient.from('notebook_pages').delete().eq('id', btn.dataset.deleteNp);
+      const {data,error} = await supabaseClient.from('notebook_pages').delete().eq('id', btn.dataset.deleteNp).select('id');
+      if(error || !data?.length) return showToast(error?.message || 'Silme yetkiniz yok.');
       db.notebookPages = await fetchNotebookPages(state.activeNotebookId);
       showToast('Not kağıdı silindi.');
       renderApp();
@@ -2352,9 +2363,11 @@ const qImageInput = document.getElementById('qImageInput');
         content: `📐 Yeni ${subject} Sorusu Gönderildi: "${(questionText || 'Fotoğraflı soru').slice(0, 80)}" — Soru & Çözüm sekmesinden inceleyip yanıtlayabilirsiniz.`
       });
 
-      db.questions = await fetchQuestionsPool();
+      if (['qa_student', 'qa_coach'].includes(state.role)) await loadQaThreadsAndQuestions();
+  else db.questions = await fetchQuestionsPool();
   db.notebooks = await fetchNotebooks();
-  db.notebookPages = db.notebooks[0] ? await fetchNotebookPages(db.notebooks[0].id) : [];
+  state.activeNotebookId = db.notebooks[0]?.id || null;
+  db.notebookPages = state.activeNotebookId ? await fetchNotebookPages(state.activeNotebookId) : [];
       showToast(`Sorunuz yalnızca ${recipientName} adlı eğitmene iletildi!`);
       renderApp();
     } catch (err) {
@@ -2375,6 +2388,7 @@ const qImageInput = document.getElementById('qImageInput');
       .eq('id', DB.currentUser.id);
     if (error) return showToast('Güncellenemedi: ' + error.message);
     state.userName = newName;
+    DB.currentProfile.full_name = newName;
     userDisplayName.textContent = newName;
     userAvatar.textContent = newName.slice(0, 2).toUpperCase();
     showToast('Profil bilgileriniz güncellendi.');
@@ -2387,16 +2401,7 @@ const delAccBtn = document.getElementById('deleteAccountBtn');
     delAccBtn.disabled = true;
     delAccBtn.textContent = 'Siliniyor...';
     try {
-      // Supabase Edge Function üzerinden Auth + tüm ilişkili tabloları kalıcı sil
-     const { error: fnErr } = await supabaseClient.functions.invoke('bright-function');
-      if (fnErr) {
-        // Edge Function henüz kurulmadıysa yedek olarak profil satırını temizle
-        await supabaseClient.from('profiles').delete().eq('id', DB.currentUser.id);
-      }
-      await supabaseClient.auth.signOut();
-      window.localStorage.clear();
-      showToast('Hesabınız ve tüm verileriniz kalıcı olarak silindi.');
-      showLandingScreen();
+      throw new Error('Hesap silme servisi bu demo sürümünde doğrulanmadı.');
     } catch (err) {
       showToast('Hesap silinirken hata oluştu: ' + err.message);
       delAccBtn.disabled = false;
@@ -2409,46 +2414,9 @@ const delAccBtn = document.getElementById('deleteAccountBtn');
     const act = btn.dataset.action;
 
     if (act === 'link-student') {
-      openModal('Öğrenci Hesabı Bağla', 'Öğrencinizin kayıtlı e-posta adresini girin (Öğrenci onayı gerekir)', `
-        <div class="form-grid">
-          <div class="field full">
-            <label>Öğrenci E-posta Adresi *</label>
-            <input type="email" id="mStudentEmail" placeholder="ogrenci@email.com">
-          </div>
-        </div>
-        <button class="btn btn-primary" style="width:100%;margin-top:16px" id="mConfirmLinkStudent">Onay İsteği Gönder</button>
-      `);
+      openModal('Öğrenci Hesabı Bağla', 'Öğrencinin profilindeki davet kodunu girin.', '<input id="mStudentCode" placeholder="Davet kodu"><button class="btn btn-primary" id="mConfirmLinkStudent">Onay İsteği Gönder</button>');
       document.getElementById('mConfirmLinkStudent').onclick = async () => {
-        const email = document.getElementById('mStudentEmail').value.trim().toLowerCase();
-        if (!email) return showToast('Lütfen öğrenci e-postasını girin.');
-
-        const { data: studentProfile, error: findErr } = await supabaseClient
-          .from('profiles')
-          .select('*')
-          .ilike('email', email)
-          .eq('role', 'student')
-          .single();
-
-        if (findErr || !studentProfile) {
-          return showToast('Bu e-posta adresine kayıtlı bir Öğrenci hesabı bulunamadı.');
-        }
-
-        const { error: linkErr } = await supabaseClient
-          .from('parent_student_links')
-          .upsert({
-            parent_id: DB.currentUser.id,
-            parent_name: state.userName,
-            student_id: studentProfile.id,
-            student_name: studentProfile.full_name,
-            status: 'pending'
-          }, { onConflict: 'parent_id,student_id' });
-
-        if (linkErr) return showToast('Bağlantı isteği gönderilemedi: ' + linkErr.message);
-
-        await syncParentApprovalLinks(DB.currentUser.id);
-        closeModal();
-        showToast(`${studentProfile.full_name} öğrencisine onay isteği gönderildi!`);
-        renderApp();
+        if (await requestParentLink(document.getElementById('mStudentCode').value)) { closeModal(); renderApp(); }
       };
     } else if (act === 'new-task') {
       openModal('Yeni Görev Ekle', 'Göreviniz hesabınıza kaydedilir', `
@@ -2653,13 +2621,14 @@ function getBlockedUsers() {
 
 async function reportContent(targetType, targetId, targetUserId, reason) {
   if (!DB.currentUser) return;
-  await supabaseClient.from('content_reports').insert({
+  const {error} = await supabaseClient.from('content_reports').insert({
     reporter_id: DB.currentUser.id,
     target_type: targetType,
     target_id: String(targetId),
     reported_user_id: targetUserId || null,
     reason: reason || 'Uygunsuz içerik bildirimi'
   });
+  if (error) return showToast(error.message);
   showToast('Bildiriminiz inceleme ekibine iletildi. Teşekkür ederiz.');
 }
 
@@ -3223,54 +3192,11 @@ function generateClassInviteCode(className) {
 
 async function joinClassByInviteCode(rawCode) {
   const code = (rawCode || '').trim().toUpperCase();
-  if (!code) return showToast('Lütfen öğretmeninizin verdiği sınıf kodunu girin.');
-
-  const { data: cls, error } = await supabaseClient
-    .from('teacher_classes')
-    .select('id, class_name, teacher_id, class_code, profiles:teacher_id(id, full_name, branches)')
-    .ilike('class_code', code)
-    .single();
-
-  if (error || !cls) {
-    return showToast('Geçersiz sınıf kodu! Kodu kontrol edip tekrar deneyin.');
-  }
-
-  const uid = DB.currentUser.id;
-  const role = state.role;
-
-  if (role === 'parent') {
-    const { error: pErr } = await supabaseClient
-      .from('class_parents')
-      .upsert({ class_id: cls.id, parent_id: uid });
-    if (pErr) return showToast('Sınıfa katılınamadı: ' + pErr.message);
-  } else {
-    const { error: mErr } = await supabaseClient
-      .from('class_members')
-      .upsert({ class_id: cls.id, student_id: uid });
-    if (mErr) return showToast('Sınıfa katılınamadı: ' + mErr.message);
-
-    await supabaseClient
-      .from('student_teachers')
-      .upsert({
-        student_id: uid,
-        teacher_id: cls.teacher_id,
-        subject_label: cls.profiles?.branches || cls.class_name
-      });
-
-    db.myTeachers = db.myTeachers || [];
-    if (!db.myTeachers.some(t => t.id === cls.teacher_id)) {
-      db.myTeachers.push({
-        id: cls.teacher_id,
-        full_name: cls.profiles?.full_name || 'Öğretmen',
-        branches: cls.profiles?.branches || cls.class_name
-      });
-    }
-  }
-
-  state.activeChatUserId = cls.teacher_id;
-  state.activeChatUserName = cls.profiles?.full_name || 'Öğretmen';
-  showToast(`🎉 "${cls.class_name}" sınıfına ve ${cls.profiles?.full_name || 'öğretmene'} başarıyla katıldınız!`);
-  renderApp();
+  if (!code || state.role !== 'student') return showToast('Sınıf kodu ile yalnızca öğrenci katılabilir.');
+  const { error } = await supabaseClient.rpc('join_teacher_class', {p_class_code: code});
+  if (error) return showToast(error.message);
+  await refreshSchoolData();
+  showToast('Sınıfa katıldınız!'); renderApp();
 }
 
 document.addEventListener('click', async (e) => {
@@ -3298,10 +3224,10 @@ document.addEventListener('click', async (e) => {
 async function ensureStudentParentInviteCode(profile) {
   if (!profile || profile.role !== 'student') return null;
   if (profile.parent_invite_code) return profile.parent_invite_code;
-  const code = 'OGR-' + Math.floor(1000 + Math.random() * 9000);
-  await supabaseClient.from('profiles').update({ parent_invite_code: code }).eq('id', profile.id);
-  profile.parent_invite_code = code;
-  return code;
+  const {data,error} = await supabaseClient.rpc('generate_parent_invite_code');
+  if (error) { showToast(error.message); return null; }
+  profile.parent_invite_code = data;
+  return data;
 }
 
 async function loadParentChildrenAndDetails(parentId) {
@@ -3323,8 +3249,8 @@ async function loadParentChildrenAndDetails(parentId) {
     db.activeStudentName = activeStu?.full_name || 'Öğrenci';
 
     const [{ data: stuTasks }, { data: stuExams }, { data: stuNotes }, { data: stuTeachers }] = await Promise.all([
-      supabaseClient.from('tasks').select('*').eq('user_id', sid).order('created_at', { ascending: false }),
-      supabaseClient.from('exams').select('*').eq('user_id', sid).order('created_at', { ascending: false }),
+      supabaseClient.from('tasks').select('*').eq('student_id', sid).order('created_at', { ascending: false }),
+      supabaseClient.from('exam_results').select('*').eq('student_id', sid).order('created_at', { ascending: false }),
       supabaseClient.from('coach_notes').select('*').eq('student_id', sid).order('created_at', { ascending: false }),
       supabaseClient.from('student_teachers').select('teacher_id, subject_label, teacher:teacher_id(id, full_name, email, branches)').eq('student_id', sid)
     ]);
@@ -3362,7 +3288,7 @@ const parentStudentsPage = () => {
   const latestExam = (detail?.exams || [])[0];
 
   return `
-  ${intro('Öğrencilerim & Gelişim Takibi', 'Çocuğunuzu Veli Davet Kodu veya e-posta ile bağlayın; kartına tıklayarak deneme netlerini, ödevlerini ve öğretmenlerini anlık izleyin.')}
+  ${intro('Öğrencilerim & Gelişim Takibi', 'Çocuğunuzu Veli Davet Kodu ile, öğrenci onayı alarak bağlayın; kartına tıklayarak deneme netlerini, ödevlerini ve öğretmenlerini anlık izleyin.')}
 
   <!-- YENİ ÖĞRENCİ BAĞLAMA KARTI -->
   <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:18px;">
@@ -3370,7 +3296,7 @@ const parentStudentsPage = () => {
       <div class="card-head"><div><h3>🔑 Veli Davet Kodu ile Anında Bağla</h3><p>Öğrencinizin Profil ekranındaki kodu (Örn: OGR-4821) girin</p></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <input id="parentCodeLinkInput" placeholder="Örn: OGR-4821" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;text-transform:uppercase;" />
-        <button class="btn btn-primary" id="parentCodeLinkBtn">Anında Bağla</button>
+        <button class="btn btn-primary" id="parentCodeLinkBtn">Onay İsteği Gönder</button>
       </div>
     </article>
 
@@ -3702,12 +3628,12 @@ async function loadQaThreadsAndQuestions() {
     supabaseClient.from('questions').select('*').order('created_at', { ascending: false }),
     supabaseClient.from('question_threads').select('*').order('created_at', { ascending: true })
   ]);
-  if (qs) db.questions = qs;
+  if (qs) { const stars = getLocalStars(); db.questions = qs.map(q => ({...q,is_starred: stars.has(q.id)})); }
   db.questionThreads = ths || [];
 }
 
 function renderQaPortalPage(onlyArchive = false) {
-  const isCoach = state.role === 'qa_coach' || state.role === 'teacher';
+  const isCoach = state.role === 'qa_coach';
   const myId = DB.currentUser?.id;
   const prof = DB.currentProfile || {};
   const myBranches = Array.isArray(prof.coach_branches) && prof.coach_branches.length
@@ -3716,10 +3642,10 @@ function renderQaPortalPage(onlyArchive = false) {
 
   const defaultCoachFilter = (isCoach && myBranches.length === 1) ? myBranches[0] : 'ALL';
   const selectedBranchFilter = state.qaBranchFilter || defaultCoachFilter;
+  let list = [...(db.questions || [])];
   if (isCoach && !onlyArchive && selectedBranchFilter === 'ALL' && myBranches.length > 0) {
     list = list.filter(q => myBranches.some(b => b.toLowerCase() === (q.branch || '').toLowerCase()) || q.solver_id === myId);
   }
-  let list = [...(db.questions || [])];
 
   if (onlyArchive) {
     list = isCoach
@@ -3742,8 +3668,9 @@ function renderQaPortalPage(onlyArchive = false) {
       : (isCoach ? 'Branşınızdaki öğrenci sorularını fotoğraflı veya yazılı çözün; öğrenci devam sorusu sorduğunda sohbet üzerinden yanıtlayın.' : 'Çözemediğiniz sorunun fotoğrafını çekin, branş ve sınıf seçip gönderin. Cevap gelince koçla sohbet başlatıp soruyu arşivinize yıldızlayın.')
   )}
 
+  ${isCoach ? renderCoachWalletCard() : ''}
   <!-- KOÇ İSE: YENİ BRANŞ EKLEME ÇUBUĞU (AYNI HESAPTAN BİRDEN FAZLA BRANŞ) -->
-  ${(isCoach && (!isAnswered || q.solver_id === myId)) ? `
+  ${isCoach ? `
   <article class="card" style="margin-bottom:16px;padding:14px 18px;background:#f8f9ff;border:1px solid #dfe3ff;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
       <div>
@@ -3802,7 +3729,7 @@ function renderQaPortalPage(onlyArchive = false) {
       const threads = (db.questionThreads || []).filter(t => t.question_id === q.id);
       const isAnswered = Boolean(q.answer || q.status === 'Cevaplandı');
       const isMine = q.user_id === myId;
-      const canChat = isAnswered && (isMine || q.solver_id === myId || isCoach);
+      const canChat = isAnswered && (isMine || q.solver_id === myId);
 
       return `
       <article class="card" style="border-left:4px solid ${isAnswered ? '#10b981' : '#f59e0b'};">
@@ -3840,7 +3767,7 @@ function renderQaPortalPage(onlyArchive = false) {
         </div>` : ''}
 
         <!-- KOÇ İSE ÇÖZÜM GÖNDERME ALANI -->
-        ${(isCoach && (!isAnswered || q.solver_id === myId)) ? `
+        ${(isCoach && !isAnswered) ? `
         <div style="background:#f8fafc;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;">
           <strong style="font-size:12.5px;display:block;margin-bottom:6px;">${isAnswered ? 'Çözümü Güncelle / Ek Çözüm Yaz' : '✍️ Bu Soruyu Çöz ve Gönder'}</strong>
           <textarea id="coachAnsText_${q.id}" rows="2" placeholder="Adım adım çözüm açıklamasını yazın..." style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;margin-bottom:8px;">${escapeHtml(q.answer || '')}</textarea>
@@ -3875,7 +3802,7 @@ function renderQaPortalPage(onlyArchive = false) {
 }
 
 if (typeof pageRegistry !== 'undefined') {
-  pageRegistry['questions'] = { title: 'Soru Havuzu', render: () => renderQaPortalPage(false) };
+  pageRegistry['questions'] = { title: 'Soru Havuzu', render: () => ['qa_student','qa_coach'].includes(state.role) ? renderQaPortalPage(false) : questionsPage() };
   pageRegistry['qa-archive'] = { title: 'Yıldızlı Arşivim', render: () => renderQaPortalPage(true) };
 }
 
@@ -3889,26 +3816,7 @@ document.addEventListener('click', async (e) => {
 
   // 2. Koç Hesabına Yeni Branş Ekleme (Aynı branşta kayıtlıysa uyarır)
   if (e.target && e.target.id === 'addCoachBranchBtn') {
-    const branch = document.getElementById('addCoachBranchSelect')?.value;
-    if (!branch || !DB.currentUser) return;
-    const prof = DB.currentProfile || {};
-    const list = Array.isArray(prof.coach_branches) ? [...prof.coach_branches] : [];
-
-    if (list.some(b => b.toLowerCase() === branch.toLowerCase())) {
-      return showToast(`⚠ "${branch}" branşında zaten kaydınız bulunuyor!`);
-    }
-
-    list.push(branch);
-    const mergedStr = Array.from(new Set([...(prof.branches ? prof.branches.split(',').map(x => x.trim()).filter(Boolean) : []), ...list])).join(', ');
-    await supabaseClient.from('profiles').update({
-      coach_branches: list,
-      branches: mergedStr
-    }).eq('id', DB.currentUser.id);
-
-    prof.coach_branches = list;
-    prof.branches = mergedStr;
-    showToast(`✅ "${branch}" branşı koç profilinize eklendi!`);
-    renderApp();
+    return showToast('Branş düzenleme bu demo sürümünde kapalı.');
   }
 
   // 3. Öğrenci Fotoğraflı + Branşlı + Sınıflı Soru Gönderme
@@ -3926,7 +3834,7 @@ document.addEventListener('click', async (e) => {
     let uploadedUrl = null;
     if (file) {
       try {
-        uploadedUrl = await uploadChatImageFile(file);
+        uploadedUrl = await uploadQuestionImage(file);
       } catch (err) {
         return showToast('Fotoğraf yüklenemedi: ' + err.message);
       }
@@ -3939,9 +3847,7 @@ document.addEventListener('click', async (e) => {
       branch: branch,
       grade_level: grade,
       question: text || `${branch} (${grade}) Fotoğraflı Soru`,
-      image_url: uploadedUrl,
-      status: 'Bekliyor',
-      is_starred: false
+      image_url: uploadedUrl
     });
 
     if (error) return showToast('Soru gönderilemedi: ' + error.message);
@@ -3963,7 +3869,7 @@ document.addEventListener('click', async (e) => {
     let ansImgUrl = null;
     if (ansFile) {
       try {
-        ansImgUrl = await uploadChatImageFile(ansFile);
+        ansImgUrl = await uploadQuestionImage(ansFile);
       } catch (err) {
         return showToast('Çözüm fotoğrafı yüklenemedi: ' + err.message);
       }
@@ -3977,40 +3883,10 @@ document.addEventListener('click', async (e) => {
       return showToast('⚡ Geç kaldınız! Bu soru az önce başka bir koç tarafından çözülüp kapıldı.');
     }
 
-    const isFirstSolve = !targetQuestion || targetQuestion.status !== 'Cevaplandı';
-    const updatePayload = {
-      answer: ansText || 'Fotoğraflı çözüm eklendi.',
-      status: 'Cevaplandı',
-      solver_id: DB.currentUser.id,
-      solver_name: state.userName
-    };
-    if (ansImgUrl) updatePayload.answer_image_url = ansImgUrl;
-
-    let query = supabaseClient.from('questions').update(updatePayload).eq('id', qId);
-    if (isFirstSolve) {
-      query = query.eq('status', 'Bekliyor');
-    }
-
-    const { data: updatedRows, error } = await query.select();
-    if (error) return showToast('Çözüm kaydedilemedi: ' + error.message);
-
-    if (isFirstSolve && (!updatedRows || updatedRows.length === 0)) {
-      await loadQaThreadsAndQuestions();
-      renderApp();
-      return showToast('⚡ Bu soru saniyeler önce başka bir koç tarafından çözüldü!');
-    }
-
-    if (isFirstSolve) {
-      const prof = DB.currentProfile || {};
-      const nextPoints = Number(prof.coach_points || 0) + 5;
-      await supabaseClient.from('profiles').update({ coach_points: nextPoints }).eq('id', DB.currentUser.id);
-      prof.coach_points = nextPoints;
-      await loadCoachWalletAndPayouts();
-      showToast(`🏆 Soruyu ilk siz çözdünüz! +5 Puan kazandınız (Toplam: ${nextPoints} Puan)`);
-    } else {
-      showToast('✅ Çözümünüz güncellendi!');
-    }
-
+    const {error} = await supabaseClient.rpc('solve_question', {p_question_id:qId,p_answer:ansText || 'Fotoğraflı çözüm',p_answer_image_url:ansImgUrl});
+    if (error) return showToast(error.message);
+    await loadCoachWalletAndPayouts();
+    showToast('Çözüm kaydedildi. +10 demo puan!');
     await loadQaThreadsAndQuestions();
     renderApp();
   }
@@ -4023,7 +3899,9 @@ document.addEventListener('click', async (e) => {
     if (!targetQ) return;
     const nextStar = !targetQ.is_starred;
 
-    await supabaseClient.from('questions').update({ is_starred: nextStar }).eq('id', qId);
+    const stars = getLocalStars();
+    if (nextStar) stars.add(qId); else stars.delete(qId);
+    localStorage.setItem('educoach_stars_' + DB.currentUser.id, JSON.stringify([...stars]));
     targetQ.is_starred = nextStar;
     showToast(nextStar ? '⭐ Soru Yıldızlı Arşivinize kaydedildi!' : 'Soru yıldızlı arşivden çıkarıldı.');
     renderApp();
@@ -4040,7 +3918,7 @@ document.addEventListener('click', async (e) => {
     const { error } = await supabaseClient.from('question_threads').insert({
       question_id: qId,
       sender_id: DB.currentUser.id,
-      sender_name: `${state.userName} (${roleLabels[state.role] || state.role})`,
+      sender_name: state.userName,
       sender_role: state.role,
       message: msg
     });
@@ -4086,7 +3964,7 @@ function renderCoachWalletCard() {
   <article class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#f5f7ff 0%,#eefcf6 100%);border:1px solid #c7d2fe;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
       <div>
-        <span class="pill purple" style="margin-bottom:6px;display:inline-block;">🏆 İlk Çözen Kapar Sistemi • Soru Başına +5 Puan</span>
+        <span class="pill purple" style="margin-bottom:6px;display:inline-block;">🏆 İlk Çözen Kapar Sistemi • Soru Başına +10 Puan</span>
         <h3 style="margin:0 0 4px;font-size:18px;">Koç Kazanç & Puan Cüzdanı</h3>
         <div style="font-size:13px;color:#334155;">
           Mevcut Puanınız: <strong style="font-size:16px;color:#4f46e5;">${pts} Puan</strong>
@@ -4098,14 +3976,14 @@ function renderCoachWalletCard() {
           <div style="width:${pct}%;height:100%;background:${canWithdraw ? '#10b981' : '#6366f1'};transition:.3s;"></div>
         </div>
         <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
-          ${canWithdraw ? '🎉 Tebrikler! 200 puan barajını geçtiniz, 100 TL çekim talebi verebilirsiniz.' : `100 TL ödeme eşiğine ulaşmak için ${200 - pts} puan (${Math.ceil((200 - pts) / 5)} soru) kaldı.`}
+          ${canWithdraw ? '🎉 Tebrikler! 200 puan barajını geçtiniz, 100 TL demo ödül talebi verebilirsiniz.' : `100 TL demo ödül eşiğine ulaşmak için ${200 - pts} puan (${Math.ceil((200 - pts) / 10)} soru) kaldı.`}
         </div>
       </div>
 
       <div style="display:flex;flex-direction:column;gap:8px;min-width:250px;">
-        <input id="coachPayoutIban" type="text" placeholder="TR00 0000 0000 0000 0000 0000 00" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;background:#fff;" />
+        <small>Simülasyon — gerçek ödeme yapılmaz.</small>
         <button type="button" id="requestCoachPayoutBtn" class="btn ${canWithdraw ? 'btn-primary' : 'btn-light'}" ${canWithdraw ? '' : 'disabled'} style="padding:9px 14px;font-size:12.5px;opacity:${canWithdraw ? '1' : '0.65'};">
-          💸 200 Puan Kullan → 100 TL Çek
+          💸 200 Puan Kullan → 100 TL Demo Ödül
         </button>
       </div>
     </div>
@@ -4133,29 +4011,10 @@ document.addEventListener('click', async (e) => {
       return showToast('Ödeme talebi için en az 200 puan toplamalısınız.');
     }
 
-    const iban = document.getElementById('coachPayoutIban')?.value.trim().toUpperCase();
-    if (!iban || iban.replace(/\s+/g, '').length < 16) {
-      return showToast('Lütfen geçerli bir TR IBAN numarası girin.');
-    }
-
-    const nextPts = currentPts - 200;
-
-    const { error: reqErr } = await supabaseClient.from('payout_requests').insert({
-      coach_id: DB.currentUser.id,
-      coach_name: state.userName,
-      iban: iban,
-      points_used: 200,
-      amount_tl: 100.00,
-      status: 'Ödeme Sırasında'
-    });
-
-    if (reqErr) return showToast('Talep oluşturulamadı: ' + reqErr.message);
-
-    await supabaseClient.from('profiles').update({ coach_points: nextPts }).eq('id', DB.currentUser.id);
-    prof.coach_points = nextPts;
+    const {error} = await supabaseClient.rpc('request_demo_payout');
+    if (error) return showToast(error.message);
     await loadCoachWalletAndPayouts();
-
-    showToast('🎉 100 TL ödeme talebiniz alındı! Bakiyenizden 200 puan düşüldü.');
+    showToast('Demo ödül talebi kaydedildi. Gerçek ödeme yapılmaz.');
     renderApp();
   }
 });
@@ -4166,12 +4025,9 @@ const TR_CITIES = ['Tümü', 'İstanbul', 'Ankara', 'İzmir', 'Ordu', 'Bursa', '
 const TUTOR_BRANCHES = ['Matematik', 'Geometri', 'Fizik', 'Kimya', 'Biyoloji', 'Türkçe / Edebiyat', 'İngilizce', 'İlköğretim Matematik', 'Fen Bilimleri', 'Yazılım / Kodlama', 'Piyano / Müzik'];
 
 async function loadTutoringListings() {
-  const { data } = await supabaseClient
-    .from('tutoring_listings')
-    .select('*')
-    .eq('is_active', true)
-    .order('created_at', { ascending: false });
-  db.tutoringListings = data || [];
+  const data = await DB.fetchCloudData();
+  db.tutoringListings = data.tutoringListings;
+  db.tutoringRequests = data.tutoringRequests;
 }
 
 function renderTutoringMarketplacePage() {
@@ -4388,7 +4244,7 @@ function renderTutoringMarketplacePage() {
 }
 
 if (typeof pageRegistry !== 'undefined') {
-  pageRegistry['tutoring'] = { title: 'Özel Ders Pazaryeri', render: renderTutoringMarketplacePage };
+  pageRegistry['tutoring'] = { title: 'Özel Ders Pazaryeri', render: tutoringPage };
 }
 
 document.addEventListener('click', async (e) => {
@@ -4420,7 +4276,7 @@ document.addEventListener('click', async (e) => {
   }
 
   // Yeni Ozel Ders Ilani / Talebi Yayinla
-  if (e.target && e.target.id === 'publishTutorListingBtn') {
+  if (false && e.target && e.target.id === 'publishTutorListingBtn') {
     const lType = document.getElementById('tlListingType')?.value || 'tutor';
     const branch = document.getElementById('tlBranch')?.value || 'Matematik';
     const grade = document.getElementById('tlGrade')?.value.trim() || 'YKS / Lise';
@@ -4515,6 +4371,7 @@ function initSupabaseRealtime() {
     .channel('educoach-live-' + DB.currentUser.id)
     // 1. Yeni soru veya cozum yayinlandiginda
     .on('postgres_changes', { event: '*', schema: 'public', table: 'questions' }, async (payload) => {
+      if (!DB.currentUser || !['qa_student','qa_coach'].includes(state.role)) return;
       await loadQaThreadsAndQuestions();
       if (payload.eventType === 'INSERT' && (state.role === 'qa_coach' || state.role === 'teacher')) {
         showToast(`📸 Yeni ${payload.new.branch || ''} sorusu havuza düştü!`);
@@ -4522,19 +4379,20 @@ function initSupabaseRealtime() {
       if (payload.eventType === 'UPDATE' && payload.new.user_id === DB.currentUser.id && payload.new.status === 'Cevaplandı') {
         showToast(`✅ Sorunuz ${payload.new.solver_name || 'Koç'} tarafından çözüldü!`);
       }
-      if (state.page === 'qa_hub' || state.page === 'qa_archive') renderApp();
+      if (['qa_student','qa_coach'].includes(state.role) && ['questions','qa-archive'].includes(state.page)) renderApp();
     })
     // 2. Soru ici sohbette yeni mesaj geldiginde
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'question_threads' }, async (payload) => {
+      if (!DB.currentUser || !['qa_student','qa_coach'].includes(state.role)) return;
       await loadQaThreadsAndQuestions();
       if (payload.new.sender_id !== DB.currentUser.id) {
         showToast(`💬 Soru sohbetinde yeni mesaj: ${payload.new.sender_name || ''}`);
       }
-      if (state.page === 'qa_hub' || state.page === 'qa_archive') renderApp();
+      if (['qa_student','qa_coach'].includes(state.role) && ['questions','qa-archive'].includes(state.page)) renderApp();
     })
     // 3. Direkt mesaj / Veli-Ogretmen / Ozel ders mesaji geldiginde
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async (payload) => {
-      if (payload.new.receiver_id === DB.currentUser.id) {
+      if (payload.new.receiver_id === DB.currentUser?.id) {
         showToast(`✉️ ${payload.new.sender_name || 'Yeni Mesaj'}: ${(payload.new.content || 'Fotoğraf gönderdi').slice(0, 45)}`);
         if (typeof loadDirectMessages === 'function') await loadDirectMessages();
         if (state.page === 'messages') renderApp();
@@ -4548,4 +4406,61 @@ function initSupabaseRealtime() {
     .subscribe();
 }
 
+
+function getLocalStars() {
+  try { return new Set(JSON.parse(localStorage.getItem('educoach_stars_' + DB.currentUser.id) || '[]')); } catch { return new Set(); }
+}
+async function requestParentLink(code) {
+  if (!code?.trim()) { showToast('Davet kodunu girin.'); return false; }
+  const {error} = await supabaseClient.rpc('request_parent_link', {p_invite_code:code.trim()});
+  if (error) {showToast(error.message);return false;}
+  await refreshSchoolData(); showToast('Öğrenci onayı bekleniyor.');return true;
+}
+async function refreshSchoolData() {
+  const fresh = await DB.fetchCloudData();
+  db = {...db,...fresh};
+  await syncParentApprovalLinks(DB.currentUser.id);
+  if (state.role === 'parent' && db.approvedStudents.length) {
+    const student = db.approvedStudents.find(x=>x.id===state.selectedManagedStudentId) || db.approvedStudents[0];
+    state.selectedManagedStudentId = student.id;
+    state.managedStudentData = {...await fetchManagedStudentDetails(student.id),student,teachers:[]};
+  }
+}
+// Existing screens with missing handlers: connect only authorized operations.
+document.addEventListener('click', async e => {
+  if (!DB.currentUser) return;
+  const b = e.target.closest('button,[data-select-child]'); if (!b) return;
+  const val = id => document.getElementById(id)?.value?.trim() || '';
+  try {
+    let result;
+    if (b.id === 'parentCodeLinkBtn') {if(await requestParentLink(val('parentCodeLinkInput'))) renderApp();return;}
+    if (b.id === 'createClassBtn') {
+      if (!val('newClassName')) return showToast('Sınıf adını girin.');
+      result = await supabaseClient.rpc('create_teacher_class',{p_class_name:val('newClassName'),p_grade_level:val('newClassGrade'),p_description:val('newClassDesc')||null});
+    } else if(b.id === 'sendClassAnnBtn') {
+      if(!val('annClassSelect')||!val('annTitleInput')||!val('annContentInput')) return showToast('Duyuru alanlarını doldurun.');
+      result = await supabaseClient.from('class_announcements').insert({class_id:val('annClassSelect'),teacher_id:DB.currentUser.id,teacher_name:state.userName,title:val('annTitleInput'),content:val('annContentInput')});
+    } else if(b.id === 'assignHomeworkBtn') {
+      const [kind,id] = val('hwTargetSelect').split(':'); const title=val('hwTitleInput');
+      if(!id||!title) return showToast('Ödev ve hedef seçin.');
+      const cls=kind==='class'?id:db.classMembers.find(m=>m.student_id===id)?.class_id;
+      if(!cls) return showToast('Öğrencinin sınıf bağlantısı bulunamadı.');
+      result=await supabaseClient.from('assignments').insert({teacher_id:DB.currentUser.id,class_id:cls,student_id:kind==='student'?id:null,title,description:val('hwDetailInput')});
+    } else if(b.dataset.answerQ) {
+      result=await supabaseClient.rpc('answer_teacher_question',{p_question_id:Number(b.dataset.answerQ),p_answer:val('ansInput_'+b.dataset.answerQ)});
+      if(result.error) return showToast(result.error.message);
+      db.questions=await fetchQuestionsPool();renderApp();return showToast('Cevap kaydedildi.');
+    } else if(b.dataset.selectChild) {
+      const student=db.approvedStudents.find(x=>x.id===b.dataset.selectChild);if(!student)return;
+      state.selectedManagedStudentId=student.id;db.activeStudentId=student.id;
+      await refreshSchoolData();renderApp();return;
+    } else if (['parentEmailLinkBtn','teacherAddStudentBtn','addTeacherBtn','addCoachBranchBtn','saveNoteBtn','saveCoachExamBtn','createAssignBtn'].includes(b.id)||b.dataset.addMemberClass) {
+      return showToast('Bu işlem demo kapsamı dışında. Sınıf veya veli davet kodunu kullanın.');
+    } else return;
+    if(result?.error) return showToast(result.error.message);
+    await refreshSchoolData();renderApp();showToast('İşlem kaydedildi.');
+  } catch(err){showToast(err.message);}
+});
+
 purgeDemoSeedData();
+void initSession().catch(err => showToast('Başlatma hatası: ' + err.message));

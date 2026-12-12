@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="tr">
 <head>
   <meta charset="utf-8" />
@@ -7,6 +7,7 @@
   <title>EduCoach — Eğitim Takip ve Özel Ders Platformu</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+<style>#birthYearWrap, #studentLevelWrap, #educatorWrap, #authPhone { display:none!important; } #authPhone { visibility:hidden; }</style>
 </head>
 <body>
   <div id="offlineBanner" class="hidden" style="background:#d63031;color:#fff;text-align:center;padding:8px 12px;font-size:12px;font-weight:600;position:sticky;top:0;z-index:9999;">
@@ -164,7 +165,7 @@
                 <input type="number" id="authBirthYear" min="1950" max="2020" placeholder="Örn: 2001" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
               </div>
               <div>
-                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Telefon Numarası (Doğrulama İçin)</label>
+                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Telefon (demo sürümünde kullanılmaz)</label>
                 <input type="tel" id="authPhone" placeholder="05XX XXX XX XX" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;" />
               </div>
             </div>
@@ -306,8 +307,9 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
   </section>
 
-  <script src="storage.js"></script>
-  <script src="app.js"></script>
+<script src="config.js"></script>
+<script src="storage.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
 
