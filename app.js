@@ -1,4 +1,4 @@
-﻿let isRegisterMode = false;
+let isRegisterMode = false;
 
 const POMODORO_DEFAULT_SECONDS = 50 * 60;
 
@@ -238,9 +238,11 @@ async function fetchQuestionsPool() {
 async function uploadQuestionImage(file) {
   if (!file || !DB.currentUser) return null;
 
-  const compressedBlob = await new Promise((resolve) => {
+  const compressedBlob = await new Promise((resolve, reject) => {
     const img = new Image();
     const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Dosya okunamadı."));
+    img.onerror = () => reject(new Error("Geçersiz görsel."));
     reader.onload = (e) => { img.src = e.target.result; };
     img.onload = () => {
       const maxW = 1024;
@@ -250,23 +252,70 @@ async function uploadQuestionImage(file) {
       canvas.height = Math.round(img.height * scale);
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', 0.8);
+      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Görsel sıkıştırılamadı.")), 'image/jpeg', 0.8);
     };
     reader.readAsDataURL(file);
   });
 
-  const filePath = `${DB.currentUser.id}/${Date.now()}.jpg`;
+  if (compressedBlob.size > 5242880) throw new Error("Görsel 5 MiB sınırını aşıyor.");
+  const filePath = `${DB.currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
   const { error } = await supabaseClient.storage
     .from('question-images')
     .upload(filePath, compressedBlob, { contentType: 'image/jpeg', upsert: false });
 
   if (error) throw error;
 
-  const { data } = supabaseClient.storage
-    .from('question-images')
-    .getPublicUrl(filePath);
+  return filePath;
+}
 
-  return data.publicUrl;
+async function loadDirectMessages() {
+  const userId = DB.currentUser?.id;
+  if (!userId) return;
+
+  const { data, error } = await supabaseClient
+    .from('messages')
+    .select('*')
+    .or(`sender_id.eq.${userId},receiver_id.eq.${userId}`)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    console.warn('Mesaj yükleme hatası:', error.message);
+    return false;
+  }
+
+  if (DB.currentUser?.id !== userId) return false;
+  db.messages = data || [];
+  return true;
+}
+
+async function getSecureImageUrl(filePath) {
+  if (typeof filePath !== 'string' || !DB.currentUser) return null;
+  const oldPrefix = '/storage/v1/object/public/question-images/';
+  if (filePath.includes(oldPrefix)) filePath = filePath.split(oldPrefix)[1];
+  if (!/^[0-9a-f-]{36}\/[A-Za-z0-9._-]+$/i.test(filePath)) return null;
+  try {
+    const { data, error } = await supabaseClient.storage
+      .from('question-images').createSignedUrl(filePath, 3600);
+    if (error) return null;
+    return data?.signedUrl || null;
+  } catch (error) {
+    console.warn('Görsel erişim hatası:', error.message);
+    return null;
+  }
+}
+
+async function hydratePrivateImages() {
+  const userId = DB.currentUser?.id;
+  if (!userId) return;
+  const images = [...content.querySelectorAll('img[data-private-image]')];
+  await Promise.all(images.map(async img => {
+    const url = await getSecureImageUrl(img.dataset.privateImage);
+    if (!img.isConnected || DB.currentUser?.id !== userId) return;
+    if (!url) { img.alt = 'Görsel görüntülenemiyor'; return; }
+    img.src = url;
+    const link = img.closest('a[data-private-link]');
+    if (link) link.href = url;
+  }));
 }
 
 async function fetchManagedStudentDetails(studentId) {
@@ -313,26 +362,27 @@ async function syncParentApprovalLinks(userId) {
 async function enterAppWithUser(user) {
   DB.currentUser = user;
 
-  const { data: profile } = await supabaseClient
+  const { data: profile, error: profileError } = await supabaseClient
     .from('profiles')
     .select('*')
     .eq('id', user.id)
     .single();
 
-  if (profile) {
-    DB.currentProfile = profile;
-    state.role = profile.role || 'student';
-    state.userName = profile.full_name || user.email.split('@')[0];
-  } else {
-    state.role = user.user_metadata?.role || 'student';
-    state.userName = user.user_metadata?.full_name || user.email.split('@')[0];
+  if (profileError || !profile) {
+    await supabaseClient.auth.signOut();
+    DB.currentUser = null;
+    DB.currentProfile = null;
+    showAuthScreen();
+    return showToast('Hesap profili yüklenemedi.');
   }
-
-  if (state.role === 'admin' && profile?.role !== 'admin') {
-    state.role = 'student';
-  }
+  DB.currentProfile = profile;
+  state.role = profile.role || 'student';
+  state.userName = profile.full_name || (user.email || 'Kullanıcı').split('@')[0];
+  state.activeChatUserId = null;
+  state.activeChatUserName = null;
 
   db = await DB.fetchCloudData();
+  await loadDirectMessages();
   db.questions = await fetchQuestionsPool();
   db.notebooks = await fetchNotebooks();
   db.notebookPages = db.notebooks[0] ? await fetchNotebookPages(db.notebooks[0].id) : [];
@@ -441,6 +491,7 @@ async function enterAppWithUser(user) {
   userAvatar.textContent = state.userName.slice(0, 2).toUpperCase();
 
   renderApp();
+  initSupabaseRealtime();
   window.scrollTo(0, 0);
 }
 
@@ -530,14 +581,9 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
       const fullName = document.getElementById('authName').value.trim();
       let role = document.getElementById('authRole').value;
       if (role === 'admin') role = 'student';
-      if (!fullName) {
-        const consentChecked = document.getElementById('authConsent')?.checked;
-      if (!consentChecked) {
-        showToast('Devam etmek için yaş ve Gizlilik Politikası onay kutusunu işaretlemelisiniz.');
-        return;
-      }
-        showToast('Lütfen Ad Soyad girin.');
-        return;
+      if (!fullName) return showToast('Lütfen Ad Soyad girin.');
+      if (!document.getElementById('authConsent')?.checked) {
+        return showToast('Gizlilik Politikası onay kutusunu işaretleyin.');
       }
 
       const { data, error } = await supabaseClient.auth.signUp({
@@ -548,15 +594,11 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
 
       if (error) throw error;
 
-      if (data.user) {
-        await supabaseClient.from('profiles').upsert({
-          id: data.user.id,
-          full_name: fullName,
-          role: role,
-          email: email
-        });
+      if (data.session?.user) {
         showToast('Kayıt başarılı! Hoş geldin ' + fullName);
-        await enterAppWithUser(data.user);
+        await enterAppWithUser(data.session.user);
+      } else {
+        showToast('Kayıt isteği alındı. E-posta doğrulamanızı tamamlayın.');
       }
     } else {
       const { data, error } = await supabaseClient.auth.signInWithPassword({
@@ -577,7 +619,15 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
 });
 
 document.getElementById('logoutBtn').addEventListener('click', async () => {
+  if (eduRealtimeChannel) {
+    await supabaseClient.removeChannel(eduRealtimeChannel);
+    eduRealtimeChannel = null;
+  }
   await supabaseClient.auth.signOut();
+  db.messages = [];
+  content.innerHTML = '';
+  state.activeChatUserId = null;
+  state.activeChatUserName = null;
   DB.currentUser = null;
   DB.currentProfile = null;
   clearInterval(state.timerId);
@@ -589,7 +639,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
 });
 
 function renderNav() {
-  const items = menuConfig[state.role];
+  const items = menuConfig[state.role] || menuConfig.student;
   sidebarNav.innerHTML = items.map(item => {
     if (item.length === 1) return `<div class="nav-label">${escapeHtml(item[0])}</div>`;
     const [id, icon, label, badge] = item;
@@ -613,6 +663,7 @@ function renderApp() {
   pageTitle.textContent = page.title;
   content.innerHTML = page.render();
   bindPageEvents();
+  void hydratePrivateImages();
 }
 
 const intro = (title, text, action = '') => `
@@ -722,13 +773,7 @@ const parentDashboard = () => {
       <div class="card-head" style="margin-bottom:6px">
         <div><h3>Öğrenci Onayı Bekleyen İstekler</h3><p>Öğrenci kendi panelinden onay verdiğinde verileri otomatik açılacaktır.</p></div>
       </div>
-      ${pendingList.map(p => `<div style="font-size:12px;padding:6px 0;">• <strong>${escapeHtml(p.student_name)}</strong> — <span class="pill orange">Onay Bekliyor</span>        ${(db.notebooks && db.notebooks.length) ? `
-          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line);">
-            <select id="saveToNbSelect_${q.id}" style="font-size:11.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);">
-              ${db.notebooks.map(nb => `<option value="${nb.id}">${escapeHtml(nb.title)}</option>`).join('')}
-            </select>
-            <button class="btn" style="padding:5px 10px;font-size:11.5px;" data-save-q-to-nb="${q.id}">📓 Deftere Kaydet</button>
-          </div>` : ''}
+      ${pendingList.map(p => `<div style="font-size:12px;padding:6px 0;">• <strong>${escapeHtml(p.student_name)}</strong> — <span class="pill orange">Onay Bekliyor</span>
       </div>`).join('')}
     </article>` : '';
 
@@ -785,13 +830,6 @@ const parentDashboard = () => {
         <div class="timeline-item">
           <span class="timeline-dot"></span>
           <div class="timeline-copy"><strong>${escapeHtml(n.author)} • ${escapeHtml(n.date)}</strong><p>${escapeHtml(n.text)}</p></div>
-                ${(db.notebooks && db.notebooks.length) ? `
-          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line);">
-            <select id="saveToNbSelect_${q.id}" style="font-size:11.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);">
-              ${db.notebooks.map(nb => `<option value="${nb.id}">${escapeHtml(nb.title)}</option>`).join('')}
-            </select>
-            <button class="btn" style="padding:5px 10px;font-size:11.5px;" data-save-q-to-nb="${q.id}">📓 Deftere Kaydet</button>
-          </div>` : ''}
       </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Eğitmen henüz not eklemedi.</p>'}
     </article>
   </section>
@@ -1020,13 +1058,6 @@ const mistakeBookPage = () => {
             <button class="btn ${item.solved ? 'btn-light' : 'btn-primary'}" style="padding:6px 10px;font-size:12px" data-toggle-mistake="${item.id}">${item.solved ? '✓ Tekrar Çözüldü' : 'Çözüldü İşaretle'}</button>
           </div>
           <p style="font-size:12px;color:var(--muted);margin:0;line-height:1.5">${escapeHtml(item.note)}</p>
-                ${(db.notebooks && db.notebooks.length) ? `
-          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line);">
-            <select id="saveToNbSelect_${q.id}" style="font-size:11.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);">
-              ${db.notebooks.map(nb => `<option value="${nb.id}">${escapeHtml(nb.title)}</option>`).join('')}
-            </select>
-            <button class="btn" style="padding:5px 10px;font-size:11.5px;" data-save-q-to-nb="${q.id}">📓 Deftere Kaydet</button>
-          </div>` : ''}
       </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Henüz yanlış soru kaydı eklemediniz.</p>'}
     </article>
   </section>`;
@@ -1150,13 +1181,6 @@ const coachNotesPage = () => {
         <div class="timeline-item">
           <span class="timeline-dot"></span>
           <div class="timeline-copy"><strong>${escapeHtml(n.author)} • ${escapeHtml(n.date)}</strong><p>${escapeHtml(n.text)}</p></div>
-                ${(db.notebooks && db.notebooks.length) ? `
-          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line);">
-            <select id="saveToNbSelect_${q.id}" style="font-size:11.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);">
-              ${db.notebooks.map(nb => `<option value="${nb.id}">${escapeHtml(nb.title)}</option>`).join('')}
-            </select>
-            <button class="btn" style="padding:5px 10px;font-size:11.5px;" data-save-q-to-nb="${q.id}">📓 Deftere Kaydet</button>
-          </div>` : ''}
       </div>`).join('')}</div>` : '<p style="font-size:12px;color:var(--muted)">Henüz kayıtlı değerlendirme notu bulunmuyor.</p>'}
     </article>
     ${canWrite ? `
@@ -1411,8 +1435,8 @@ const notebooksPage = () => {
                 </div>
                 ${p.image_url ? `
                   <div style="margin-bottom:10px;">
-                    <a href="${escapeHtml(p.image_url)}" target="_blank" rel="noopener">
-                      <img src="${escapeHtml(p.image_url)}" alt="Soru görseli" style="max-height:240px;max-width:100%;border-radius:10px;border:1px solid var(--line);" />
+                    <a data-private-link target="_blank" rel="noopener">
+                      <img data-private-image="${escapeHtml(p.image_url)}" alt="Soru görseli" style="max-height:240px;max-width:100%;border-radius:10px;border:1px solid var(--line);" />
                     </a>
                   </div>` : ''}
                 ${p.content_text ? `<pre style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.65;margin:0 0 10px 0;color:var(--ink);">${escapeHtml(p.content_text)}</pre>` : ''}
@@ -1485,8 +1509,8 @@ const questionsPage = () => {
         </div>
         ${q.image_url ? `
           <div>
-            <a href="${escapeHtml(q.image_url)}" target="_blank" rel="noopener">
-              <img src="${escapeHtml(q.image_url)}" alt="Soru görseli" style="max-height:260px;max-width:100%;border-radius:12px;border:1px solid var(--line);object-fit:contain;cursor:zoom-in;" />
+            <a data-private-link target="_blank" rel="noopener">
+              <img data-private-image="${escapeHtml(q.image_url)}" alt="Soru görseli" style="max-height:260px;max-width:100%;border-radius:12px;border:1px solid var(--line);object-fit:contain;cursor:zoom-in;" />
             </a>
           </div>` : ''}
         <p style="font-size:12px;margin:0;line-height:1.6">${escapeHtml(q.question_text)}</p>
@@ -1700,9 +1724,7 @@ function bindPageEvents() {
   document.querySelectorAll('[data-approve-parent]').forEach(btn => btn.addEventListener('click', async () => {
     const linkId = Number(btn.dataset.approveParent);
     const { error } = await supabaseClient
-      .from('parent_student_links')
-      .update({ status: 'approved' })
-      .eq('id', linkId);
+      .rpc('approve_parent_link', { p_link_id: linkId });
     if (!error) {
       db.pendingParentLinks = (db.pendingParentLinks || []).filter(x => x.id !== linkId);
       showToast('Veli bağlantısı onaylandı!');
@@ -2010,36 +2032,79 @@ function bindPageEvents() {
   }));
 
   const refreshChatBtn = document.getElementById('refreshChatBtn');
-  if (refreshChatBtn) refreshChatBtn.addEventListener('click', async () => {
-    db = await DB.fetchCloudData();
-    showToast('Mesajlar güncellendi.');
-    renderApp();
-  });
+if (refreshChatBtn) refreshChatBtn.addEventListener('click', async () => {
+  if (!await loadDirectMessages()) return showToast('Mesajlar yüklenemedi.');
+  showToast('Mesajlar güncellendi.');
+  renderApp();
+});
 
-  const send = document.getElementById('sendMessage');
-  if (send) send.addEventListener('click', async () => {
-    const inp = document.getElementById('messageInput');
-    const text = inp.value.trim();
-    if (!text || !state.activeChatUserId || !DB.currentUser) return;
+ const send = document.getElementById('sendMessage');
 
-    inp.value = '';
+if (send) send.addEventListener('click', async () => {
+  const inp = document.getElementById('messageInput');
+  const imageInput = document.getElementById('chatImageInput');
+
+  const text = inp.value.trim();
+  const file = imageInput?.files?.[0];
+  const receiverId = state.activeChatUserId;
+
+  if ((!text && !file) || !receiverId || !DB.currentUser) return;
+
+  send.disabled = true;
+  send.textContent = 'Gönderiliyor...';
+
+  try {
+    let imagePath = null;
+
+    if (file) {
+      imagePath = await uploadQuestionImage(file);
+    }
+
     const { data, error } = await supabaseClient
       .from('messages')
       .insert({
         sender_id: DB.currentUser.id,
         sender_name: state.userName,
-        receiver_id: state.activeChatUserId,
-        content: text
+        receiver_id: receiverId,
+        content: text || '',
+        image_url: imagePath
       })
       .select()
       .single();
 
-    if (error) return showToast('Mesaj gönderilemedi: ' + error.message);
+    if (error) throw error;
 
-    db.messages.push(data);
-    DB.save(db);
+    inp.value = '';
+
+    if (imageInput) imageInput.value = '';
+
+    db.messages = db.messages || [];
+    if (!await loadDirectMessages()) {
+      db.messages.push(data);
+      showToast("Mesaj gönderildi, liste yenilenemedi.");
+    }
     renderApp();
+
+  } catch (error) {
+    showToast('Mesaj gönderilemedi: ' + error.message);
+  } finally {
+    send.disabled = false;
+    send.textContent = 'Gönder';
+  }
+});
+
+const chatImageInput = document.getElementById('chatImageInput');
+
+if (chatImageInput) {
+  chatImageInput.addEventListener('change', () => {
+    const file = chatImageInput.files?.[0];
+    const label = document.getElementById('chatImageFileName');
+
+    if (label) {
+      label.textContent = file ? file.name : '';
+    }
   });
+}
 
 const qImageInput = document.getElementById('qImageInput');
   if (qImageInput) qImageInput.addEventListener('change', (e) => {
@@ -2284,7 +2349,6 @@ const qImageInput = document.getElementById('qImageInput');
         sender_id: DB.currentUser.id,
         sender_name: state.userName,
         receiver_id: recipientId,
-        receiver_name: recipientName,
         content: `📐 Yeni ${subject} Sorusu Gönderildi: "${(questionText || 'Fotoğraflı soru').slice(0, 80)}" — Soru & Çözüm sekmesinden inceleyip yanıtlayabilirsiniz.`
       });
 
@@ -2940,7 +3004,7 @@ const enhancedMessagesPage = () => {
           const isMe = m.sender_id === myId;
           return `
           <div class="msg ${isMe ? 'me' : ''}">
-            ${m.image_url ? `<a href="${escapeHtml(m.image_url)}" target="_blank" rel="noopener"><img src="${escapeHtml(m.image_url)}" alt="Ekli fotoğraf" style="max-width:230px;max-height:220px;border-radius:10px;display:block;margin-bottom:6px;border:1px solid rgba(0,0,0,.1);" /></a>` : ''}
+            ${m.image_url ? `<a data-private-link target="_blank" rel="noopener"><img data-private-image="${escapeHtml(m.image_url)}" alt="Ekli fotoğraf" style="max-width:230px;max-height:220px;border-radius:10px;display:block;margin-bottom:6px;border:1px solid rgba(0,0,0,.1);" /></a>` : ''}
             ${m.content ? `<div>${escapeHtml(m.content)}</div>` : ''}
             <small style="display:block;font-size:10px;opacity:.75;margin-top:4px;">${m.created_at ? new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}</small>
           </div>`;
@@ -3481,43 +3545,10 @@ function syncQuickRoleSwitcher() {
 
 async function switchActiveRole(newRole) {
   if (!DB.currentUser) return;
-  let targetRole = newRole;
-
-  if (newRole === '__add_parent__') targetRole = 'parent';
-  if (newRole === '__add_teacher__') targetRole = 'teacher';
-
-  const currentRoles = getUserRolesList();
-  if (!currentRoles.includes(targetRole)) {
-    currentRoles.push(targetRole);
+  if (newRole !== DB.currentProfile?.role) {
+    showToast('Rol değişikliği şu anda desteklenmiyor.');
+    syncQuickRoleSwitcher();
   }
-
-  await supabaseClient
-    .from('profiles')
-    .update({ role: targetRole, roles: currentRoles })
-    .eq('id', DB.currentUser.id);
-
-  if (DB.currentProfile) {
-    DB.currentProfile.role = targetRole;
-    DB.currentProfile.roles = currentRoles;
-  }
-  state.role = targetRole;
-
-  if (targetRole === 'parent') {
-    await loadParentChildrenAndDetails(DB.currentUser.id);
-    state.page = 'parent-students';
-  } else if (targetRole === 'teacher') {
-    state.page = 'teacher-classes';
-  } else if (['tutor', 'tutor_seeker'].includes(targetRole)) {
-    state.page = 'tutoring';
-  } else if (['qa_student', 'qa_coach'].includes(targetRole)) {
-    state.page = 'questions';
-  } else {
-    state.page = 'dashboard';
-  }
-
-  syncQuickRoleSwitcher();
-  showToast(`Aktif panel değiştirildi: ${roleLabels[targetRole] || targetRole}`);
-  renderApp();
 }
 
 function renderVerificationAndRoleCard() {
@@ -3616,45 +3647,8 @@ document.addEventListener('click', async (e) => {
   }
 
   // Telefon Doğrulama Kodu Gönder (OTP)
-  if (e.target && e.target.id === 'sendPhoneOtpBtn') {
-    const phoneVal = document.getElementById('profilePhoneInput')?.value.trim();
-    if (!phoneVal || phoneVal.replace(/\D/g, '').length < 10) {
-      return showToast('Lütfen geçerli bir 10 haneli telefon numarası girin (Örn: 05551234567).');
-    }
-    const otp = String(Math.floor(100000 + Math.random() * 900000));
-    state.pendingPhoneNumber = phoneVal;
-    state.pendingPhoneOtp = otp;
-
-    await supabaseClient.from('profiles').update({ phone: phoneVal, phone_verified: false }).eq('id', DB.currentUser.id);
-    if (DB.currentProfile) {
-      DB.currentProfile.phone = phoneVal;
-      DB.currentProfile.phone_verified = false;
-    }
-
-    const row = document.getElementById('phoneOtpVerifyRow');
-    if (row) row.style.display = 'flex';
-    showToast(`📲 Doğrulama Kodu (${phoneVal}): ${otp} — Kodu kutuya girip onaylayın.`);
-  }
-
-  // Telefon Doğrulama Kodunu Onayla
-  if (e.target && e.target.id === 'confirmPhoneOtpBtn') {
-    const entered = document.getElementById('phoneOtpCodeInput')?.value.trim();
-    if (!entered || entered !== state.pendingPhoneOtp) {
-      return showToast('Hatalı doğrulama kodu! Lütfen kodu kontrol edin.');
-    }
-
-    await supabaseClient.from('profiles').update({
-      phone: state.pendingPhoneNumber,
-      phone_verified: true
-    }).eq('id', DB.currentUser.id);
-
-    if (DB.currentProfile) {
-      DB.currentProfile.phone = state.pendingPhoneNumber;
-      DB.currentProfile.phone_verified = true;
-    }
-    state.pendingPhoneOtp = null;
-    showToast('✅ Telefon numaranız başarıyla doğrulandı!');
-    renderApp();
+  if (['sendPhoneOtpBtn', 'confirmPhoneOtpBtn'].includes(e.target?.id)) {
+    showToast('SMS doğrulama henüz etkin değil.');
   }
 });
 
@@ -3694,17 +3688,7 @@ async function handleExistingAccountMultiBranch(email, password, role, branchInp
     return true;
   }
 
-  if (!currentRoles.includes(role)) currentRoles.push(role);
-  const mergedBranches = [prof?.branches, cleanBranch].filter(Boolean).join(', ');
-
-  await supabaseClient.from('profiles').update({
-    role,
-    roles: currentRoles,
-    coach_branches: currentCoachBranches,
-    branches: mergedBranches || prof?.branches || null
-  }).eq('id', uid);
-
-  showToast(`✅ Mevcut hesabınıza ${cleanBranch ? cleanBranch + ' branşı ve ' : ''}${roleLabels[role] || role} yetkisi eklendi!`);
+  showToast('Yeni rol veya branş ekleme henüz desteklenmiyor. Mevcut hesabınız açılıyor.');
   await enterAppWithUser(signInData.user);
   return true;
 }
@@ -3839,8 +3823,8 @@ function renderQaPortalPage(onlyArchive = false) {
 
         ${q.image_url ? `
         <div style="margin-bottom:12px;">
-          <a href="${escapeHtml(q.image_url)}" target="_blank" title="Tam boyut görüntüle">
-            <img src="${escapeHtml(q.image_url)}" alt="Soru Fotoğrafı" style="max-width:100%;max-height:280px;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:#f8fafc;" />
+          <a data-private-link target="_blank" title="Tam boyut görüntüle">
+            <img data-private-image="${escapeHtml(q.image_url)}" alt="Soru Fotoğrafı" style="max-width:100%;max-height:280px;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:#f8fafc;" />
           </a>
         </div>` : ''}
 
@@ -3852,7 +3836,7 @@ function renderQaPortalPage(onlyArchive = false) {
             <span style="font-size:11px;color:#15803d;">Doğrulanmış Çözüm</span>
           </div>
           <p style="margin:0;font-size:13.5px;color:#14532d;line-height:1.55;">${escapeHtml(q.answer || '')}</p>
-          ${q.answer_image_url ? `<img src="${escapeHtml(q.answer_image_url)}" alt="Çözüm Fotoğrafı" style="max-width:100%;max-height:240px;border-radius:10px;margin-top:8px;border:1px solid #86efac;" />` : ''}
+          ${q.answer_image_url ? `<img data-private-image="${escapeHtml(q.answer_image_url)}" alt="Çözüm Fotoğrafı" style="max-width:100%;max-height:240px;border-radius:10px;margin-top:8px;border:1px solid #86efac;" />` : ''}
         </div>` : ''}
 
         <!-- KOÇ İSE ÇÖZÜM GÖNDERME ALANI -->
