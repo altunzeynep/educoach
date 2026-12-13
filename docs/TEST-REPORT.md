@@ -55,7 +55,7 @@ Result: 29/29 reported successful
 
 Results are based on manual testing.
 Native Android device testing completed successfully as reported by the tester.
-Automated unit tests are not covered by this report.
+Automated project integrity tests are included; business logic unit tests are outside this scope.
 Production security certification is outside project scope.
 
 ## Native Android Device Testing
@@ -74,4 +74,20 @@ Result: 10/10 reported successful
 - PASS: No critical crashes during testing
 
 Total reported manual tests: 39/39.
+
+
+## Automated Project Tests
+
+Command: npm test
+Framework: Node.js built-in test runner
+Result: 6/6 passed
+
+- Core application files
+- JavaScript syntax validation
+- Source and mobile module synchronization
+- HTML script references
+- Capacitor dependencies
+- Android manifest
+
+Total: 39 reported manual tests and 6 automated checks.
 

@@ -1,10 +1,10 @@
 {
   "name": "educoach-app",
   "version": "1.0.0",
-  "description": "Bu klasör, eğitim takip sistemi için hazırlanmış ön yüz taslağıdır.",
+  "description": "EduCoach - Mobile education and student progress platform",
   "main": "app.js",
   "scripts": {
-    "test": "node --check app.js && node --check storage.js && node --check www/app.js && node --check www/storage.js"
+    "test": "node --test tests/project.test.cjs"
   },
   "repository": {
     "type": "git",
