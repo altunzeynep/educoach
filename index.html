@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/learning-centers.css">
 <link rel="stylesheet" href="css/mentor-memory.css">
 <link rel="stylesheet" href="css/world-career.css">
-</head>
+<link rel="stylesheet" href="css/landing-v2.css"><link rel="stylesheet" href="css/landing-premium.css"><link rel="stylesheet" href="css/auth-premium.css"><link rel="stylesheet" href="css/edu-motion.css"><link rel="stylesheet" href="css/buddy-walk.css"><link rel="stylesheet" href="css/student-portal.css"><link rel="stylesheet" href="css/edu-world-immersive.css"></head>
 <body>
   <div id="offlineBanner" class="hidden" style="background:#d63031;color:#fff;text-align:center;padding:8px 12px;font-size:12px;font-weight:600;position:sticky;top:0;z-index:9999;">
     İnternet bağlantısı yok. Verilerinizi senkronize etmek için lütfen bağlantınızı kontrol edin.
@@ -36,35 +36,420 @@
   </div>
 
   <!-- 1. TANITIM EKRANI -->
-  <section id="landing" class="landing ec-welcome ec-purple">
-    <header class="ep-header ep-wrap">
-      <a class="ep-wordmark" href="#landing">EduCoach<span>.</span></a>
-      <nav aria-label="Ana menü"><a href="#ep-platform">Platform</a><a href="#ep-roles">Kimler için?</a><a href="#ep-arena">EduArena</a></nav>
-      <button id="openDemoTop" class="ep-button ep-secondary">Giriş yap <span aria-hidden="true">↗</span></button>
-    </header>
-    <main>
-      <section class="ep-hero ep-wrap">
-        <div class="ep-intro"><p class="ep-label"><span></span> Bütünleşik öğrenme platformu</p><h1>Eğitimin tüm dünyası.<br><span>Tek bir platformda.</span></h1><p class="ep-description">Öğrenmeyi planla, gelişimini takip et, öğretmenlerinle bağlantıda kal. EduCoach ile eğitim yolculuğunun kontrolünü eline al.</p><div class="ep-actions"><button id="openDemo" class="ep-button ep-primary">Hemen başla <span aria-hidden="true">→</span></button><a href="#ep-platform" class="ep-button ep-secondary">Platformu keşfet</a></div></div>
-        <div class="ep-stage" aria-label="EduCoach öğrenci paneli tasarım önizlemesi">
-          <div class="ep-stage-grid"></div><div class="ep-product">
-            <aside class="ep-product-nav"><strong>EduCoach<span>.</span></strong><small>ÇALIŞMA ALANIM</small><div class="ep-selected">⌂ &nbsp; Genel bakış</div><div>✓ &nbsp; Görevlerim</div><div>◷ &nbsp; Odaklan</div><div>▤ &nbsp; Denemelerim</div><div>▧ &nbsp; Defterlerim</div></aside>
-            <div class="ep-product-main"><div class="ep-product-top"><span>Öğrenci / Genel bakış</span><span class="ep-avatar">Ö</span></div><div class="ep-product-title"><div><small>ÖĞRENME YOLCULUĞUN</small><h2>Merhaba, öğrenci!</h2><p>Bugün hedeflerine bir adım daha yaklaş.</p></div><span class="ep-preview-label">Örnek ekran</span></div>
-            <div class="ep-metrics"><div><small>Tamamlanan görev</small><strong>8<span>/12</span></strong><div class="ep-mini-progress"><i></i></div></div><div><small>Haftalık çalışma</small><strong>6<span> sa 20 dk</span></strong><small>Bu haftanın özeti</small></div><div><small>Son deneme</small><strong>72<span> net</span></strong><small>Gelişimini takip et</small></div></div>
-            <div class="ep-product-bottom"><div class="ep-graph"><h3>Çalışma düzenin</h3><div class="ep-bars"><div><i style="--bar:45%"></i><small>Pzt</small></div><div><i style="--bar:75%"></i><small>Sal</small></div><div><i style="--bar:55%"></i><small>Çar</small></div><div><i style="--bar:90%"></i><small>Per</small></div><div><i style="--bar:68%"></i><small>Cum</small></div><div><i style="--bar:40%"></i><small>Cmt</small></div><div><i style="--bar:83%"></i><small>Paz</small></div></div></div><div class="ep-focus"><h3>Odak zamanı</h3><div class="ep-clock">25:00<small>Pomodoro</small></div><span>Bir sonraki çalışma</span></div></div></div>
-          </div><div class="ep-stage-caption">ÖĞRENCİ PANELİ · TEMSİLİ VERİLER</div>
+  <section id="landing" class="landing ec-welcome ec-v2">
+
+<header class="ec-header">
+  <div class="ec-container ec-header-inner">
+
+    <a href="#landing" class="ec-logo">
+      <img src="assets/images/brand/logo.png" alt="EduCoach">
+    </a>
+
+    <nav class="ec-menu" aria-label="Ana menü">
+
+      <details class="ec-dropdown" onclick="if(event.target.closest('a'))this.removeAttribute('open')">
+        <summary>Özellikler</summary>
+
+        <div class="ec-dropdown-content">
+          <a href="#ec-plan">Planlama ve takip</a>
+          <a href="#ec-learn">Öğrenme araçları</a>
+          <a href="#ec-world">EduWorld</a>
+          <a href="#ec-games">EduArena</a>
+          <a href="#ec-connect">Eğitim topluluğu</a>
+          <a href="#ec-career">Kariyer ve gelişim</a>
         </div>
-      </section>
-      <section id="ep-platform" class="ep-section ep-wrap"><p class="ep-label">PLATFORM</p><h2>İhtiyacın olan araçlar, bir arada.</h2><p class="ep-section-copy">Günlük çalışmadan sınıf yönetimine, öğrenmenin her adımına destek.</p><div class="ep-modules">
-<article><span class="ep-module-number">01</span><h3>Okul takibi</h3><p>Görevler, deneme sonuçları ve akademik gelişim.</p></article><article><span class="ep-module-number">02</span><h3>Soru çözümü</h3><p>Fotoğraflı soru sorma ve eğitmen desteği.</p></article><article><span class="ep-module-number">03</span><h3>Dijital çalışma</h3><p>Pomodoro, defterler ve kişisel çalışma düzeni.</p></article><article><span class="ep-module-number">04</span><h3>Özel ders</h3><p>Eğitmen ilanlarını keşfet, ders talebi oluştur.</p></article></div></section>
-      <section id="ep-roles" class="ep-role-section"><div class="ep-wrap ep-section"><p class="ep-label">HERKES İÇİN EDUCOACH</p><h2>Aynı hedef. Farklı ihtiyaçlar.</h2><div class="ep-roles"><article><h3>Öğrenciler</h3><p>Çalışmalarını düzenle ve gelişimini takip et.</p></article><article><h3>Öğretmenler</h3><p>Sınıflarını yönet, öğrencilerinle iletişim kur.</p></article><article><h3>Veliler</h3><p>Onaylı bağlantıyla çocuğunun akademik gelişimini izle.</p></article></div></div></section>
-      <section id="ep-arena" class="ep-wrap ep-section"><div class="ep-arena-banner"><div><p class="ep-label">EDUARENA · ANTRENMAN</p><h2>Merakınla yarış.</h2><p>Genel kültür, tarih, coğrafya, bilim ve İngilizce. Takma adını seç, hesabın olmadan oyna.</p><button id="guestStart" class="ep-button ep-arena-button">Misafir olarak oyna →</button></div><div class="ep-arena-preview" aria-hidden="true"><small>GENEL KÜLTÜR</small><strong>Bilgini keşfet.</strong><div><span>01</span><span>02</span><span>03</span><span>04</span></div><small>10, 20 veya 50 soruluk antrenman</small></div></div></section>
-    </main><footer class="ep-footer ep-wrap"><a class="ep-wordmark" href="#landing">EduCoach<span>.</span></a><span>Öğrenmenin her adımında.</span><a href="privacy.html">Gizlilik</a></footer>
+      </details>
+
+      <a href="#ec-connect">Kimler için?</a>
+      <a href="#ec-about">Hakkımızda</a>
+
+    </nav>
+
+    <button id="openDemoTop" class="ec-button ec-button-dark">
+      Giriş yap
+    </button>
+
+  </div>
+</header>
+
+<main class="ec-landing-main">
+
+  <!-- 01 - HERO -->
+  <section class="ec-container ec-hero">
+
+    <div class="ec-hero-copy">
+
+        <p class="ec-eyebrow">
+            EDUCOACH / YENİ NESİL EĞİTİM
+        </p>
+
+        <h1>Eğitim hayatın.<br>Tek bir çalışma alanında.</h1>
+
+        <p class="ec-description">
+            Planla, öğren, iş birliği yap ve gelişimini keşfet.
+            <br>Öğrenciler, öğretmenler ve veliler için tasarlandı.
+        </p>
+
+        <div class="ec-hero-actions">
+            <button id="openDemo" class="ec-button ec-button-dark">
+                EduCoach'u kullanmaya başla →
+            </button>
+
+            <a href="#ec-plan" class="ec-button ec-button-light">
+                Platformu keşfet
+            </a>
+        </div>
+
+    </div>
+
+    <div class="ec-showcase">
+
+        <div class="ec-preview">
+
+            <div class="ec-preview-toolbar">
+                <div class="ec-window-dots">
+                    <i></i><i></i><i></i>
+                </div>
+
+                <span>EduCoach / Kişisel çalışma alanım</span>
+                <span class="ec-demo-label">Önizleme</span>
+            </div>
+
+            <div class="ec-preview-body">
+
+                <aside class="ec-preview-sidebar">
+                    <strong>EduCoach.</strong>
+
+                    <small>ÇALIŞMA ALANIM</small>
+
+                    <span class="ec-preview-selected">⌂ Genel bakış</span>
+                    <span>✓ Planlayıcı</span>
+                    <span>◷ EduWorld</span>
+                    <span>▥ EduStats</span>
+                    <span>▤ Defterler</span>
+                    <span>◇ EduArena</span>
+
+                    <small>ÖĞRENME</small>
+
+                    <span>EduVoice</span>
+                    <span>EduMentor</span>
+                    <span>EduCareer</span>
+                </aside>
+
+                <div class="ec-preview-main">
+
+                    <small>KİŞİSEL ÇALIŞMA ALANI</small>
+
+                    <h3>Bugün, yeni bir başlangıç.</h3>
+
+                    <p>Çalışmalarına kaldığın yerden devam et.</p>
+
+                    <div class="ec-stat-row">
+
+                        <article>
+                            <small>Haftalık çalışma</small>
+                            <strong>12,5 <em>saat</em></strong>
+                            <span>Çalışma süresi</span>
+                        </article>
+
+                        <article>
+                            <small>Tamamlanan görevler</small>
+                            <strong>8 <em>/ 12</em></strong>
+                            <span>Haftalık hedef</span>
+                        </article>
+
+                        <article>
+                            <small>Günlük ilerleme</small>
+                            <strong>%67</strong>
+                            <div class="ec-progress"><i></i></div>
+                        </article>
+
+                    </div>
+
+                    <div class="ec-preview-grid">
+
+                        <article class="ec-preview-card">
+
+                            <strong>Çalışma düzenin</strong>
+                            <p>Haftalık çalışma özeti</p>
+
+                            <div class="ec-chart"
+                                 role="img"
+                                 aria-label="Temsili haftalık çalışma grafiği">
+
+                                <div><i style="--h:40%"></i><small>Pzt</small></div>
+                                <div><i style="--h:70%"></i><small>Sal</small></div>
+                                <div><i style="--h:52%"></i><small>Çar</small></div>
+                                <div><i style="--h:90%"></i><small>Per</small></div>
+                                <div><i style="--h:64%"></i><small>Cum</small></div>
+                                <div><i style="--h:80%"></i><small>Cmt</small></div>
+                                <div><i style="--h:35%"></i><small>Paz</small></div>
+
+                            </div>
+
+                        </article>
+
+                        <article class="ec-preview-card ec-today">
+
+                            <strong>Bugünün planı</strong>
+
+                            <p>✓ Matematik tekrarı</p>
+                            <p>✓ İngilizce çalışması</p>
+                            <p>○ Konu tekrarı</p>
+
+                            <div class="ec-mini-focus">
+                                <small>ODAKLANMA</small>
+                                <strong>25:00</strong>
+                                <span>Pomodoro</span>
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="ec-preview-caption">
+                EduCoach çalışma alanı · Temsili veriler
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="ec-hero-audience">
+        <span>Öğrenciler için.</span>
+        <span>Öğretmenler için.</span>
+        <span>Veliler için.</span>
+        <span>Mentorlar için.</span>
+    </div>
+
+</section>
+
+  <!-- 02 - PLANLAMA -->
+  <section id="ec-plan" class="ec-feature ec-container">
+
+    <div>
+      <p class="ec-eyebrow">01 / PLANLAMA</p>
+      <h2>Hedeflerin için<br>yer aç.</h2>
+      <p>
+        Görevlerini düzenle, sınav sonuçlarını takip et
+        ve çalışma alışkanlıklarını daha yakından tanı.
+      </p>
+
+      <div class="ec-tags">
+        <span>Planlayıcı</span>
+        <span>EduStats</span>
+        <span>Akademik takip</span>
+      </div>
+    </div>
+
+    <div class="ec-feature-visual ec-visual-lavender">
+      <img src="assets/images/buddy/buddy-thinking.png"
+           alt="EduBuddy çalışma planı hazırlıyor"
+           loading="lazy">
+    </div>
+
   </section>
+
+  <!-- 03 - ÖĞRENME -->
+  <section id="ec-learn" class="ec-feature ec-container">
+
+    <div class="ec-feature-visual ec-visual-paper">
+      <img src="assets/images/buddy/buddy-study.png"
+           alt="EduBuddy kitap okuyor" loading="lazy">
+    </div>
+
+    <div>
+      <p class="ec-eyebrow">02 / ÖĞRENME</p>
+      <h2>Bilgiyi keşfet.<br>Kendi hızında ilerle.</h2>
+      <p>
+        Dijital defterler, hafıza kartları, ses kayıtları
+        ve İngilizce çalışmalarıyla öğrenme deneyimini
+        kişiselleştir.
+      </p>
+
+      <div class="ec-tags">
+        <span>Dijital defter</span>
+        <span>EduVoice</span>
+        <span>İngilizce</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 04 - EDUWORLD -->
+  <section id="ec-world" class="ec-world-section">
+
+    <div class="ec-container ec-feature">
+
+      <div>
+        <p class="ec-eyebrow">03 / EDUWORLD</p>
+        <h2>Dünyayı sustur.<br>Kendine odaklan.</h2>
+        <p>
+          Çalışma atmosferini seç.
+          Odaklanma zamanlayıcısıyla kendi ritmini oluştur.
+        </p>
+        <div class="ec-world-clock">25:00</div>
+        <small>Bir sonraki odaklanma seansın.</small>
+      </div>
+
+      <div class="ec-world-image">
+        <img src="assets/images/EDU1.jpg"
+             alt="EduWorld çalışma ortamı" loading="lazy">
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- 05 - EDUARENA -->
+  <section id="ec-games" class="ec-feature ec-container">
+
+    <div>
+      <p class="ec-eyebrow">04 / EDUARENA</p>
+      <h2>Öğrenmek hiç<br>bu kadar eğlenceli olmamıştı.</h2>
+      <p>
+        Genel kültür, bilim, tarih ve daha fazlası.
+        Bilgini test et ve kendine meydan oku.
+      </p>
+
+      <button id="guestStart" class="ec-button ec-button-dark">
+        Misafir olarak oyna →
+      </button>
+    </div>
+
+    <div class="ec-feature-visual ec-visual-gold">
+      <img src="assets/images/buddy/buddy-success.png"
+           alt="EduBuddy başarını kutluyor" loading="lazy">
+    </div>
+
+  </section>
+
+  <!-- 06 - ROLLER -->
+  <section id="ec-connect" class="ec-container ec-roles-section">
+
+    <p class="ec-eyebrow">05 / BİRLİKTE ÖĞREN</p>
+    <h2>Herkes için bir çalışma alanı.</h2>
+
+    <div class="ec-roles-grid">
+
+      <article>
+        <span>01</span>
+        <h3>Öğrenciler</h3>
+        <p>Hedeflerini belirle, çalış ve gelişimini takip et.</p>
+      </article>
+
+      <article>
+        <span>02</span>
+        <h3>Öğretmenler</h3>
+        <p>Sınıflarını düzenle ve öğrencilerinle iletişim kur.</p>
+      </article>
+
+      <article>
+        <span>03</span>
+        <h3>Veliler</h3>
+        <p>Çocuğunun eğitim yolculuğunu takip et.</p>
+      </article>
+
+      <article>
+        <span>04</span>
+        <h3>Koçlar</h3>
+        <p>Bilginle öğrencilere rehberlik et.</p>
+      </article>
+
+    </div>
+
+  </section>
+
+  <!-- 07 - KARİYER -->
+  <section id="ec-career" class="ec-container ec-feature">
+
+    <div class="ec-feature-visual ec-visual-blue">
+      <img src="assets/images/buddy/buddy-student.png"
+           alt="EduBuddy eğitim yolculuğuna hazır"
+           loading="lazy">
+    </div>
+
+    <div>
+      <p class="ec-eyebrow">06 / GELECEK</p>
+      <h2>Bugünü öğren.<br>Yarını keşfet.</h2>
+      <p>
+        Kariyer seçeneklerini incele, eğitim hedeflerini
+        keşfet ve EduMentor ile gelişim yolculuğuna yön ver.
+      </p>
+
+      <div class="ec-tags">
+        <span>EduCareer</span>
+        <span>EduMentor</span>
+        <span>EduBuddy</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 08 - KAPANIŞ -->
+  <section id="ec-about" class="ec-final-section">
+
+    <div class="ec-container ec-final-inner">
+
+      <img src="assets/images/buddy/buddy-welcome.png"
+           alt="" loading="lazy">
+
+      <p class="ec-eyebrow">EDUCOACH</p>
+      <h2>Geleceğin, bugün başlar.</h2>
+      <p>Öğren. Geliş. Başar.</p>
+
+      <a href="#openDemo" class="ec-button ec-button-dark">
+        Yolculuğuna başla →
+      </a>
+
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="ec-footer ec-container">
+  <strong>EduCoach.</strong>
+  <span>Öğrenmenin her adımında.</span>
+  <a href="privacy.html">Gizlilik politikası</a>
+</footer>
+
+</section>
   <section id="guestArena" class="ec-arena hidden" aria-labelledby="arenaTitle"><header class="ec-arena-header"><button id="guestBack" class="ec-outline">← Geri</button><strong>edu<span>arena.</span></strong><span>ANTRENMAN</span></header><main id="arenaBody" class="ec-arena-body"></main></section>
 
   <!-- 2. GİRİŞ / KAYIT OL EKRANI -->
     <!-- 2. GİRİŞ & KAYIT EKRANI (3 KAPILI AKILLI MİMARİ) -->
   <section id="authSection" class="auth-section hidden" style="min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#f4f6fb 0%,#e9ecf8 100%);">
+<aside class="ec-auth-brand">
+    <img class="ec-auth-logo"
+         src="assets/images/brand/logo.png"
+         alt="EduCoach">
+
+    <div class="ec-auth-brand-copy">
+        <span class="ec-auth-kicker">
+            YOUR NEXT CHAPTER
+        </span>
+
+        <h1>Her yolculuk<br>bir adımla<br><em>başlar.</em></h1>
+
+        <p>
+            Öğrenmek, öğretmek ve gelişmek için
+            tasarlanmış yeni nesil eğitim deneyimi.
+        </p>
+    </div>
+
+    <img class="ec-auth-mascot"
+         src="assets/images/buddy/buddy-welcome.png"
+         alt="EduBuddy">
+
+    <div class="ec-auth-slogan">
+        ÖĞREN · GELİŞ · BAŞAR
+    </div>
+</aside>
     <div style="width:100%;max-width:760px;background:#fff;border-radius:24px;padding:28px;box-shadow:0 20px 50px rgba(20,25,60,.08);border:1px solid #eceef8;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
         <div style="display:flex;align-items:center;gap:10px;">
@@ -79,21 +464,21 @@
 
       <!-- ADIM A: 3 ANA KAPI SEÇİMİ -->
       <div id="gateSelectorBox">
-        <h2 style="font-size:20px;margin:0 0 4px;color:#181b34;">Hangi amaçla giriş yapıyorsunuz?</h2>
-        <p style="font-size:13px;color:#667085;margin:0 0 16px;">Size özel sadeleştirilmiş paneli açmak için aşağıdan bir alan seçin.</p>
+        <h2 style="font-size:20px;margin:0 0 4px;color:#181b34;">EduCoach'a hoş geldin.</h2>
+        <p style="font-size:13px;color:#667085;margin:0 0 16px;">Sana uygun çalışma alanını seçerek devam et.</p>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;">
           <!-- KAPI 1: OKUL TAKİP -->
           <div class="gate-card" role="button" tabindex="0" data-select-gate="school" style="cursor:pointer;border:2px solid #e2e8f0;border-radius:18px;padding:18px;background:#fafbff;transition:.2s;">
-            <div style="font-size:28px;margin-bottom:8px;">🏫</div>
-            <strong style="font-size:15px;color:#181b34;display:block;margin-bottom:6px;">Okul Takip Sistemi</strong>
+            <div class="ec-gate-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2 10 10-6 10 6-10 6-10-6Z"/><path d="M6 12.5V18c4 3 8 3 12 0v-5.5M22 10v7"/></svg></div>
+            <strong style="font-size:15px;color:#181b34;display:block;margin-bottom:6px;">Akademik Takip</strong>
             <p style="font-size:12px;color:#667085;line-height:1.5;margin:0 0 10px;">İlkokul, Ortaokul, LGS, Lise ve YKS için öğrenci, veli ve okul öğretmeni takip paneli.</p>
             <span style="font-size:11px;font-weight:700;color:#5b5bd6;">Öğrenci • Veli • Öğretmen →</span>
           </div>
 
           <!-- KAPI 2: ÖZEL DERS -->
           <div class="gate-card" role="button" tabindex="0" data-select-gate="tutoring" style="cursor:pointer;border:2px solid #e2e8f0;border-radius:18px;padding:18px;background:#fffaf5;transition:.2s;">
-            <div style="font-size:28px;margin-bottom:8px;">⭐</div>
+            <div class="ec-gate-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2ZM12 6v15"/></svg></div>
             <strong style="font-size:15px;color:#181b34;display:block;margin-bottom:6px;">Özel Ders Platformu</strong>
             <p style="font-size:12px;color:#667085;line-height:1.5;margin:0 0 10px;">4. sınıftan YKS ve KPSS'ye kadar branş/seviye bazlı özel ders ilanı verin veya hoca bulun.</p>
             <span style="font-size:11px;font-weight:700;color:#d97706;">Ders Al • İlan Ver →</span>
@@ -101,7 +486,7 @@
 
           <!-- KAPI 3: SORU ÇÖZÜM & KOÇLUK -->
           <div class="gate-card" role="button" tabindex="0" data-select-gate="qa" style="cursor:pointer;border:2px solid #e2e8f0;border-radius:18px;padding:18px;background:#f4fbf8;transition:.2s;">
-            <div style="font-size:28px;margin-bottom:8px;">📸</div>
+            <div class="ec-gate-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z"/><path d="M10 9a2.5 2.5 0 1 1 4 2c-1 .5-1.5 1-1.5 2M12.5 16h.01"/></svg></div>
             <strong style="font-size:15px;color:#181b34;display:block;margin-bottom:6px;">Soru Çözüm & Koçluk</strong>
             <p style="font-size:12px;color:#667085;line-height:1.5;margin:0 0 10px;">YKS, LGS, KPSS ve mezunlar için fotoğraflı soru sorma ve üniversiteli koç/çözücü başvurusu.</p>
             <span style="font-size:11px;font-weight:700;color:#059669;">Soru Sor • Koç Başvurusu →</span>
@@ -292,8 +677,15 @@
 <script src="js/learning-centers.js"></script>
 <script src="js/mentor-memory.js"></script>
 <script src="js/world-career.js"></script>
-<script src="js/edu-stats.js"></script><script src="js/edu-voice.js"></script><script src="js/edu-buddy.js"></script><script src="js/admin-studio.js"></script><script src="js/arena-online.js"></script></body>
+<script src="js/edu-stats.js"></script><script src="js/edu-voice.js"></script><script src="js/edu-buddy.js"></script><script src="js/admin-studio.js"></script><script src="js/arena-online.js"></script><script src="js/edu-motion.js"></script><script src="js/buddy-walk.js"></script><script src="js/student-portal.js"></script><script src="js/edu-world-immersive.js"></script></body>
 </html>
+
+
+
+
+
+
+
 
 
 

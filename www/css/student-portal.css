@@ -1,0 +1,574 @@
+﻿#app[data-role="student"] {
+    --portal-paper:#FAF7F2;
+    --portal-ink:#182538;
+    --portal-line:#E1DCD5;
+    background:var(--portal-paper);
+    color:var(--portal-ink);
+}
+
+#ecPortalNav {
+    display:none;
+}
+
+#app[data-role="student"] .ec-editorial {
+    max-width:1320px;
+    margin:auto;
+    font-family:Inter,system-ui,sans-serif;
+}
+
+.ec-daily-banner {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    min-height:205px;
+    background:#E6EAF0;
+    padding:32px 42px;
+    overflow:hidden;
+    position:relative;
+    gap:24px;
+    border-bottom:4px solid #0F2A4D;
+}
+
+.ec-daily-banner small {
+    color:#52647B;
+    font-size:11px;
+    letter-spacing:2px;
+    font-weight:700;
+}
+
+.ec-daily-banner h1 {
+    color:#0F2A4D;
+    font-size:clamp(30px,4vw,51px);
+    letter-spacing:-2px;
+    margin:12px 0;
+}
+
+.ec-daily-banner p {
+    font-size:16px;
+    color:#52647B;
+    margin:0;
+}
+
+.ec-daily-banner img {
+    width:165px;
+    height:165px;
+    object-fit:contain;
+    animation:portalBuddy 5s ease-in-out infinite;
+}
+
+.ec-section-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin:34px 0 18px;
+}
+
+.ec-section-heading h2 {
+    font-size:23px;
+    font-weight:700;
+    letter-spacing:-.7px;
+    margin:0;
+    color:#182538;
+}
+
+.ec-section-heading button,
+.ec-text-link {
+    color:#6A3FA0;
+    border:0;
+    background:none;
+    font-size:13px;
+    font-weight:650;
+    padding:8px 0;
+}
+
+.ec-editorial-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:24px;
+}
+
+.ec-editorial-feature {
+    display:block;
+    width:100%;
+    padding:0;
+    text-align:left;
+    border:0;
+    border-bottom:1px solid #DCD6CE;
+    background:transparent;
+    color:#182538;
+    overflow:hidden;
+    transition:transform .25s ease;
+    animation:portalEnter .6s ease both;
+}
+
+.ec-editorial-feature:nth-child(2) {
+    animation-delay:.12s;
+}
+
+.ec-editorial-feature:nth-child(3) {
+    animation-delay:.24s;
+}
+
+.ec-editorial-picture {
+    aspect-ratio:16/10;
+    position:relative;
+    overflow:hidden;
+}
+
+.ec-editorial-picture img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    transition:transform .5s ease;
+}
+
+.ec-room-picture img {
+    object-fit:cover;
+}
+
+.ec-planning-picture {
+    background:#EDE6F7;
+}
+
+.ec-learning-picture {
+    background:#E6E9DE;
+}
+
+.ec-editorial-picture > span {
+    position:absolute;
+    bottom:0;
+    left:0;
+    background:#0F2A4D;
+    color:white;
+    padding:9px 12px;
+    font-size:10px;
+    letter-spacing:1.4px;
+}
+
+.ec-editorial-feature:hover img {
+    transform:scale(1.055);
+}
+
+.ec-editorial-feature:hover {
+    transform:translateY(-3px);
+}
+
+.ec-editorial-copy {
+    padding:20px 2px;
+}
+
+.ec-editorial-copy small {
+    font-size:10px;
+    font-weight:750;
+    color:#6A3FA0;
+    letter-spacing:1.4px;
+}
+
+.ec-editorial-copy h3 {
+    font-size:23px;
+    line-height:1.25;
+    margin:10px 0;
+    letter-spacing:-.6px;
+}
+
+.ec-editorial-copy p {
+    color:#62636C;
+    font-size:14px;
+    line-height:1.6;
+}
+
+.ec-editorial-copy b {
+    font-size:12px;
+    color:#0F2A4D;
+}
+
+.ec-editorial-stats {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    border-top:1px solid #DDD7D0;
+    border-bottom:1px solid #DDD7D0;
+    padding:22px 0;
+}
+
+.ec-editorial-stats article {
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    padding:14px 22px;
+    border-right:1px solid #DDD7D0;
+}
+
+.ec-editorial-stats article:last-child {
+    border:0;
+}
+
+.ec-editorial-stats small {
+    color:#62636C;
+    font-size:10px;
+    letter-spacing:.8px;
+}
+
+.ec-editorial-stats strong {
+    font-size:clamp(23px,3vw,35px);
+    letter-spacing:-1.5px;
+}
+
+.ec-editorial-stats span {
+    font-size:11px;
+    color:#62636C;
+}
+
+.ec-editorial-columns {
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+    gap:40px;
+}
+
+.ec-editorial-list {
+    min-width:0;
+}
+
+.ec-editorial-task {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border-bottom:1px solid #DDD7D0;
+    padding:16px 0;
+    cursor:pointer;
+}
+
+.ec-editorial-task input {
+    accent-color:#1E5E4B;
+    width:18px;
+    height:18px;
+}
+
+.ec-editorial-task > div {
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    gap:5px;
+}
+
+.ec-editorial-task small,
+.ec-editorial-task > span {
+    font-size:11px;
+    color:#62636C;
+}
+
+.ec-editorial-task input:checked + div strong {
+    text-decoration:line-through;
+    color:#777;
+}
+
+.ec-editorial-empty {
+    padding:24px 18px;
+    background:#F0ECE6;
+    border-left:3px solid #C7CDD6;
+    color:#62636C;
+    font-size:14px;
+    line-height:1.7;
+}
+
+.ec-weekly-time {
+    color:#0F2A4D;
+    font-size:34px;
+    letter-spacing:-1.5px;
+}
+
+.ec-editorial-list p {
+    color:#62636C;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.ec-editorial-progress {
+    height:8px;
+    background:#E4DFD9;
+    overflow:hidden;
+    margin-top:16px;
+}
+
+.ec-editorial-progress i {
+    display:block;
+    height:100%;
+    background:#6A3FA0;
+    animation:portalProgress .9s ease-out both;
+    transform-origin:left;
+}
+
+.ec-teacher-note {
+    border-left:3px solid #D6A245;
+    padding:8px 16px;
+    margin-bottom:10px;
+}
+
+.ec-discover-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:20px;
+}
+
+.ec-discover-grid button {
+    border:0;
+    padding:26px;
+    text-align:left;
+    background:#EDE6F7;
+    color:#182538;
+    transition:transform .25s;
+}
+
+.ec-discover-grid button:nth-child(2) {
+    background:#E5EBE7;
+}
+
+.ec-discover-grid button:nth-child(3) {
+    background:#F2E9DE;
+}
+
+.ec-discover-grid button:hover {
+    transform:translateY(-4px);
+}
+
+.ec-discover-grid small {
+    font-size:10px;
+    letter-spacing:1px;
+}
+
+.ec-discover-grid h3 {
+    font-size:24px;
+    margin:18px 0 8px;
+}
+
+.ec-discover-grid p,
+.ec-discover-grid span {
+    font-size:13px;
+}
+
+.ec-academic-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin:30px 0;
+}
+
+.ec-parent-request {
+    background:#F2E9DE;
+    border-left:4px solid #D6A245;
+    padding:20px;
+    margin-top:20px;
+}
+
+#app[data-role="student"] .ec-editorial .btn-primary {
+    background:#0F2A4D;
+    box-shadow:none;
+    border-radius:7px;
+}
+
+#app[data-role="student"] .ec-editorial .btn-light {
+    border:1px solid #D6D0C8;
+    box-shadow:none;
+    border-radius:7px;
+}
+
+.ec-editorial button:focus-visible,
+#ecPortalNav button:focus-visible,
+#ecPortalNav summary:focus-visible {
+    outline:3px solid #3366CC;
+    outline-offset:3px;
+}
+
+@media(min-width:1101px) {
+
+    #app[data-role="student"] > .sidebar {
+        display:none;
+    }
+
+    #app[data-role="student"] .app-main {
+        width:100%;
+        margin-left:0;
+    }
+
+    #app[data-role="student"] .content {
+        width:min(1400px,100%);
+        padding:28px 40px 60px;
+    }
+
+    #app[data-role="student"] .topbar {
+        background:#FFFFFF;
+        height:75px;
+        padding:0 40px;
+    }
+
+    #app[data-role="student"] .menu-btn {
+        display:none;
+    }
+
+    #app[data-role="student"] #ecMobileNav {
+        display:none;
+    }
+
+    #app[data-role="student"] #ecPortalNav {
+        position:relative;
+        z-index:34;
+        display:flex;
+        align-items:center;
+        gap:22px;
+        padding:0 40px;
+        min-height:58px;
+        background:#FFFFFF;
+        border-bottom:1px solid #DDD7D0;
+    }
+
+    #ecPortalNav > button,
+    #ecPortalNav summary {
+        border:0;
+        background:transparent;
+        font-size:13px;
+        color:#182538;
+        font-weight:600;
+        padding:18px 2px;
+        cursor:pointer;
+        white-space:nowrap;
+    }
+
+    #ecPortalNav button[aria-current="page"] {
+        color:#6A3FA0;
+        box-shadow:inset 0 -3px #6A3FA0;
+    }
+
+    #ecPortalNav details {
+        position:relative;
+    }
+
+    #ecPortalNav summary {
+        list-style:none;
+    }
+
+    #ecPortalNav summary::after {
+        content:" +";
+    }
+
+    .ec-portal-dropdown {
+        position:absolute;
+        top:100%;
+        left:0;
+        min-width:240px;
+        max-height:65vh;
+        overflow:auto;
+        background:#FFFDFB;
+        border:1px solid #DDD7D0;
+        box-shadow:0 14px 40px #18253818;
+        padding:10px;
+    }
+
+    .ec-portal-dropdown button {
+        display:block;
+        width:100%;
+        padding:13px;
+        border:0;
+        background:transparent;
+        text-align:left;
+        font-size:13px;
+        color:#182538;
+    }
+
+    .ec-portal-dropdown button:hover {
+        background:#EDE6F7;
+    }
+
+    .ec-portal-spacer {
+        flex:1;
+    }
+}
+
+@media(max-width:850px) {
+
+    .ec-editorial-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .ec-editorial-stats {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .ec-editorial-stats article:nth-child(2) {
+        border-right:0;
+    }
+
+    .ec-editorial-columns {
+        grid-template-columns:1fr;
+        gap:8px;
+    }
+}
+
+@media(max-width:580px) {
+
+    #app[data-role="student"] .content {
+        padding:16px 16px 100px;
+    }
+
+    .ec-daily-banner {
+        padding:24px 20px;
+        min-height:155px;
+    }
+
+    .ec-daily-banner h1 {
+        font-size:29px;
+    }
+
+    .ec-daily-banner p {
+        font-size:13px;
+    }
+
+    .ec-daily-banner img {
+        width:90px;
+        height:115px;
+    }
+
+    .ec-editorial-grid,
+    .ec-discover-grid {
+        grid-template-columns:1fr;
+        gap:20px;
+    }
+
+    .ec-section-heading h2 {
+        font-size:20px;
+    }
+
+    .ec-section-heading button {
+        font-size:11px;
+    }
+
+    .ec-editorial-stats article {
+        padding:12px;
+    }
+
+    .ec-editorial-copy h3 {
+        font-size:22px;
+    }
+}
+
+@keyframes portalEnter {
+    from {opacity:0;transform:translateY(16px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+@keyframes portalProgress {
+    from {transform:scaleX(0)}
+    to {transform:scaleX(1)}
+}
+
+@keyframes portalBuddy {
+    0%,100% {transform:translateY(0)}
+    50% {transform:translateY(-6px)}
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .ec-editorial *,
+    .ec-editorial *::after {
+        animation:none!important;
+        transition:none!important;
+    }
+}

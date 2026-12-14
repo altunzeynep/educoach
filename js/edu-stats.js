@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   'use strict';
 
   const roles = ['student', 'parent', 'teacher'];
@@ -124,7 +124,7 @@
       <section class="es-wrap">
         <header class="es-panel">
           <h2>EduStats · Çalışma İstatistikleri</h2>
-          <p>Pomodoro ve manuel çalışma kayıtların tek yerde.</p>
+          <p>Kronometre, Pomodoro ve manuel çalışma kayıtların tek yerde.</p>
         </header>
         <div class="es-panel" id="esHost" aria-live="polite">
           Yükleniyor…
@@ -393,7 +393,7 @@
                     ${duration(Number(r.minutes)||0)} ·
                     ${r.source === 'manual'
                       ? 'Manuel'
-                      : 'Pomodoro'}
+                      : 'Çalışma sayacı'}
                   </div>
                 `).join('') || '<p>Kayıt yok.</p>'}
             </div>

@@ -1,0 +1,198 @@
+﻿/* EDUCOACH MOTION SYSTEM */
+
+/* Neural Orbit */
+
+#landing .ec-final-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 570px;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(
+        ellipse at 50% 65%,
+        #30243F 0%,
+        #152237 55%,
+        #101725 100%
+    );
+    color: #FAF7F2;
+}
+
+#landing .ec-orbit-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+#landing .ec-final-inner {
+    position: relative;
+    z-index: 1;
+    padding-block: 65px;
+}
+
+#landing .ec-final-inner > img {
+    display: none;
+}
+
+#landing .ec-final-section h2 {
+    color: #FAF7F2;
+    font-size: clamp(38px, 6vw, 76px);
+    line-height: 1.08;
+    letter-spacing: -.055em;
+    max-width: 900px;
+    margin-inline: auto;
+}
+
+#landing .ec-final-section .ec-eyebrow {
+    color: #D6A245;
+    letter-spacing: 3px;
+}
+
+#landing .ec-final-section p {
+    color: #C7CDD6;
+    font-size: 17px;
+}
+
+#landing .ec-final-section .ec-button-dark {
+    color: #fff;
+    background: linear-gradient(
+        115deg,
+        #4B376B,
+        #6A3FA0,
+        #435B80
+    );
+    border: 1px solid #FFFFFF26;
+    box-shadow: 0 8px 35px #6A3FA040;
+    padding: 16px 28px;
+}
+
+#landing .ec-final-section .ec-button-dark:hover {
+    box-shadow: 0 12px 45px #6A3FA080;
+}
+
+/* Typewriter */
+
+#landing .ec-typewriter {
+    display: block;
+    min-height: 32px;
+    margin-top: 20px;
+    color: #6A3FA0;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: -.2px;
+}
+
+#landing .ec-typewriter::before {
+    content: "> ";
+    color: #1E5E4B;
+}
+
+#landing .ec-typewriter::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 15px;
+    vertical-align: middle;
+    margin-left: 5px;
+    background: #6A3FA0;
+    animation: ecCursor .85s step-end infinite;
+}
+
+@keyframes ecCursor {
+    50% { opacity: 0; }
+}
+
+/* Scroll Reveal */
+
+.ec-reveal-ready {
+    opacity: 0;
+    transform: translateY(25px);
+    transition:
+        opacity .75s ease,
+        transform .75s cubic-bezier(.2,.8,.2,1);
+}
+
+.ec-reveal-ready.ec-revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Ambient Flow */
+
+#authSection .ec-auth-brand {
+    background: linear-gradient(
+        135deg,
+        #EDE6F7,
+        #FAF7F2,
+        #E6D9C7,
+        #EDE6F7
+    );
+    background-size: 300% 300%;
+    animation: ecAmbient 18s ease infinite;
+}
+
+@keyframes ecAmbient {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Magnetic button feedback */
+
+#landing .ec-button,
+#authSection #authSubmitBtn {
+    transition:
+        transform .22s ease,
+        box-shadow .22s ease,
+        background .22s ease;
+}
+
+#landing .ec-button:active {
+    transform: scale(.97);
+}
+
+/* Floating Buddy */
+
+#landing .ec-feature-visual img {
+    transition: transform .6s cubic-bezier(.2,.8,.2,1);
+}
+
+#landing .ec-feature-visual:hover img {
+    transform: translateY(-9px) rotate(-2deg);
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    #landing .ec-typewriter::after,
+    #authSection .ec-auth-brand {
+        animation: none !important;
+    }
+
+    .ec-reveal-ready {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    #landing .ec-feature-visual img {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+@media (max-width: 620px) {
+    #landing .ec-final-section {
+        min-height: 460px;
+    }
+
+    #landing .ec-final-section h2 {
+        font-size: clamp(35px,10vw,48px);
+    }
+
+    #landing .ec-typewriter {
+        font-size: 11px;
+    }
+}

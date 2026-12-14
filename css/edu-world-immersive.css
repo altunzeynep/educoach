@@ -1,0 +1,347 @@
+﻿.ew-gallery {
+    max-width:1320px;
+    margin:0 auto;
+    padding-bottom:60px;
+    color:#182538;
+}
+
+.ew-gallery-heading {
+    padding:35px 0 42px;
+}
+
+.ew-gallery-heading small {
+    font-size:11px;
+    font-weight:750;
+    letter-spacing:3px;
+    color:#6A3FA0;
+}
+
+.ew-gallery-heading h1 {
+    font-size:clamp(42px,6vw,76px);
+    letter-spacing:-3px;
+    font-weight:650;
+    margin:18px 0;
+}
+
+.ew-gallery-heading p {
+    color:#666B73;
+    font-size:17px;
+    line-height:1.7;
+}
+
+.ew-gallery-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:32px 24px;
+}
+
+.ew-room-card {
+    border:0;
+    padding:0;
+    background:transparent;
+    text-align:left;
+    color:#182538;
+    overflow:hidden;
+    border-bottom:1px solid #DDD7D0;
+    animation:ewAppear .65s ease both;
+}
+
+.ew-room-card img {
+    display:block;
+    width:100%;
+    aspect-ratio:16/10;
+    object-fit:cover;
+    background:#E6D9C7;
+    transition:filter .3s,transform .5s;
+}
+
+.ew-room-card:hover img {
+    filter:brightness(1.07);
+    transform:scale(1.025);
+}
+
+.ew-room-card > div {
+    padding:20px 4px;
+}
+
+.ew-room-card small {
+    color:#6A3FA0;
+    font-size:10px;
+    letter-spacing:1.8px;
+    font-weight:700;
+}
+
+.ew-room-card h2 {
+    font-size:26px;
+    font-weight:650;
+    margin:10px 0;
+}
+
+.ew-room-card span {
+    font-size:13px;
+    color:#1E5E4B;
+}
+
+.ew-immersive {
+    position:fixed!important;
+    inset:0!important;
+    z-index:10000!important;
+    background:#17171B;
+    color:#fff;
+    overflow:auto;
+    isolation:isolate;
+    min-height:100dvh;
+    display:grid;
+    place-items:center;
+    padding:100px 20px 45px;
+}
+
+.ew-background {
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    z-index:-2;
+    animation:ewScene 1.1s ease both;
+}
+
+.ew-immersive::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    background:linear-gradient(
+        180deg,
+        rgba(0,0,0,.36),
+        transparent 35%,
+        rgba(0,0,0,.16)
+    );
+    z-index:-1;
+    pointer-events:none;
+}
+
+.ew-top {
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    padding:25px 32px;
+    z-index:5;
+}
+
+.ew-brand {
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    text-shadow:0 2px 10px #0008;
+}
+
+.ew-brand strong {
+    font-size:26px;
+    letter-spacing:-1px;
+}
+
+.ew-brand small {
+    font-size:10px;
+    letter-spacing:3px;
+}
+
+.ew-top-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.ew-immersive button {
+    background:#19192166;
+    color:#fff;
+    border:1px solid #FFFFFF44;
+    padding:10px 15px;
+    border-radius:8px;
+    backdrop-filter:blur(12px);
+    transition:background .2s;
+}
+
+.ew-immersive button:hover {
+    background:#FFFFFF33;
+}
+
+.ew-control-panel {
+    width:min(450px,100%);
+    padding:28px;
+    border:1px solid #FFFFFF33;
+    border-radius:22px;
+    background:rgba(22,22,30,.55);
+    backdrop-filter:blur(22px);
+    box-shadow:0 24px 90px #0003;
+    animation:ewAppear .6s ease both;
+}
+
+.ew-mode-switch {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-bottom:30px;
+}
+
+.ew-mode-switch button[aria-pressed="true"] {
+    background:#FAF7F2;
+    color:#182538;
+    border-color:#FAF7F2;
+}
+
+.ew-time {
+    font-size:clamp(44px,7vw,72px);
+    font-weight:300;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-2px;
+    text-align:center;
+}
+
+.ew-status {
+    text-align:center;
+    color:#FFFFFFCC;
+    font-size:10px;
+    letter-spacing:4px;
+    margin:12px 0 26px;
+}
+
+.ew-timer-actions {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    margin:20px 0;
+}
+
+.ew-timer-actions .ew-play {
+    background:#FAF7F2;
+    color:#182538;
+    font-weight:700;
+    min-width:130px;
+    padding:14px;
+}
+
+.ew-audio {
+    display:grid;
+    gap:15px;
+    border-top:1px solid #FFFFFF33;
+    padding-top:24px;
+    margin-top:26px;
+}
+
+.ew-audio label,
+.ew-duration {
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    font-size:12px;
+    color:#FFFFFFDD;
+}
+
+.ew-immersive select {
+    width:100%;
+    background:#25252F;
+    color:#fff;
+    border:1px solid #FFFFFF44;
+    padding:12px;
+    border-radius:7px;
+}
+
+.ew-immersive input[type="range"] {
+    width:100%;
+    accent-color:#E6D9C7;
+}
+
+.ew-caption {
+    font-size:11px;
+    color:#FFFFFFAA;
+    text-align:center;
+    line-height:1.6;
+    margin-top:20px;
+}
+
+.ew-hide-controls .ew-control-panel {
+    visibility:hidden;
+    pointer-events:none;
+}
+
+.ew-hide-controls::before {
+    opacity:0;
+}
+
+#ewFeedback {
+    position:absolute;
+    bottom:15px;
+    left:20px;
+    font-size:14px;
+    color:white;
+    text-shadow:0 2px 8px black;
+}
+
+.ew-notice {
+    padding:14px;
+    border-left:3px solid #1E5E4B;
+    background:#E0EBE5;
+}
+
+@keyframes ewAppear {
+    from {opacity:0;transform:translateY(14px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+@keyframes ewScene {
+    from {opacity:0}
+    to {opacity:1}
+}
+
+@media(max-width:950px) {
+    .ew-gallery-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:580px) {
+
+    .ew-gallery-grid {
+        grid-template-columns:1fr;
+    }
+
+    .ew-top {
+        padding:18px 14px;
+        align-items:flex-start;
+    }
+
+    .ew-brand strong {
+        font-size:20px;
+    }
+
+    .ew-top-actions {
+        justify-content:flex-end;
+    }
+
+    .ew-top-actions button {
+        font-size:10px;
+        padding:9px;
+    }
+
+    .ew-control-panel {
+        padding:20px;
+    }
+
+    .ew-immersive {
+        padding-top:115px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .ew-gallery *,
+    .ew-immersive * {
+        animation:none!important;
+        transition:none!important;
+    }
+}

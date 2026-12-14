@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     'use strict';
 
     const guides = {
@@ -216,7 +216,7 @@
             toggle.replaceChildren(mascot);
         };
 
-        mascot.src = 'assets/images/mascot.png';
+        mascot.src = 'assets/images/buddy/buddy-thinking.png';
 
         toggle.onclick = () => setOpen(panel.hidden);
 
