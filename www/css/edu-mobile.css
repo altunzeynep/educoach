@@ -1,0 +1,228 @@
+﻿#ecTouchNav {
+    display:none;
+}
+
+#ecTouchSheet:not([open]) {
+    display:none;
+}
+
+#app {
+    --ect-bg:#FFFFFF;
+    --ect-text:#23354A;
+    --ect-muted:#667085;
+    --ect-border:#E4E7EC;
+    --ect-active:#ECEEF5;
+    --ect-accent:#293E5B;
+}
+
+html[data-ec-theme="dark"] #app {
+    --ect-bg:#171A20;
+    --ect-text:#F1F3F7;
+    --ect-muted:#A5ADBA;
+    --ect-border:#303640;
+    --ect-active:#303D50;
+    --ect-accent:#D4E2F6;
+}
+
+@media(max-width:900px) {
+
+    #app .app-main {
+        width:100%!important;
+        margin-left:0!important;
+        min-width:0;
+    }
+
+    #app #ecMobileNav,
+    #app .app-main > nav:not(#ecTouchNav) {
+        display:none!important;
+    }
+
+    #app #content {
+        width:100%;
+        min-width:0;
+        box-sizing:border-box;
+        padding-bottom:calc(105px + env(safe-area-inset-bottom))!important;
+    }
+
+    #ecTouchNav {
+        display:flex!important;
+        position:fixed;
+        bottom:0;
+        left:0;
+        right:0;
+        z-index:850;
+        align-items:stretch;
+        gap:3px;
+        padding:9px 8px calc(9px + env(safe-area-inset-bottom));
+        background:var(--ect-bg);
+        border-top:1px solid var(--ect-border);
+        box-shadow:0 -5px 25px #00000008;
+    }
+
+    #ecTouchNav button {
+        flex:1;
+        min-width:0;
+        min-height:58px;
+        border:0;
+        background:transparent;
+        color:var(--ect-muted);
+        border-radius:14px;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        gap:6px;
+        font-family:inherit;
+        font-size:11px;
+        font-weight:600;
+        padding:7px 2px;
+        cursor:pointer;
+    }
+
+    #ecTouchNav button[aria-current="page"] {
+        background:var(--ect-active);
+        color:var(--ect-accent);
+    }
+
+    #ecTouchNav svg,
+    #ecTouchSheet svg {
+        width:23px;
+        height:23px;
+        fill:none;
+        stroke:currentColor;
+        stroke-width:1.7;
+        stroke-linecap:round;
+        stroke-linejoin:round;
+        flex-shrink:0;
+    }
+
+    #ecTouchNav span {
+        text-align:center;
+        overflow-wrap:anywhere;
+    }
+
+    #app .topbar {
+        min-height:64px;
+        padding:10px 15px;
+    }
+
+    #app .topbar h2 {
+        font-size:18px;
+    }
+
+    #app .content .btn {
+        min-height:44px;
+        font-size:14px;
+        font-weight:600;
+    }
+
+    #eb-root {
+        bottom:calc(90px + env(safe-area-inset-bottom))!important;
+        right:12px!important;
+    }
+
+    #app:has(#ewImmersive) #ecTouchNav {
+        display:none!important;
+    }
+
+    #app:has(#ewImmersive) #eb-root {
+        display:none!important;
+    }
+
+    #app:fullscreen #ecTouchNav {
+        display:none!important;
+    }
+}
+
+#ecTouchSheet {
+    box-sizing:border-box;
+    position:fixed;
+    width:min(100%,650px);
+    max-width:100%;
+    max-height:85dvh;
+    inset:auto 0 0;
+    margin:0 auto;
+    padding:22px 18px calc(24px + env(safe-area-inset-bottom));
+    border:1px solid var(--ect-border);
+    border-radius:26px 26px 0 0;
+    background:var(--ect-bg);
+    color:var(--ect-text);
+    overflow-y:auto;
+}
+
+#ecTouchSheet::backdrop {
+    background:rgba(8,15,25,.55);
+    backdrop-filter:blur(4px);
+}
+
+#ecTouchSheet header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+#ecTouchSheet header h2 {
+    font-size:24px;
+    margin:0;
+}
+
+#ecTouchSheet header button {
+    width:44px;
+    height:44px;
+    border:0;
+    border-radius:50%;
+    background:var(--ect-active);
+    color:var(--ect-text);
+    font-size:27px;
+}
+
+.ect-menu-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+}
+
+.ect-menu-grid button {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-height:66px;
+    border:1px solid var(--ect-border);
+    border-radius:13px;
+    padding:12px;
+    background:var(--ect-bg);
+    color:var(--ect-text);
+    text-align:left;
+    font:inherit;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.ect-menu-grid button[aria-current="page"] {
+    background:var(--ect-active);
+}
+
+.ect-logout {
+    width:100%;
+    min-height:46px;
+    margin-top:18px;
+    border:1px solid var(--ect-border);
+    border-radius:12px;
+    font:inherit;
+    color:#C46666;
+    background:transparent;
+    cursor:pointer;
+}
+
+@media(prefers-reduced-motion:no-preference) {
+    #ecTouchSheet[open] {
+        animation:ectSlide .25s ease-out;
+    }
+
+    @keyframes ectSlide {
+        from {transform:translateY(30px);opacity:0}
+        to {transform:translateY(0);opacity:1}
+    }
+}

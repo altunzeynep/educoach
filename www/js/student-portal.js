@@ -262,100 +262,161 @@
             ? dashboard()
             : oldDashboard();
 
+
     const groups = [
         ['Akademik', [
-            'lessons','tasks','exams','mistake-book',
-            'curriculum','edu-stats'
+            'lessons','tasks','exams',
+            'curriculum','mistake-book','edu-stats'
         ]],
         ['Öğrenme', [
-            'notebooks','edu-voice','learning-memory'
+            'notebooks','edu-english','english',
+            'edu-voice','learning-memory'
         ]],
         ['İletişim', [
             'messages','questions','coach-notes',
             'tutoring','edu-mentor'
         ]],
-        ['Keşfet', ['edu-career']]
+        ['Kariyer', ['edu-career']]
     ];
 
     function renderPortalNav() {
 
-        let nav = document.getElementById('ecPortalNav');
+        document.getElementById('ecPortalNav')?.remove();
 
-        if (nav) nav.remove();
+        app.dataset.role = state.role;
 
-        if (state.role !== 'student') return;
+        if(state.role !== 'student') return;
+
+        const topbar = document.querySelector('#app .topbar');
+        if(!topbar) return;
 
         const available = (menuConfig.student || [])
             .filter(x => x.length > 1 && pageRegistry[x[0]]);
 
+        const unique = [...new Map(
+            available.map(x => [x[0],x])
+        ).values()];
+
         const used = new Set([
-            'dashboard','edu-world','pomodoro','notifications'
+            'dashboard','edu-world','pomodoro',
+            'notifications'
         ]);
 
-        nav = document.createElement('nav');
+        const nav = document.createElement('nav');
         nav.id = 'ecPortalNav';
         nav.setAttribute('aria-label','Öğrenci navigasyonu');
 
-        function link(item) {
-            return `<button type="button"
-                data-portal-go="${esc(item[0])}"
-                ${state.page === item[0] ? 'aria-current="page"' : ''}>
-                ${esc(item[2])}
-            </button>`;
+        function button(id,label) {
+
+            const b = document.createElement('button');
+
+            b.type = 'button';
+            b.dataset.portalGo = id;
+            b.textContent = label;
+
+            if(state.page === id) {
+                b.setAttribute('aria-current','page');
+            }
+
+            return b;
         }
 
-        let html = `<button data-portal-go="dashboard"
-            ${state.page==='dashboard'?'aria-current="page"':''}>
-            Ana sayfa
-        </button>`;
+        function group(title,items) {
 
-        groups.forEach(([title, ids]) => {
+            if(!items.length) return;
 
-            const entries = available.filter(x =>
+            const details = document.createElement('details');
+
+            const summary = document.createElement('summary');
+            summary.textContent = title;
+
+            const dropdown = document.createElement('div');
+            dropdown.className = 'ec-portal-dropdown';
+
+            items.forEach(item => {
+                used.add(item[0]);
+                dropdown.append(
+                    button(item[0],item[2])
+                );
+            });
+
+            if(items.some(x=>x[0]===state.page)) {
+                details.classList.add('ec-current-group');
+            }
+
+            details.append(summary,dropdown);
+            nav.append(details);
+
+            details.addEventListener('toggle',()=>{
+                if(details.open) {
+                    nav.querySelectorAll('details').forEach(d=>{
+                        if(d!==details) d.open=false;
+                    });
+                }
+            });
+        }
+
+        nav.append(button('dashboard','Ana Sayfa'));
+
+        groups.forEach(([title,ids])=>{
+
+            const entries = unique.filter(x=>
                 ids.includes(x[0])
             );
 
-            if (!entries.length) return;
+            if(title==='Akademik' && pageRegistry['mistake-book'] &&
+                !entries.some(x=>x[0]==='mistake-book')) {
+                entries.push([
+                    'mistake-book','','Yanlış Soru Defteri'
+                ]);
+            }
 
-            entries.forEach(x => used.add(x[0]));
+            group(title,entries);
 
-            html += `<details>
-                <summary>${esc(title)}</summary>
-                <div class="ec-portal-dropdown">
-                    ${entries.map(link).join('')}
-                </div>
-            </details>`;
         });
 
-        if (pageRegistry['edu-world']) {
-            html += '<button data-portal-go="edu-world">EduWorld</button>';
+        if(pageRegistry['edu-world']) {
+            nav.append(button('edu-world','EduWorld'));
         }
 
-        if (pageRegistry.pomodoro) {
-            html += '<button data-portal-go="pomodoro">Çalışma sayacı</button>';
-        }
-
-        const remaining = available.filter(x =>
-            !used.has(x[0])
+        const arena = unique.find(x=>
+            x[0]==='arena' ||
+            x[0]==='edu-arena' ||
+            x[0]==='arena-online' ||
+            /EduArena/i.test(x[2] || '')
         );
 
-        if (remaining.length) {
-            html += `<details>
-                <summary>Diğer araçlar</summary>
-                <div class="ec-portal-dropdown">
-                    ${remaining.map(link).join('')}
-                </div>
-            </details>`;
+        if(arena) {
+            used.add(arena[0]);
+            nav.append(button(arena[0],'EduArena'));
         }
 
-        html += `<div class="ec-portal-spacer"></div>
-            <button data-portal-go="notifications">Hesabım</button>
-            <button data-portal-logout>Çıkış</button>`;
+        group('Diğer',unique.filter(x=>!used.has(x[0])));
 
-        nav.innerHTML = html;
+        const spacer = document.createElement('div');
+        spacer.className = 'ec-portal-spacer';
+        nav.append(spacer);
 
-        document.querySelector('#app .topbar')
-            .insertAdjacentElement('afterend',nav);
+        if(pageRegistry.notifications) {
+            nav.append(button('notifications','Hesabım'));
+        }
+
+        const logout = document.createElement('button');
+        logout.type = 'button';
+        logout.textContent = 'Çıkış';
+        logout.dataset.portalLogout = '';
+        nav.append(logout);
+
+        nav.addEventListener('keydown',e=>{
+            if(e.key==='Escape') {
+                nav.querySelectorAll('details[open]').forEach(d=>{
+                    d.open=false;
+                    d.querySelector('summary')?.focus();
+                });
+            }
+        });
+
+        topbar.insertAdjacentElement('afterend',nav);
     }
 
     document.addEventListener('click', e => {

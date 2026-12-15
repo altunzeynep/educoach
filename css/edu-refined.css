@@ -1,0 +1,471 @@
+﻿#app {
+    --bg:#F7F7F3;
+    --surface:#FFFFFF;
+    --surface-2:#F0F1EE;
+    --text:#202631;
+    --muted:#626B78;
+    --line:#E3E5E2;
+    --primary:#25364E;
+    --primary-dark:#17263C;
+    --primary-soft:#E7ECF4;
+    --radius:18px;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;
+}
+
+html[data-ec-theme="dark"] #app,
+html[data-ec-theme="dark"] #modalBackdrop {
+    --bg:#101114;
+    --surface:#1C1E23;
+    --surface-2:#272A30;
+    --text:#F0F1F4;
+    --muted:#B5BBC5;
+    --line:#343840;
+    --primary:#B5C8EB;
+    --primary-dark:#D0DCF5;
+    --primary-soft:#303C51;
+    --green:#79BCA0;
+    --green-soft:#203D33;
+    --orange-soft:#403222;
+    --blue-soft:#26394D;
+    --shadow:none;
+    color-scheme:dark;
+    color:var(--text);
+}
+
+#app .sidebar,
+#app .topbar {
+    background:var(--surface)!important;
+    color:var(--text);
+    border-color:var(--line);
+}
+
+#app .sidebar {
+    border-right:1px solid var(--line);
+}
+
+#app .sidebar .brand strong,
+#app .sidebar .icon-btn,
+#app .sidebar-exit {
+    color:var(--text);
+}
+
+#app .sidebar .brand small,
+#app .sidebar .nav-label,
+#app .support-card small {
+    color:var(--muted);
+}
+
+#app .nav-item {
+    min-height:48px;
+    padding:13px 14px;
+    color:var(--muted);
+    font-size:15px;
+    font-weight:600;
+    border-radius:10px;
+}
+
+#app .nav-item:hover,
+#app .nav-item.active {
+    color:var(--text);
+    background:var(--surface-2);
+}
+
+#app .nav-label {
+    font-size:11px;
+    margin-top:22px;
+}
+
+#app .support-card {
+    background:var(--surface-2);
+    border-color:var(--line);
+}
+
+#app .content {
+    max-width:1500px;
+    margin:0 auto;
+    padding:32px;
+}
+
+#app .card:not(.hero-card) {
+    background-color:var(--surface);
+    border-color:var(--line);
+    box-shadow:none;
+}
+
+#app .card-head h3 {
+    font-size:19px;
+    font-weight:700;
+}
+
+#app .card-head p,
+#app .page-intro p,
+#app .task-copy small,
+#app .empty-state p {
+    font-size:14px;
+    line-height:1.6;
+    color:var(--muted);
+}
+
+#app .page-intro h1 {
+    font-size:clamp(28px,4vw,40px);
+    letter-spacing:-1.4px;
+}
+
+#app .task-copy strong,
+#app .data-table td {
+    font-size:15px;
+}
+
+#app .data-table th,
+#app .stat-meta small {
+    font-size:13px;
+}
+
+#app .stat-meta strong {
+    font-size:28px;
+}
+
+#app .btn,
+#modalBackdrop .btn {
+    min-height:46px;
+    font-size:15px!important;
+    font-weight:650!important;
+    padding:12px 20px!important;
+    border-radius:10px;
+    box-shadow:none;
+    line-height:1.35;
+}
+
+#app .btn-primary,
+#modalBackdrop .btn-primary {
+    background:#25364E;
+    color:white;
+}
+
+#app .btn-light,
+#modalBackdrop .btn-light {
+    background:var(--surface);
+    color:var(--text);
+    border:1px solid var(--line);
+}
+
+#app .link-btn {
+    font-size:14px;
+    min-height:44px;
+    padding:8px;
+}
+
+#app .icon-btn {
+    min-width:44px;
+    min-height:44px;
+    color:var(--text);
+}
+
+#app button:focus-visible,
+#modalBackdrop button:focus-visible {
+    outline:3px solid #7796C9;
+    outline-offset:3px;
+}
+
+#app .field label,
+#modalBackdrop .field label {
+    font-size:14px;
+}
+
+#app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+#app select,
+#app textarea,
+#modalBackdrop input,
+#modalBackdrop select,
+#modalBackdrop textarea {
+    font-size:16px!important;
+}
+
+#app .field input,
+#app .field select,
+#app .field textarea {
+    padding:13px;
+}
+
+#ecMobileNav button {
+    font-size:12px!important;
+    min-height:53px;
+}
+
+.ec-theme-toggle {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:44px;
+    height:44px;
+    flex-shrink:0;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--surface);
+    color:var(--text);
+    font-size:23px;
+    cursor:pointer;
+}
+
+/* STUDENT HOME */
+
+.ec-home {
+    display:grid;
+    gap:24px;
+    animation:ecHomeIn .35s ease both;
+}
+
+.ec-greeting h1 {
+    font-size:clamp(32px,5vw,48px);
+    margin:8px 0 0;
+    letter-spacing:-1.8px;
+    line-height:1.15;
+}
+
+.ec-greeting small {
+    font-size:14px;
+    color:var(--muted);
+}
+
+.ec-home-top,
+.ec-home-bottom {
+    display:grid;
+    grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+    gap:20px;
+}
+
+.ec-focus-hero {
+    position:relative;
+    overflow:hidden;
+    background:#24364E;
+    color:white;
+    border-radius:20px;
+    padding:32px;
+    min-height:250px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:center;
+}
+
+.ec-focus-hero h2 {
+    margin:0 0 12px;
+    font-size:clamp(26px,4vw,36px);
+    letter-spacing:-1px;
+    max-width:360px;
+    line-height:1.2;
+}
+
+.ec-focus-hero p {
+    margin:0 0 24px;
+    font-size:15px;
+    color:#DCE2ED;
+    max-width:300px;
+}
+
+#app .ec-focus-hero .btn {
+    background:#FFFFFF;
+    color:#24364E;
+    position:relative;
+    z-index:2;
+}
+
+.ec-study-summary,
+.ec-task-panel,
+.ec-shortcuts {
+    background:var(--surface);
+    border:1px solid var(--line);
+    padding:25px;
+    border-radius:20px;
+    min-width:0;
+}
+
+.ec-study-summary h3,
+.ec-task-panel h3,
+.ec-shortcuts h3 {
+    font-size:19px;
+    margin:0 0 20px;
+}
+
+.ec-study-summary strong {
+    font-size:clamp(30px,5vw,43px);
+    display:block;
+    letter-spacing:-1.5px;
+    margin:16px 0;
+}
+
+.ec-study-summary p {
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.5;
+}
+
+.ec-home-progress {
+    height:9px;
+    border-radius:20px;
+    background:var(--surface-2);
+    overflow:hidden;
+    margin:18px 0;
+}
+
+.ec-home-progress div {
+    height:100%;
+    background:#4D8B73;
+    border-radius:20px;
+    transition:width .6s;
+}
+
+.ec-panel-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.ec-panel-head h3 {
+    margin:0;
+}
+
+.ec-task-row {
+    min-height:64px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 0;
+}
+
+.ec-task-row strong {
+    font-size:16px;
+    overflow-wrap:anywhere;
+}
+
+.ec-task-row small {
+    display:block;
+    color:var(--muted);
+    margin-top:5px;
+    font-size:13px;
+}
+
+.ec-task-row input {
+    width:22px;
+    height:22px;
+    flex-shrink:0;
+    accent-color:#39715D;
+}
+
+.ec-shortcut {
+    width:100%;
+    background:transparent;
+    color:var(--text);
+    border:0;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:19px 0;
+    font-size:17px;
+    font-weight:600;
+    text-align:left;
+}
+
+.ec-shortcut:hover {
+    color:var(--primary);
+}
+
+.ec-parent-request {
+    background:var(--surface);
+    color:var(--text);
+    padding:20px;
+    border:1px solid var(--line);
+    border-radius:16px;
+}
+
+.ec-parent-request p {
+    line-height:1.6;
+}
+
+/* DARK MODE */
+
+html[data-ec-theme="dark"] #app .btn-primary,
+html[data-ec-theme="dark"] #modalBackdrop .btn-primary {
+    background:#B5C8EB;
+    color:#182235;
+}
+
+html[data-ec-theme="dark"] #app .card:not(.hero-card),
+html[data-ec-theme="dark"] #app .task,
+html[data-ec-theme="dark"] #app .chat-messages,
+html[data-ec-theme="dark"] #app .upload-zone,
+html[data-ec-theme="dark"] #app .bubble:not(.me),
+html[data-ec-theme="dark"] #app .quick-action,
+html[data-ec-theme="dark"] #app #ecMobileNav,
+html[data-ec-theme="dark"] #modalBackdrop .modal-card {
+    background:var(--surface)!important;
+    color:var(--text);
+    border-color:var(--line);
+}
+
+html[data-ec-theme="dark"] #app input:not([type="range"]),
+html[data-ec-theme="dark"] #app select,
+html[data-ec-theme="dark"] #app textarea,
+html[data-ec-theme="dark"] #modalBackdrop input,
+html[data-ec-theme="dark"] #modalBackdrop select,
+html[data-ec-theme="dark"] #modalBackdrop textarea {
+    background-color:var(--surface-2)!important;
+    color:var(--text)!important;
+    border-color:var(--line)!important;
+}
+
+html[data-ec-theme="dark"] #app .task:hover {
+    background:var(--surface-2);
+}
+
+html[data-ec-theme="dark"] #app .bubble.me {
+    background:#344F78;
+    color:white;
+}
+
+html[data-ec-theme="dark"] #app .timer-ring:after {
+    background:var(--surface);
+}
+
+@keyframes ecHomeIn {
+    from {opacity:0;transform:translateY(8px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:900px) {
+    .ec-home-top,.ec-home-bottom {
+        grid-template-columns:1fr;
+    }
+    #app .content {
+        padding:22px 20px 100px;
+    }
+}
+
+@media(max-width:480px) {
+    #app .content {
+        padding:20px 15px 100px;
+    }
+    .ec-home {gap:16px}
+    .ec-focus-hero {padding:26px;min-height:230px}
+    .ec-study-summary,.ec-task-panel,.ec-shortcuts {
+        padding:20px;
+    }
+    #app .topbar-actions {gap:5px}
+    #app .topbar-left h2 {font-size:18px}
+    #app .topbar-left small {display:none}
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .ec-home,.ec-home-progress div {
+        animation:none;
+        transition:none;
+    }
+}

@@ -1,0 +1,207 @@
+﻿/* EduCoach - Pastel academic interface */
+
+#app[data-pastel-role="student"] {
+    --pastel-ink: #20232D;
+    --pastel-bg: #F8F8FC;
+    background: var(--pastel-bg);
+    color: var(--pastel-ink);
+}
+
+#app[data-pastel-role="student"] .content {
+    max-width: 1280px;
+}
+
+#app[data-pastel-role="student"] .page-intro h1 {
+    font-size: clamp(25px,4vw,38px);
+    font-weight: 750;
+    letter-spacing: -1.3px;
+}
+
+#app[data-pastel-role="student"] .page-intro p {
+    color: #737785;
+    line-height: 1.6;
+}
+
+/* Subject cards */
+
+.ec-pastel-lessons {
+    gap: 18px !important;
+}
+
+.ec-pastel-subject {
+    background: var(--subject-color) !important;
+    border: 0 !important;
+    border-radius: 18px !important;
+    padding: 23px !important;
+    box-shadow: none !important;
+    min-height: 170px;
+    color: #20232D !important;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.ec-pastel-subject:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px #25203912 !important;
+}
+
+.ec-pastel-subject h3 {
+    font-size: 19px !important;
+    font-weight: 750 !important;
+    letter-spacing: -.4px;
+    margin: 13px 0 !important;
+}
+
+.ec-pastel-subject button,
+.ec-pastel-subject select {
+    background: #FFFFFFBB !important;
+    border: 0 !important;
+    color: #20232D !important;
+    border-radius: 10px !important;
+    padding: 9px 12px !important;
+}
+
+.ec-pastel-subject label {
+    color: #353845 !important;
+}
+
+.ec-pastel-subject h3::before {
+    content: "";
+    display: inline-block;
+    background: currentColor;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 9px;
+    vertical-align: 3px;
+}
+
+/* Tasks */
+
+#app[data-pastel-role="student"][data-pastel-page="tasks"] .card {
+    border: 1px solid #E9E8EE;
+    border-radius: 18px;
+    box-shadow: none;
+}
+
+.ec-pastel-task {
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: var(--subject-color) !important;
+    padding: 16px !important;
+    margin-bottom: 10px !important;
+}
+
+/* Buttons */
+
+#app[data-pastel-role="student"] .btn-primary {
+    background: #282633;
+    border-color: #282633;
+    color: #fff;
+    border-radius: 12px;
+}
+
+@media(max-width: 1100px) {
+
+    #app[data-pastel-role="student"] .app-main {
+        width: 100%;
+        margin: 0;
+        background: #F8F8FC;
+    }
+
+    #app[data-pastel-role="student"] .topbar {
+        background: #FFFFFF;
+        border: 0;
+        min-height: 76px;
+        padding: 12px 20px;
+    }
+
+    #app[data-pastel-role="student"] .topbar h2 {
+        font-size: 21px;
+        font-weight: 750;
+        letter-spacing: -.6px;
+    }
+
+    #app[data-pastel-role="student"] .content {
+        padding: 22px 16px
+        calc(110px + env(safe-area-inset-bottom));
+    }
+
+    #app[data-pastel-role="student"] .page-intro {
+        margin-bottom: 24px;
+    }
+
+    #app[data-pastel-role="student"] .page-intro h1 {
+        font-size: 27px;
+    }
+
+    .ec-pastel-lessons {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .ec-pastel-subject {
+        min-height: 145px;
+        padding: 18px !important;
+    }
+
+    #app[data-pastel-role="student"] #ecMobileNav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: flex !important;
+        align-items: center;
+        justify-content: space-around;
+        background: #FFFFFF;
+        padding: 10px 5px
+        calc(10px + env(safe-area-inset-bottom));
+        border-top: 1px solid #EAE9EF;
+        box-shadow: 0 -7px 25px #17142608;
+    }
+
+    #app[data-pastel-role="student"] #ecMobileNav button {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        background: transparent;
+        border: 0;
+        color: #9293A0;
+        padding: 7px 2px;
+        font-size: 10px;
+        font-weight: 600;
+        min-height: 48px;
+    }
+
+    #app[data-pastel-role="student"] #ecMobileNav svg {
+        width: 23px;
+        height: 23px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    #app[data-pastel-role="student"] #ecMobileNav
+    button[aria-current="page"] {
+        color: #6550A2;
+    }
+
+    #app[data-pastel-role="student"] #ecMobileNav
+    button[aria-current="page"] svg {
+        background: #EEE8FA;
+        border-radius: 9px;
+        padding: 5px;
+        width: 33px;
+        height: 33px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .ec-pastel-subject {
+        transition: none;
+    }
+}

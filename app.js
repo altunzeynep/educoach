@@ -607,7 +607,7 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName, role } }
+        options: { data: { full_name: fullName, role, ...window.EduAcademic.registrationData(role) } }
       });
 
       if (error) throw error;
@@ -2450,60 +2450,7 @@ const delAccBtn = document.getElementById('deleteAccountBtn');
         renderApp();
       };
     } else if (act === 'add-exam') {
-      openModal('Deneme Sonucu Ekle', 'Sınav türüne göre doğru/yanlış sayısından netiniz otomatik hesaplanır', `
-        <div class="form-grid">
-          <div class="field"><label>Sınav Türü *</label><select id="mExamType"><option value="TYT">TYT (4 Yanlış 1 Doğru)</option><option value="LGS">LGS (3 Yanlış 1 Doğru)</option></select></div>
-          <div class="field"><label>Deneme Adı *</label><input id="mExamName" placeholder="Örn. Deneme 5"></div>
-          <div class="field"><label>Türkçe Doğru</label><input type="number" min="0" max="40" id="mTrC" placeholder="0"></div>
-          <div class="field"><label>Türkçe Yanlış</label><input type="number" min="0" max="40" id="mTrW" placeholder="0"></div>
-          <div class="field"><label>Matematik Doğru</label><input type="number" min="0" max="40" id="mMatC" placeholder="0"></div>
-          <div class="field"><label>Matematik Yanlış</label><input type="number" min="0" max="40" id="mMatW" placeholder="0"></div>
-          <div class="field"><label>Fen Doğru</label><input type="number" min="0" max="20" id="mFenC" placeholder="0"></div>
-          <div class="field"><label>Fen Yanlış</label><input type="number" min="0" max="20" id="mFenW" placeholder="0"></div>
-        </div>
-        <button class="btn btn-primary" style="width:100%;margin-top:16px" id="mSaveExam">Hesapla ve Kaydet</button>
-      `);
-      document.getElementById('mSaveExam').onclick = async () => {
-        const examType = document.getElementById('mExamType').value;
-        const name = document.getElementById('mExamName').value.trim();
-        if (!name) return showToast('Lütfen deneme adını girin.');
-
-        const divisor = examType === 'LGS' ? 3 : 4;
-        const maxTr = examType === 'LGS' ? 20 : 40;
-        const maxMat = examType === 'LGS' ? 20 : 40;
-        const maxFen = 20;
-
-        const trRes = validateAndCalcNet(document.getElementById('mTrC').value, document.getElementById('mTrW').value, maxTr, divisor, 'Türkçe');
-        if (trRes.error) return showToast(trRes.error);
-        const matRes = validateAndCalcNet(document.getElementById('mMatC').value, document.getElementById('mMatW').value, maxMat, divisor, 'Matematik');
-        if (matRes.error) return showToast(matRes.error);
-        const fenRes = validateAndCalcNet(document.getElementById('mFenC').value, document.getElementById('mFenW').value, maxFen, divisor, 'Fen');
-        if (fenRes.error) return showToast(fenRes.error);
-
-        const total = +(trRes.net + matRes.net + fenRes.net).toFixed(2);
-        if (total < 0) return showToast('Toplam net negatif olamaz.');
-
-        const prevTotal = db.exams[0]?.total ?? total;
-        const diffVal = +(total - prevTotal).toFixed(2);
-        const diffStr = (diffVal >= 0 ? '+' : '') + String(diffVal).replace('.', ',');
-
-        const { error } = await supabaseClient.from('exam_results').insert({
-          student_id: DB.currentUser.id,
-          exam_name: `${examType} - ${name}`,
-          tr: trRes.net,
-          mat: matRes.net,
-          fen: fenRes.net,
-          total: total,
-          score: 0,
-          diff: diffStr
-        });
-        if (error) return showToast('Hata: ' + error.message);
-
-        db = await DB.fetchCloudData();
-        closeModal();
-        showToast(`Deneme kaydedildi! Toplam Net: ${total}`);
-        renderApp();
-      };
+      window.EduExams.open();
     } else if (act === 'new-tutoring') {
       openModal('Yeni Özel Ders İlanı Yayınla', 'İlanınız öğrenci ve veli panellerinde yayınlanır', `
         <div class="form-grid">
@@ -2676,14 +2623,8 @@ const EXAM_CURRICULUM = {
 };
 
 function getCurriculumSubjects() {
-  const p = DB.currentProfile || {};
-  const level = p.grade_level || 'yks';
-  if (level === 'yks') {
-    const track = p.exam_track || 'SAY';
-    return EXAM_CURRICULUM[`yks-${track}`] || EXAM_CURRICULUM['yks-SAY'];
-  }
-  return EXAM_CURRICULUM[level] || EXAM_CURRICULUM['yks-SAY'];
-}
+        return window.EduAcademic?.subjects?.() || [];
+    }
 
 if (typeof roleLabels !== 'undefined') {
   roleLabels.tutor = 'Özel Ders Eğitmeni';
@@ -2827,7 +2768,9 @@ const lessonsPage = () => {
     yks: `YKS (${profile.exam_track || 'SAY'})`,
     kpss: 'KPSS / DGS / ALES'
   };
-  const activeLevelLabel = levelMap[profile.grade_level || 'yks'] || 'YKS';
+  const activeLevelLabel =
+        window.EduAcademic?.label?.(profile) ||
+        'Egitim profili tamamlanmadi';
   const progressKey = `educoach_lesson_prog_${DB.currentUser?.id || 'guest'}`;
   let savedProg = {};
   try { savedProg = JSON.parse(localStorage.getItem(progressKey) || '{}'); } catch (_) {}
@@ -4450,7 +4393,7 @@ document.addEventListener('click', async e => {
       if(!id||!title) return showToast('Ödev ve hedef seçin.');
       const cls=kind==='class'?id:db.classMembers.find(m=>m.student_id===id)?.class_id;
       if(!cls) return showToast('Öğrencinin sınıf bağlantısı bulunamadı.');
-      result=await supabaseClient.from('assignments').insert({teacher_id:DB.currentUser.id,class_id:cls,student_id:kind==='student'?id:null,title,description:val('hwDetailInput')});
+      result=await supabaseClient.from('assignments').insert({teacher_id:DB.currentUser.id,class_id:cls,student_id:kind==='student'?id:null,title,description:val('hwDetailInput'),...window.EduTeacherAcademic.data()});
     } else if(b.dataset.answerQ) {
       result=await supabaseClient.rpc('answer_teacher_question',{p_question_id:Number(b.dataset.answerQ),p_answer:val('ansInput_'+b.dataset.answerQ)});
       if(result.error) return showToast(result.error.message);

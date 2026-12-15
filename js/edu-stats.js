@@ -16,6 +16,108 @@
     (n,r) => n + Math.max(0, Number(r.minutes)||0), 0
   );
 
+  
+  const palette = [
+    '#6A3FA0','#1E5E4B','#3366CC',
+    '#D6A245','#7A5235','#A66E91',
+    '#709A88','#8277A7'
+  ];
+
+  function subjectName(value) {
+    const text = String(value || 'Genel').trim();
+    const key = text.toLocaleLowerCase('tr-TR');
+
+    const names = {
+      'mat':'Matematik',
+      'matematik':'Matematik',
+      'ing':'İngilizce',
+      'ingilizce':'İngilizce',
+      'fizik':'Fizik',
+      'kimya':'Kimya',
+      'biyoloji':'Biyoloji',
+      'türkçe':'Türkçe',
+      'tarih':'Tarih',
+      'coğrafya':'Coğrafya'
+    };
+
+    return Object.prototype.hasOwnProperty.call(names,key)
+      ? names[key]
+      : text.charAt(0).toLocaleUpperCase('tr-TR')+
+        text.slice(1);
+  }
+
+  function weekColumns(days) {
+    const max = Math.max(1,...days.map(d=>d.n));
+
+    return '<div class="es-week-columns">'+
+      days.map((d,i)=>`
+        <div class="es-column">
+          <span class="es-column-value">${d.n} dk</span>
+          <div class="es-column-track">
+            <div class="es-column-fill"
+              style="height:${d.n/max*100}%;
+                     background:${palette[i]}">
+            </div>
+          </div>
+          <strong>${esc(d.label)}</strong>
+        </div>
+      `).join('')+'</div>';
+  }
+
+  function subjectDonut(rows) {
+    const groups = new Map();
+
+    rows.forEach(r=>{
+      const subject = subjectName(r.subject);
+      groups.set(subject,
+        (groups.get(subject)||0)+
+        Math.max(0,Number(r.minutes)||0));
+    });
+
+    const items = [...groups]
+      .filter(([,n])=>n>0)
+      .sort((a,b)=>b[1]-a[1]);
+
+    if (!items.length) {
+      return '<p>Bu hafta henüz çalışma kaydı yok.</p>';
+    }
+
+    const sum = items.reduce((a,b)=>a+b[1],0);
+    let offset = 0;
+
+    const segments = items.map((item,i)=>{
+      const start = offset;
+      offset += item[1]/sum*100;
+
+      return palette[i%palette.length]+
+        ' '+start+'% '+offset+'%';
+    });
+
+    return `
+      <div class="es-donut-layout">
+        <div class="es-donut"
+          role="img"
+          aria-label="Haftalık ders dağılımı"
+          style="background:conic-gradient(${segments.join(',')})">
+          <div class="es-donut-center">
+            <strong>${duration(sum)}</strong>
+            <small>Bu hafta</small>
+          </div>
+        </div>
+
+        <div class="es-donut-legend">
+          ${items.map(([name,n],i)=>`
+            <div>
+              <i style="background:${palette[i%palette.length]}"></i>
+              <span>${esc(name)}</span>
+              <strong>%${Math.round(n/sum*100)}</strong>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   const style = document.createElement('style');
 
   style.textContent = `
@@ -113,7 +215,8 @@
     }
   `;
 
-  document.head.append(style);
+  style.textContent += "\n.es-wrap {\n    max-width:1250px;\n    gap:22px;\n}\n\n.es-panel {\n    border:1px solid #E6D9C7;\n    border-radius:8px;\n    padding:26px;\n    background:#FFFCF8;\n    color:#0F2A4D;\n    box-shadow:none;\n}\n\n.es-wrap > header {\n    background:#E8EDE7;\n    border-left:5px solid #1E5E4B;\n    padding:32px;\n}\n\n.es-kicker {\n    color:#1E5E4B;\n    letter-spacing:2px;\n    font-size:10px;\n    font-weight:750;\n}\n\n.es-wrap > header h2 {\n    font-size:clamp(28px,4vw,43px);\n    letter-spacing:-1.5px;\n    margin:15px 0;\n}\n\n.es-stat {\n    padding:20px;\n    border-radius:5px;\n    background:#EDE6F7;\n    color:#6A3FA0;\n}\n\n.es-stat:nth-child(2) {\n    background:#E2EBE5;\n    color:#1E5E4B;\n}\n\n.es-stat:nth-child(3) {\n    background:#E3EBF4;\n    color:#0F2A4D;\n}\n\n.es-stat:nth-child(4) {\n    background:#F2E9DE;\n    color:#7A5235;\n}\n\n.es-stat strong {\n    font-size:clamp(21px,3vw,30px);\n    letter-spacing:-1px;\n}\n\n.es-wrap h3 {\n    margin:32px 0 18px;\n    font-size:21px;\n}\n\n.es-wrap button {\n    background:#0F2A4D;\n    border-color:#0F2A4D;\n}\n\n.es-week-columns {\n    display:grid;\n    grid-template-columns:repeat(7,minmax(0,1fr));\n    gap:12px;\n    padding:20px 0;\n    border-bottom:1px solid #E6D9C7;\n}\n\n.es-column {\n    min-width:0;\n    display:flex;\n    flex-direction:column;\n    align-items:center;\n    gap:12px;\n}\n\n.es-column-value {\n    font-size:11px;\n    font-variant-numeric:tabular-nums;\n}\n\n.es-column-track {\n    height:180px;\n    width:min(48px,85%);\n    display:flex;\n    align-items:flex-end;\n    background:#F0ECE6;\n    border-radius:4px 4px 0 0;\n    overflow:hidden;\n}\n\n.es-column-fill {\n    width:100%;\n    border-radius:4px 4px 0 0;\n    transform-origin:bottom;\n    animation:esGrow .9s ease both;\n}\n\n.es-column > strong {\n    font-size:12px;\n}\n\n.es-donut-layout {\n    display:flex;\n    align-items:center;\n    flex-wrap:wrap;\n    gap:35px;\n    padding:24px 0;\n}\n\n.es-donut {\n    position:relative;\n    width:210px;\n    height:210px;\n    flex-shrink:0;\n    border-radius:50%;\n    display:grid;\n    place-items:center;\n    animation:esFade .7s ease both;\n}\n\n.es-donut-center {\n    border-radius:50%;\n    width:73%;\n    height:73%;\n    display:flex;\n    flex-direction:column;\n    justify-content:center;\n    align-items:center;\n    background:#FFFCF8;\n}\n\n.es-donut-center strong {\n    font-size:23px;\n}\n\n.es-donut-center small {\n    color:#71758B;\n    margin-top:5px;\n}\n\n.es-donut-legend {\n    flex:1;\n    min-width:150px;\n    display:grid;\n    gap:15px;\n}\n\n.es-donut-legend > div {\n    display:flex;\n    align-items:center;\n    gap:12px;\n}\n\n.es-donut-legend i {\n    width:12px;\n    height:12px;\n    flex-shrink:0;\n}\n\n.es-donut-legend strong {\n    margin-left:auto;\n}\n\n.es-bar span {\n    background:#1E5E4B;\n}\n\n.es-entry {\n    padding:14px 0;\n    border-bottom:1px solid #E6D9C7;\n}\n\n@keyframes esGrow {\n    from {transform:scaleY(0)}\n    to {transform:scaleY(1)}\n}\n\n@keyframes esFade {\n    from {opacity:0;transform:scale(.94)}\n    to {opacity:1;transform:scale(1)}\n}\n\n@media(max-width:600px) {\n    .es-panel {padding:16px}\n    .es-week-columns {gap:5px}\n    .es-column-track {height:130px}\n    .es-column-value {font-size:9px}\n    .es-donut-layout {justify-content:center}\n}\n\n@media(prefers-reduced-motion:reduce) {\n    .es-column-fill,.es-donut {\n        animation:none!important;\n    }\n}\n";
+document.head.append(style);
 
   function render() {
     if (!allowed()) {
@@ -123,7 +226,8 @@
     return `
       <section class="es-wrap">
         <header class="es-panel">
-          <h2>EduStats · Çalışma İstatistikleri</h2>
+          <small class="es-kicker">EDUSTATS / AKADEMİK GELİŞİM</small>
+     <h2>Her dakika bir adım.</h2>
           <p>Kronometre, Pomodoro ve manuel çalışma kayıtların tek yerde.</p>
         </header>
         <div class="es-panel" id="esHost" aria-live="polite">
@@ -290,7 +394,7 @@
           const subjects = new Map();
 
           month.forEach(r => {
-            const subject = r.subject || 'Genel';
+            const subject = subjectName(r.subject);
 
             subjects.set(
               subject,
@@ -367,8 +471,11 @@
               <p id="esMessage" role="status"></p>
             ` : ''}
 
-            <h3>Bu hafta</h3>
-            ${bars(days)}
+            <h3>Haftalık çalışma grafiğin</h3>
+     ${weekColumns(days)}
+
+     <h3>Bu hafta · Derslere göre dağılım</h3>
+     ${subjectDonut(week)}
 
             <h3>Bu ay · Derslere göre</h3>
             ${bars([...subjects].map(([label,n])=>({
@@ -389,7 +496,7 @@
                 .map(r => `
                   <div class="es-entry">
                     ${esc(dayOf(r))} ·
-                    ${esc(r.subject || 'Genel')} ·
+                    ${esc(subjectName(r.subject))} ·
                     ${duration(Number(r.minutes)||0)} ·
                     ${r.source === 'manual'
                       ? 'Manuel'

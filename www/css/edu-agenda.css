@@ -1,0 +1,166 @@
+﻿.ea-page {
+    display:grid;
+    gap:18px;
+    max-width:950px;
+    margin:auto;
+}
+
+.ea-page h1 {
+    font-size:32px;
+    margin:0 0 8px;
+    letter-spacing:-1px;
+}
+
+.ea-form {
+    display:grid;
+    gap:14px;
+}
+
+.ea-form label {
+    font-size:15px;
+    font-weight:600;
+}
+
+.ea-input {
+    width:100%;
+    min-height:48px;
+    padding:13px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text);
+    border-radius:10px;
+    font:inherit;
+}
+
+.ea-form textarea {
+    min-height:90px;
+    resize:vertical;
+}
+
+.ea-period {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:5px;
+    margin-bottom:18px;
+}
+
+.ea-period button,
+.ea-calendar button {
+    min-height:46px;
+    border:0;
+    border-radius:8px;
+    background:var(--surface-2);
+    color:var(--text);
+    font-size:14px;
+    cursor:pointer;
+}
+
+.ea-period .active,
+.ea-calendar .active {
+    background:#344C70;
+    color:#FFFFFF;
+}
+
+.ea-calendar {
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:5px;
+    margin:18px 0;
+}
+
+.ea-calendar button {
+    padding:8px 2px;
+    display:grid;
+    gap:5px;
+    place-items:center;
+}
+
+.ea-calendar small {
+    font-size:10px;
+}
+
+.ea-calendar strong {
+    font-size:18px;
+}
+
+.ea-task {
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:18px 0;
+    border-bottom:1px solid var(--line);
+}
+
+.ea-task input {
+    width:24px;
+    height:24px;
+    flex-shrink:0;
+    accent-color:#39715D;
+}
+
+.ea-task span {
+    display:grid;
+    gap:7px;
+    min-width:0;
+    overflow-wrap:anywhere;
+}
+
+.ea-task strong {
+    font-size:17px;
+}
+
+.ea-task small {
+    font-size:14px;
+    color:var(--muted);
+}
+
+.ea-task:has(input:checked) strong {
+    text-decoration:line-through;
+    color:var(--muted);
+}
+
+.ea-task .ea-completed {
+    color:#4DA88C;
+    font-weight:600;
+}
+
+.ea-task .ea-late {
+    color:#D86A6A;
+    font-weight:700;
+}
+
+.ea-summary {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--line);
+}
+
+.ea-summary strong {
+    background:var(--surface-2);
+    padding:12px;
+    border-radius:9px;
+}
+
+.ea-home-actions {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+.ea-home-actions button {
+    flex:1;
+}
+
+@media(max-width:480px) {
+    .ea-page .card {
+        padding:16px;
+    }
+
+    .ea-period button {
+        font-size:12px;
+        padding:8px 3px;
+    }
+}

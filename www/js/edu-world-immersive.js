@@ -152,11 +152,18 @@
 
                     <label class="ew-duration" style="margin-bottom:18px">
         Hangi derse çalışıyorsun?
-        <input id="ewSubject"
+        <input id="ewSubject" list="ewSubjectOptions" autocomplete="off"
                maxlength="100"
                placeholder="Örn. Matematik"
                value="${escapeHtml(subject)}"
                style="padding:12px;border-radius:8px;background:#25252F;color:white;border:1px solid #ffffff44;width:100%">
+    
+    <datalist id="ewSubjectOptions">
+        ${(window.EduAcademic?.subjects?.() || [])
+            .map(s=>'<option value="'+escapeHtml(s)+'"></option>')
+            .join('')}
+    </datalist>
+
     </label>
 
     <div class="ew-mode-switch">
