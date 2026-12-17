@@ -1,4 +1,4 @@
-﻿#app {
+#app {
     --bg:#F7F7F3;
     --surface:#FFFFFF;
     --surface-2:#F0F1EE;
@@ -240,7 +240,7 @@ html[data-ec-theme="dark"] #modalBackdrop {
 .ec-focus-hero {
     position:relative;
     overflow:hidden;
-    background:#24364E;
+    background:var(--ec-hero,#24364E);
     color:white;
     border-radius:20px;
     padding:32px;
@@ -268,7 +268,7 @@ html[data-ec-theme="dark"] #modalBackdrop {
 
 #app .ec-focus-hero .btn {
     background:#FFFFFF;
-    color:#24364E;
+    color:var(--ec-hero,#24364E);
     position:relative;
     z-index:2;
 }
@@ -313,7 +313,7 @@ html[data-ec-theme="dark"] #modalBackdrop {
 
 .ec-home-progress div {
     height:100%;
-    background:#4D8B73;
+    background:var(--ec-primary,#4D8B73);
     border-radius:20px;
     transition:width .6s;
 }

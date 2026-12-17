@@ -174,21 +174,51 @@
     }
 
     function teacherGrades() {
-        const level = $('ecTeacherLevel').value;
+        const level = $('ecTeacherLevel');
+        const box = $('ecTeachingGrades');
 
-        const grades = {
-            ilkokul:[1,2,3,4],
-            ortaokul:[5,6,7,8],
-            lise:[9,10,11,12]
-        }[level] || [];
+        level.parentElement.hidden = true;
 
-        $('ecTeachingGrades').innerHTML =
-            grades.map(g=>`
-                <label>
-                  <input type="checkbox" value="${g}">
-                  ${g}. Sınıf
-                </label>
-            `).join('');
+        box.innerHTML = `
+            <div class="ec-grade-checks">
+                ${Array.from({length:12},(_,i)=>`
+                    <label>
+                      <input type="checkbox" value="${i+1}">
+                      ${i+1}. Sınıf
+                    </label>
+                `).join('')}
+            </div>
+
+            <button type="button" class="btn btn-light"
+                id="ecSelectAllGrades"
+                style="margin-top:12px">
+                Tüm sınıfları seç
+            </button>
+        `;
+
+        function updateLevel() {
+            const first = Number(
+                box.querySelector('input:checked')?.value || 0
+            );
+
+            level.value = !first ? '' :
+                first<=4 ? 'ilkokul' :
+                first<=8 ? 'ortaokul' : 'lise';
+        }
+
+        box.onchange = updateLevel;
+
+        $('ecSelectAllGrades').onclick = () => {
+            const checks = [...box.querySelectorAll('input')];
+            const all = checks.every(x=>x.checked);
+            checks.forEach(x=>x.checked=!all);
+            updateLevel();
+        };
+
+        $('ecBranch').placeholder =
+            'Matematik, Geometri, İngilizce...';
+
+        updateLevel();
     }
 
     function sync() {
@@ -272,3 +302,4 @@
     teacherGrades();
     sync();
 })();
+

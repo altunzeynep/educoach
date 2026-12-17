@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     'use strict';
 
     const guides = {
@@ -15,13 +15,41 @@
         'learning-memory': 'Tekrar kartlarını kullanarak öğrendiklerini pekiştir.'
     };
 
-    const motivations = [
-        'Her gün küçük bir adım, büyük bir ilerleme!',
-        'Mükemmel olmak zorunda değilsin. Devam etmen yeterli.',
-        'Bugün öğrendiğin bir şey yarın işine yarayabilir.',
-        'Zorlandığında mola vermeyi unutma.',
-        'Kendi gelişimine odaklan.'
-    ];
+    const juniorGuides = {
+        dashboard:"Merhaba, şampiyon! Bugün ne öğrenelim? 🌟",
+        tasks:"Bir hedef seç, tamamlayınca tik at! Her adım değerli.",
+        "student-homework":"Hadi ödevlerimize göz atalım!",
+        notebooks:"Burası fikirlerinin defteri. İstediğin gibi renk kat!",
+        curriculum:"Öğrendiğin konuları işaretle. Birer birer ilerleyelim!",
+        "edu-english":"Yeni kelimeler keşfetmeye hazır mısın?",
+        "arena-online":"Hazırsan bilgini eğlenceli oyunlarda dene!"
+    };
+    const professionalGuides = {
+        parent:"Hoş geldiniz. Çocuğunuzun akademik gelişimini ve ödevlerini inceleyebilirsiniz.",
+        teacher:"Hoş geldiniz. Sınıflarınızı, ödevlerinizi ve öğrenci gelişimini yönetebilirsiniz.",
+        coach:"Hoş geldiniz. Öğrencilerinizin hedeflerini ve çalışma sürecini takip edebilirsiniz.",
+        tutor:"Hoş geldiniz. Özel ders ilanlarınızı, profilinizi ve öğrenci taleplerinizi yönetebilirsiniz.",
+        qa_coach:"Hoş geldiniz. Soru çözüm alanında ilgili soruları inceleyebilirsiniz.",
+        admin:"Hoş geldiniz. Yönetim alanındaki işlemlerinizi buradan takip edebilirsiniz."
+    };
+    const motivations = {
+        junior:["Bir adım daha! Harika gidiyorsun. 🌟","Zorlanmak öğrenmenin bir parçası. İstersen kısa bir mola ver!","Bugün yeni bir şey keşfedelim!"],
+        focus:["Kendi hızında ilerle. Küçük adımlar da ilerlemedir.","Bugünkü hedeflerinden birini seçip başlayabilirsin.","İhtiyaç duyduğunda mola vermeyi unutma."],
+        professional:["Planlı ve düzenli takip, öğrencilerin gelişimini destekler.","Gününüzdeki öncelikleri belirleyerek ilerleyebilirsiniz.","Öğrencilerinizin bireysel ilerlemesini dikkate alabilirsiniz."]
+    };
+    const personality = () => window.EduTheme?.current() || (["student","qa_student","tutor_seeker"].includes(state.role)?"focus":"professional");
+    function guideText() {
+        const kind = personality();
+        if(kind==="professional") {
+            const common = {messages:"Mesajlarınızı ve görüşmelerinizi buradan takip edebilirsiniz.",notifications:"Hesap ve profil bilgilerinizi buradan düzenleyebilirsiniz."};
+            return common[state.page] || professionalGuides[state.role] || "Hoş geldiniz. İşlemlerinizi ilgili menüden yönetebilirsiniz.";
+        }
+        if(state.role==="qa_student" && state.page==="questions")
+            return kind==="junior"?"Takıldığın soruyu paylaş, yardım iste!":"Takıldığın soruyu ilgili alandan paylaşabilirsin.";
+        if(state.role==="tutor_seeker" && state.page==="tutoring")
+            return kind==="junior"?"Öğrenmek istediğin ders için eğitmenlere bakalım!":"İhtiyacına uygun özel ders ilanlarını inceleyebilirsin.";
+        return (kind==="junior"?juniorGuides[state.page]:null) || guides[state.page] || (kind==="junior"?"Birlikte yeni şeyler öğrenelim!":"Çalışmalarını kendi hızında planlayabilirsin.");
+    }
 
     const style = document.createElement('style');
 
@@ -144,12 +172,12 @@
 
         if (
             !DB.currentUser ||
-            !['student', 'qa_student'].includes(state.role)
+            !['student','qa_student','tutor_seeker','parent','teacher','coach','tutor','qa_coach','admin'].includes(state.role)
         ) {
             return;
         }
 
-        const key = 'eduBuddy_' + DB.currentUser.id;
+        const key = 'eduBuddy_' + DB.currentUser.id + ':' + state.role;
 
         const root = document.createElement('aside');
         root.id = 'eb-root';
@@ -163,14 +191,14 @@
                     </button>
                 </div>
 
-                <small>Senin çalışma arkadaşın</small>
+                <small>${personality()==="junior"?"Öğrenme arkadaşın":personality()==="focus"?"Çalışma rehberin":"EduCoach rehberiniz"}</small>
 
                 <div class="eb-message" aria-live="polite"></div>
 
                 <div class="eb-actions">
                     <button id="eb-guide">Rehber</button>
                     <button id="eb-speak">Dinle</button>
-                    <button id="eb-motivate">Motivasyon</button>
+                    <button id="eb-motivate">${personality()==="professional"?"İpucu":"Motivasyon"}</button>
                     <button id="eb-stop">Sesi durdur</button>
                 </div>
             </section>
@@ -188,9 +216,7 @@
         const message = root.querySelector('.eb-message');
         const toggle = root.querySelector('#eb-toggle');
 
-        const guide = () =>
-            guides[state.page] ||
-            'Merhaba! EduCoach ile çalışmalarını planlayabilir ve gelişimini takip edebilirsin.';
+        const guide = guideText;
 
         message.textContent = guide();
 
@@ -234,11 +260,8 @@
             stopSpeech;
 
         root.querySelector('#eb-motivate').onclick = () => {
-            const index = Math.floor(
-                Math.random() * motivations.length
-            );
-
-            message.textContent = motivations[index];
+            const choices = motivations[personality()];
+            message.textContent = choices[Math.floor(Math.random()*choices.length)];
         };
     }
 

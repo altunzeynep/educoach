@@ -230,20 +230,56 @@
         }
 
         function syncGrades(initial=false) {
-            const grades = {
-                ilkokul:[1,2,3,4],
-                ortaokul:[5,6,7,8],
-                lise:[9,10,11,12]
-            }[$('ecEditLevel').value] || [];
+            const level = $('ecEditLevel');
+            const box = $('ecEditGrades');
 
-            $('ecEditGrades').innerHTML =
-                '<strong>Ders verdiğin sınıflar</strong>' +
-                grades.map(g=>`
-                  <label style="display:block;margin-top:8px">
-                    <input type="checkbox" value="${g}"
-                    ${initial&&(p.teaching_grades||[]).includes(g)?'checked':''}>
-                    ${g}. Sınıf
-                  </label>`).join('');
+            level.closest('label').hidden = true;
+
+            const current = (p.teaching_grades || []).map(Number);
+
+            box.innerHTML = `
+                <strong>Ders verdiğin sınıflar</strong>
+                <div class="ec-grade-checks"
+                    style="margin-top:14px">
+                    ${Array.from({length:12},(_,i)=>`
+                        <label>
+                            <input type="checkbox" value="${i+1}"
+                            ${current.includes(i+1)?'checked':''}>
+                            ${i+1}. Sınıf
+                        </label>
+                    `).join('')}
+                </div>
+
+                <button type="button" class="btn btn-light"
+                    id="ecEditAllGrades"
+                    style="margin-top:12px">
+                    Tüm sınıfları seç
+                </button>
+            `;
+
+            function updateLevel() {
+                const first = Number(
+                    box.querySelector('input:checked')?.value || 0
+                );
+
+                level.value = !first ? '' :
+                    first<=4 ? 'ilkokul' :
+                    first<=8 ? 'ortaokul' : 'lise';
+            }
+
+            box.onchange = updateLevel;
+
+            $('ecEditAllGrades').onclick = () => {
+                const checks = [...box.querySelectorAll('input')];
+                const all = checks.every(x=>x.checked);
+                checks.forEach(x=>x.checked=!all);
+                updateLevel();
+            };
+
+            $('ecEditBranch').placeholder =
+                'Birden fazla branş yazabilirsin';
+
+            updateLevel();
         }
 
         if(student) {
@@ -381,3 +417,4 @@
         }
     };
 })();
+

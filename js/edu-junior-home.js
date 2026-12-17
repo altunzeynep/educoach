@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     "use strict";
 
     const previous = pageRegistry.dashboard.render;
@@ -6,25 +6,7 @@
     const esc = value => escapeHtml(String(value ?? ""));
 
     function isJunior() {
-
-        if (state.role !== "student") return false;
-
-        let saved = null;
-
-        try {
-            saved = localStorage.getItem(
-                "educoach-theme-v1:" +
-                DB.currentUser?.id + ":" + state.role
-            );
-        } catch (_) {}
-
-        if (saved) return saved === "junior";
-
-        const level = String(
-            DB.currentProfile?.grade_level || ""
-        ).toLocaleLowerCase("tr-TR");
-
-        return /lgs|ortaokul|^[5-8]$|^[5-8]\s*\.?\s*sınıf/.test(level);
+        return state.role === "student" && window.EduTheme?.current() === "junior";
     }
 
     function renderJunior() {

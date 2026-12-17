@@ -388,3 +388,43 @@
         font-size: 12px;
     }
 }
+
+/* EDUCOACH LANDING MINIMAL 30 */
+#landing.ec-v2 .ec-hero-copy {
+    position:relative;
+    isolation:isolate;
+}
+#landing.ec-v2 .ec-hero-copy::before {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    pointer-events:none;
+    left:50%;
+    transform:translateX(-50%);
+    width:100vw;
+    top:-95px;
+    bottom:-35px;
+    background-image:
+        linear-gradient(180deg,#f8f7f3 0%,#f8f7f300 11%,#f8f7f300 95%,#f8f7f3 100%),
+        linear-gradient(90deg,transparent 10%,#ffffff55 28%,#ffffff44 72%,transparent 90%),
+        url("../assets/images/edu-landing-minimal.webp");
+    background-position:center,center,center bottom;
+    background-size:cover;
+    background-repeat:no-repeat;
+}
+#landing.ec-v2 .ec-hero-copy .ec-description {
+    color:#45434d;
+}
+@media (max-width:760px) {
+    #landing.ec-v2 .ec-hero-copy::before {
+        top:-35px;
+        bottom:-22px;
+        background-image:
+            linear-gradient(180deg,#f8f7f3 0%,#f8f7f3f2 34%,#f8f7f3bf 64%,#f8f7f333 80%,#f8f7f3 100%),
+            url("../assets/images/edu-landing-minimal.webp");
+        background-position:center,center bottom;
+        background-size:100% 100%,100% auto;
+    }
+}
+/* END EDUCOACH LANDING MINIMAL 30 */
+

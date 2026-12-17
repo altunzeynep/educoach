@@ -1,0 +1,250 @@
+﻿.eword-card {
+    --word-paper:#FFFFFF;
+    --word-ink:#33465C;
+    --word-line:#E0E5E9;
+    --word-soft:#E8EDF5;
+
+    max-width:1050px;
+    margin:0 auto 24px;
+    background:var(--word-paper);
+    border:1px solid var(--word-line);
+    color:var(--word-ink);
+    border-radius:22px;
+    padding:22px;
+}
+
+.eword-hero {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#415B79;
+    color:#FFFFFF;
+    padding:26px;
+    border-radius:17px;
+    gap:16px;
+}
+
+.eword-hero h2 {
+    color:#FFFFFF!important;
+    font-size:30px!important;
+    margin:0;
+}
+
+.eword-hero p {
+    margin:8px 0 0;
+    color:#E5EDF6!important;
+}
+
+.eword-symbol {
+    font-family:Georgia,serif;
+    font-size:48px;
+    font-weight:600;
+}
+
+.eword-levels {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+    margin:20px 0;
+}
+
+.eword-level {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:10px;
+    padding:19px;
+    border:0;
+    border-radius:15px;
+    background:#DCE8F6;
+    color:#344D68;
+    cursor:pointer;
+}
+
+.eword-level:nth-child(2) {
+    background:#D7ECDF;
+    color:#345F4F;
+}
+
+.eword-level:nth-child(3) {
+    background:#FFE5B8;
+    color:#755626;
+}
+
+.eword-level:nth-child(4) {
+    background:#E8DDF4;
+    color:#635075;
+}
+
+.eword-level strong {
+    font-size:28px!important;
+}
+
+.eword-level small {
+    font-size:12px;
+}
+
+.eword-progress-info {
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    margin-bottom:10px;
+}
+
+.eword-progress {
+    background:var(--word-line);
+    height:9px;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.eword-progress div {
+    height:100%;
+    background:#527D70;
+}
+
+.eword-word {
+    margin:20px 0;
+    text-align:center;
+    padding:32px 15px;
+    background:var(--word-soft);
+    border-radius:17px;
+}
+
+.eword-word h2 {
+    font-size:clamp(27px,5vw,39px)!important;
+    overflow-wrap:anywhere;
+    margin:12px 0;
+}
+
+.eword-word button {
+    width:50px;
+    height:50px;
+    border:0;
+    border-radius:50%!important;
+    background:#FFFFFF;
+    cursor:pointer;
+    font-size:20px!important;
+}
+
+.eword-options {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+
+.eword-options button {
+    padding:17px;
+    min-height:58px;
+    border:1px solid var(--word-line);
+    background:var(--word-paper);
+    color:var(--word-ink);
+    border-radius:13px;
+    font-size:15px;
+    cursor:pointer;
+    overflow-wrap:anywhere;
+}
+
+.eword-options .correct {
+    border-color:#527D70!important;
+    background:#D5EFDE!important;
+    color:#265C3B!important;
+    opacity:1!important;
+}
+
+.eword-options .wrong {
+    border-color:#C47272!important;
+    background:#FADCDC!important;
+    color:#913939!important;
+    opacity:1!important;
+}
+
+.eword-primary {
+    background:#415B79;
+    color:#FFFFFF;
+    min-height:46px;
+    padding:12px 20px;
+    border:0;
+    border-radius:12px;
+    font-family:inherit;
+    font-weight:650;
+    cursor:pointer;
+}
+
+.eword-primary[hidden] {
+    display:none!important;
+}
+
+#ewordFeedback {
+    min-height:25px;
+    font-weight:600;
+    margin:15px 0;
+}
+
+.eword-finish {
+    display:grid;
+    justify-items:center;
+    gap:14px;
+    padding:30px 10px;
+}
+
+.eword-finish > span {
+    font-size:60px;
+}
+
+.eword-finish > strong {
+    font-size:50px!important;
+}
+
+.eword-arena-link {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    padding:22px;
+    border-radius:17px;
+    background:var(--surface,#FFFFFF);
+    color:var(--text);
+    border:1px solid var(--line);
+    margin-bottom:22px;
+}
+
+.eword-arena-link h3 {
+    margin:0;
+}
+
+#app[data-ec-personality="junior"] .eword-hero {
+    background:#7652BD;
+}
+
+#app[data-ec-personality="junior"] .eword-primary {
+    background:#7652BD;
+    border-radius:16px;
+}
+
+html[data-ec-theme="dark"] .eword-card {
+    --word-paper:#222733;
+    --word-ink:#EDF1F7;
+    --word-line:#3A4353;
+    --word-soft:#303B50;
+}
+
+@media(max-width:600px) {
+
+    .eword-card {
+        padding:14px;
+    }
+
+    .eword-hero {
+        padding:18px;
+    }
+
+    .eword-levels {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .eword-options {
+        grid-template-columns:1fr;
+    }
+}

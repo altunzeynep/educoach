@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     "use strict";
 
     let alerts=[];
@@ -179,8 +179,12 @@
             <h3>Ödev bildirimleri</h3>
 
             <p>${unseen.length
-                ? `Hey! ${unseen.length} görülmemiş ödev var.`
-                : "Yeni ödev bildirimin yok."}</p>
+                ? (state.role==="parent"
+                    ? `Çocuğunuzun ${unseen.length} görülmemiş ödev bildirimi bulunuyor.`
+                    : window.EduTheme?.current()==="junior"
+                        ? `Hey! ${unseen.length} yeni ödev bildirimin var. Birlikte bakalım mı?`
+                        : `${unseen.length} yeni ödev bildirimin var.`)
+                : (state.role==="parent" ? "Yeni ödev bildiriminiz bulunmuyor." : "Yeni ödev bildirimin yok.")}</p>
 
             ${sorted.slice(0,5).map(a=>{
                 const days=daysLeft(a.due_date);

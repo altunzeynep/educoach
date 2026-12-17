@@ -1,0 +1,313 @@
+/* Eski mobil navigasyonun masaustunde gorunmesini engelle */
+
+@media(min-width:901px) {
+    #app #ecMobileNav,
+    #app #ecTouchNav {
+        display:none!important;
+    }
+}
+
+#app:has(#ecTouchNav) #ecMobileNav {
+    display:none!important;
+}
+
+/* Ozel ders calisma alani */
+
+#app[data-ec-tutor-workspace="true"] {
+    --etc-paper:var(--ec-paper);
+    --etc-ink:var(--ec-ink);
+    --etc-muted:var(--ec-muted);
+    --etc-line:var(--ec-line);
+    --etc-soft:var(--ec-soft);
+}
+
+#app[data-ec-tutor-workspace="true"] #sidebar,
+#app[data-ec-tutor-workspace="true"] #sidebarOverlay,
+#app[data-ec-tutor-workspace="true"] #menuBtn,
+#app[data-ec-tutor-workspace="true"] #ecTouchNav {
+    display:none!important;
+}
+
+#app[data-ec-tutor-workspace="true"] .app-main {
+    width:100%!important;
+    margin-left:0!important;
+}
+
+#app[data-ec-tutor-workspace="true"] #content {
+    max-width:1050px!important;
+    margin:auto!important;
+    padding:24px 22px 50px!important;
+    font-family:"Edu DM Sans",system-ui,sans-serif;
+}
+
+.etc-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+}
+
+.etc-header h1 {
+    font-size:33px!important;
+    font-weight:650!important;
+    color:var(--etc-ink);
+    margin:0;
+}
+
+.etc-logout {
+    background:transparent;
+    color:var(--etc-muted);
+    border:0;
+    padding:12px;
+    cursor:pointer;
+}
+
+.etc-tabs {
+    display:flex;
+    gap:5px;
+    border-bottom:1px solid var(--etc-line);
+    margin-bottom:26px;
+}
+
+.etc-tabs button {
+    flex:1;
+    min-height:48px;
+    padding:12px;
+    border:0;
+    border-bottom:3px solid transparent;
+    border-radius:8px 8px 0 0!important;
+    background:transparent;
+    color:var(--etc-muted);
+    font:inherit;
+    font-weight:600;
+    font-size:15px;
+    cursor:pointer;
+}
+
+.etc-tabs button[aria-current="page"] {
+    color:var(--etc-ink);
+    background:var(--etc-soft);
+    border-bottom-color:var(--ec-primary);
+}
+
+.etc-content {
+    display:grid;
+    gap:23px;
+    color:var(--etc-ink);
+}
+
+.etc-welcome {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    border-radius:22px;
+    background:var(--etc-soft);
+    padding:30px;
+}
+
+.etc-welcome h2 {
+    font-size:30px!important;
+    font-weight:650!important;
+    color:var(--etc-ink);
+    margin:0 0 10px;
+}
+
+.etc-welcome p {
+    color:var(--etc-muted);
+    margin:0 0 20px;
+}
+
+.etc-avatar {
+    display:grid;
+    place-items:center;
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    flex-shrink:0;
+    background:var(--ec-primary);
+    color:#fff;
+    font-size:29px;
+    font-weight:600;
+}
+
+.etc-primary {
+    min-height:46px;
+    padding:12px 18px;
+    border:0;
+    border-radius:11px;
+    background:var(--ec-primary);
+    color:#fff;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.etc-stats {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+
+.etc-stats article {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:20px;
+    border:1px solid var(--etc-line);
+    border-radius:16px;
+    background:var(--etc-paper);
+}
+
+.etc-stats strong {
+    font-size:30px;
+    font-weight:650;
+}
+
+.etc-stats small {
+    color:var(--etc-muted);
+}
+
+.etc-listings header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+}
+
+.etc-listings h2 {
+    font-size:23px!important;
+    margin:0;
+}
+
+.etc-listings header button {
+    border:0;
+    background:transparent;
+    color:var(--etc-ink);
+    font-weight:600;
+    cursor:pointer;
+}
+
+.etc-list-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:15px;
+}
+
+.etc-listing,
+.etc-request {
+    background:var(--etc-paper);
+    border:1px solid var(--etc-line);
+    padding:20px;
+    border-radius:16px;
+    min-width:0;
+}
+
+.etc-listing h3 {
+    font-size:21px!important;
+    font-weight:650!important;
+    margin:10px 0;
+}
+
+.etc-listing p {
+    overflow-wrap:anywhere;
+    color:var(--etc-muted);
+}
+
+.etc-delivery {
+    background:var(--etc-soft);
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:7px;
+    font-size:12px;
+}
+
+.etc-listing footer {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:20px;
+    padding-top:15px;
+    border-top:1px solid var(--etc-line);
+    gap:10px;
+}
+
+.etc-listing footer button {
+    border:0;
+    background:transparent;
+    color:#B05C5C;
+    font-size:12px;
+    cursor:pointer;
+}
+
+.etc-empty {
+    padding:32px 20px;
+    text-align:center;
+    background:var(--etc-paper);
+    border:1px dashed var(--etc-line);
+    border-radius:18px;
+}
+
+.etc-empty p {
+    color:var(--etc-muted);
+}
+
+.etc-request {
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:12px;
+    margin-bottom:9px;
+}
+
+.etc-request small {
+    display:block;
+    color:var(--etc-muted);
+}
+
+.etc-actions {
+    display:flex;
+    gap:8px;
+}
+
+html[data-ec-theme="dark"]
+#app[data-ec-tutor-workspace="true"] {
+    --etc-paper:var(--ec-paper);
+    --etc-ink:var(--ec-ink);
+    --etc-muted:var(--ec-muted);
+    --etc-line:var(--ec-line);
+    --etc-soft:var(--ec-soft);
+}
+
+@media(max-width:600px) {
+
+    #app[data-ec-tutor-workspace="true"] #content {
+        padding:18px 13px 40px!important;
+    }
+
+    .etc-welcome {
+        padding:20px;
+    }
+
+    .etc-avatar {
+        width:55px;
+        height:55px;
+        font-size:21px;
+    }
+
+    .etc-welcome h2 {
+        font-size:25px!important;
+    }
+
+    .etc-list-grid {
+        grid-template-columns:1fr;
+    }
+
+    .etc-tabs button {
+        font-size:13px;
+    }
+}
