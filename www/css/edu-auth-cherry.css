@@ -1,0 +1,66 @@
+/* App39 — registration and sign-in only. Existing inputs and event handlers stay intact. */
+#authSection.ec39-form:not(.hidden){
+ --a39-wine:#aa1945;--a39-ink:#321c2b;--a39-muted:#69545c;--a39-cream:#fff9f2;
+ --a39-font:"Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ min-height:100vh;min-height:100dvh;width:100%;padding:24px 24px 60px!important;gap:0!important;
+ color:var(--a39-ink)!important;font-family:var(--a39-font)!important;
+ background:radial-gradient(ellipse 47% 180px at -10% 100%,#f4ced3 99%,transparent 100%),radial-gradient(ellipse 47% 155px at 110% 100%,#f5d0d5 99%,transparent 100%),radial-gradient(ellipse 58% 200px at -15% 100%,#fbe3e3 99%,transparent 100%),radial-gradient(ellipse 58% 180px at 115% 100%,#fbe3e3 99%,transparent 100%),#fff9f2!important;
+}
+#authSection.ec39-form .ec-auth-brand{display:none!important}
+#authSection.ec39-form>div.ec39-shell{width:min(100%,650px)!important;max-width:650px!important;flex:0 0 auto!important;min-width:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;animation:none!important}
+#authSection.ec39-form .ec39-top{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;padding:0!important;margin:0 0 10px!important;border:none!important;gap:10px!important}
+#authSection.ec39-form .ec39-top>div:first-child{display:none!important}
+#authSection .ec39-logo{display:none}
+#authSection.ec39-form .ec39-logo{grid-column:2;display:block;height:52px;width:185px;object-fit:contain;mix-blend-mode:multiply}
+#authSection.ec39-form #backToLanding{grid-column:3;justify-self:end;color:var(--a39-wine)!important;font-size:12px!important;padding:8px!important;border:none!important;background:none!important;font-weight:700!important;white-space:normal!important}
+#authSection.ec39-form #authFormContainer{margin:0!important;animation:none!important}
+#authSection.ec39-form .ec39-heading{position:relative;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:0!important;min-height:123px;padding:0 14px 0 8px!important;margin:0 0 10px!important;background:none!important;border:none!important;border-radius:0!important}
+#authSection.ec39-form .ec39-heading>div:first-child{flex:1;min-width:0;position:relative;z-index:1;padding-top:16px}
+#authSection.ec39-form #selectedGateBadge{display:block!important;font:700 11px/1.3 var(--a39-font)!important;color:var(--a39-wine)!important;letter-spacing:.015em}
+#authSection.ec39-form #authTitle{color:var(--a39-ink)!important;font:800 clamp(29px,5vw,46px)/1.1 var(--a39-font)!important;letter-spacing:-.045em!important;margin:7px 0 5px!important}
+#authSection.ec39-form #authSubtitle{font:500 14px/1.4 var(--a39-font)!important;color:var(--a39-muted)!important;margin:0!important}
+#authSection.ec39-form .ec39-mascot{display:block;flex:0 0 150px;width:150px;height:115px;object-fit:contain;background:radial-gradient(ellipse at center 62%,#f9dfe1 0 56%,transparent 57%);animation:none;filter:drop-shadow(0 3px 2px #542e2110)}
+#authSection.ec39-form #changeGateBtn{background:#fffaf5!important;border:1px solid #e6d4cf!important;color:var(--a39-wine)!important;font:700 12px/1.25 var(--a39-font)!important;padding:8px 12px!important;border-radius:20px!important;box-shadow:none!important;align-self:flex-end;margin-bottom:4px;white-space:nowrap}
+#authSection.ec39-form #subRoleButtons:not([hidden]){display:flex!important;gap:9px!important;margin:0 0 15px!important;align-items:stretch}
+#authSection.ec39-form #subRoleButtons .sub-role-btn{flex:1 1 0;min-width:0;text-align:center!important;border:1px solid #e5d4cd!important;border-radius:24px!important;background:#fffcf7!important;padding:11px 8px!important;box-shadow:none!important;min-height:46px;display:flex;align-items:center;justify-content:center}
+#authSection.ec39-form #subRoleButtons .sub-role-btn strong{font:700 14px/1.3 var(--a39-font)!important;color:var(--a39-ink)!important;overflow-wrap:anywhere}
+#authSection.ec39-form #subRoleButtons .sub-role-btn[aria-pressed="true"]{background:#f5e8aa!important;border-color:#e7d38a!important}
+#authSection.ec39-form #subRoleButtons .sub-role-btn span{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important}
+#authSection.ec39-form #authForm{display:flex!important;flex-direction:column!important;gap:11px!important;background:#fae5e6!important;padding:24px!important;border:1px solid #f4dadd!important;border-radius:23px!important;box-shadow:0 8px 28px #6e24300a!important}
+#authSection.ec39-form #authForm #registerFields{background:none!important;border:0!important;padding:0!important;gap:11px!important;margin:0!important}
+#authSection.ec39-form #registerFields>div:first-child{grid-template-columns:1fr!important}
+#authSection.ec39-form #authForm>.ec39-credentials{grid-template-columns:1fr!important;gap:11px!important}
+#authSection.ec39-form #ecAcademicRegister .ec-academic-fields{background:transparent!important;border:0!important;padding:0!important;gap:10px!important;margin:0!important}
+#authSection.ec39-form #ecAcademicRegister .ec-academic-fields:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#authSection.ec39-form #authForm label{font:700 13px/1.35 var(--a39-font)!important;color:var(--a39-ink)!important;margin-bottom:5px!important}
+#authSection.ec39-form #authForm :is(input:not([type=checkbox]):not([type=hidden]),select,textarea){box-sizing:border-box;width:100%;min-width:0!important;min-height:44px!important;padding:11px 14px!important;background:#fffcf7!important;color:var(--a39-ink)!important;border:1px solid #e5d2d1!important;border-radius:12px!important;font:500 14px/1.35 var(--a39-font)!important;box-shadow:none!important}
+#authSection.ec39-form #authForm :is(input,select,textarea):focus{outline:2px solid #aa194555!important;outline-offset:1px;border-color:var(--a39-wine)!important;box-shadow:none!important}
+#authSection.ec39-form #authForm input[type=checkbox]{accent-color:var(--a39-wine);width:17px;height:17px;min-width:17px;flex:0 0 17px}
+#authSection.ec39-form #consentBox{padding:3px 0!important;border:none!important;background:none!important;margin:1px 0!important}
+#authSection.ec39-form #consentBox label{font-size:12px!important;font-weight:500!important;line-height:1.5!important}
+#authSection.ec39-form #consentBox a,#authSection.ec39-form :is(#forgotPasswordBtn,#toggleAuthMode){color:var(--a39-wine)!important;text-decoration:underline;text-underline-offset:2px;font-weight:700!important}
+#authSection.ec39-form #authSubmitBtn{min-height:52px!important;border-radius:14px!important;border:1px solid #aa1945!important;border-bottom:4px solid #76132f!important;background:#aa1945!important;color:white!important;font:800 16px/1.35 var(--a39-font)!important;letter-spacing:0!important;text-transform:none!important;margin:0!important;box-shadow:none!important}
+#authSection.ec39-form #authSubmitBtn:hover{background:#94143b!important;transform:none!important}
+#authSection.ec39-form #authSubmitBtn:active{transform:translateY(2px)!important}
+#authSection.ec39-form #authFormContainer>div:last-child{color:var(--a39-muted)!important;font:500 14px/1.5 var(--a39-font)!important;margin-top:16px!important}
+#authSection.ec39-form button:focus-visible{outline:3px solid #aa1945!important;outline-offset:3px}
+#authSection.ec39-form [hidden],#authSection.ec39-form .hidden{display:none!important}
+#authSection.ec39-form .ec39-password{position:relative}
+#authSection.ec39-form #authPassword{padding-right:84px!important}
+#authSection.ec39-form .ec39-show{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#721c39;font:700 12px var(--a39-font);padding:8px;cursor:pointer}
+@media(max-width:540px){
+ #authSection.ec39-form:not(.hidden){padding:14px 14px 42px!important}
+ #authSection.ec39-form .ec39-top{grid-template-columns:1fr auto 1fr!important}
+ #authSection.ec39-form .ec39-logo{width:135px;height:44px}
+ #authSection.ec39-form #backToLanding{font-size:10px!important;padding:4px!important}
+ #authSection.ec39-form .ec39-heading{min-height:100px;padding:0!important;margin:0 0 8px!important;flex-wrap:wrap!important}
+ #authSection.ec39-form .ec39-heading>div:first-child{padding-top:0}
+ #authSection.ec39-form .ec39-mascot{width:95px;height:95px;flex-basis:95px}
+ #authSection.ec39-form #changeGateBtn{margin:2px 0 0 auto}
+ #authSection.ec39-form #authForm{padding:16px!important;border-radius:19px!important}
+ #authSection.ec39-form #subRoleButtons:not([hidden]){gap:5px!important}
+ #authSection.ec39-form #subRoleButtons .sub-role-btn{padding:8px 4px!important}
+ #authSection.ec39-form #subRoleButtons .sub-role-btn strong{font-size:12px!important}
+}
+@media(max-width:360px){#authSection.ec39-form #ecAcademicRegister .ec-academic-fields:not([hidden]){grid-template-columns:1fr!important}}

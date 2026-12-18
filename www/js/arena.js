@@ -236,7 +236,7 @@
     if(!rankedRoles.has(state.role)){showToast("Online yarışmalar şu anda öğrenci hesaplarına açık.");return;}
     state.page="arena-online";renderApp();
   }
-  function mount(host,signed) {
+  function mount(host,signed) { if(window.EduArena41?.mount(host,signed,bank))return;
     let nickname="", category="all", level="all", count=20, round=[], pos=0, correct=0, streak=0, best=0, score=0;
     function setup(){
       let history=[];

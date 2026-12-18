@@ -1,0 +1,32 @@
+#ec42GateDialog{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff9f2!important;color:#321c2b!important;overflow:auto!important;z-index:2147483646!important;font-family:"Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important}
+#ec42GateDialog:not([open]){display:none!important}
+#ec42GateDialog::backdrop{background:#fff9f2!important}
+#ec42GateDialog *{box-sizing:border-box}
+#ec42GateDialog .ec42-page{min-height:100%;padding:16px 20px 45px;background:radial-gradient(ellipse 48% 160px at -10% 100%,#f4ced3 99%,transparent 100%),radial-gradient(ellipse 48% 160px at 110% 100%,#f4ced3 99%,transparent 100%),#fff9f2}
+#ec42GateDialog .ec42-header{max-width:770px;margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+#ec42GateDialog .ec42-header img{width:145px;height:53px;object-fit:contain;mix-blend-mode:multiply}
+#ec42GateDialog .ec42-header button,#ec42BackToGame{background:transparent!important;color:#aa1945!important;border:0!important;font:700 13px "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;padding:8px;text-align:left;text-decoration:underline;cursor:pointer}
+#ec42BackToGame{display:block;margin:14px auto 0}
+#ec42BackToGame[hidden]{display:none!important}
+#ec42GateDialog .ec42-content{max-width:650px;margin:12px auto;display:grid;gap:14px}
+#ec42GateDialog .ec42-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 6px 6px}
+#ec42GateDialog h1{font:800 clamp(35px,6vw,47px)/1.1 "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;letter-spacing:-.047em!important;color:#321c2b!important;margin:0 0 7px!important}
+#ec42GateDialog h2{font:800 23px/1.2 "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;letter-spacing:-.035em;color:#321c2b!important;margin:0 0 6px!important}
+#ec42GateDialog p{font:500 14px/1.5 "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;color:#69545c!important;margin:0 0 9px!important}
+#ec42GateDialog #ec42GameArt{width:145px;height:100px;border-radius:17px;object-fit:cover;flex:0 0 auto}
+#ec42GateDialog .ec42-account,#ec42GateDialog .ec42-guest{background:#fae5e6;border:1px solid #efd5d8;border-radius:23px;padding:21px;display:grid;gap:9px;margin:0;box-shadow:0 6px 24px #6e24300a}
+#ec42GateDialog .ec42-guest{background:#f9edc2;border-color:#ecdda4}
+#ec42GateDialog .ec42-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ec42GateDialog .ec42-actions button,#ec42GateDialog #ec42Play{background:#aa1945!important;border:1px solid #aa1945!important;border-bottom:4px solid #76132f!important;border-radius:13px!important;color:white!important;font:800 15px/1.3 "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;min-height:49px;padding:11px 14px;cursor:pointer}
+#ec42GateDialog .ec42-actions [data-mode=login]{background:#fffaf5!important;color:#aa1945!important;border-color:#e2c6cb!important;border-bottom-color:#d6b7be!important}
+#ec42GateDialog .ec42-or{display:flex;align-items:center;gap:12px;color:#80616a;font-size:13px}
+#ec42GateDialog .ec42-or::before,#ec42GateDialog .ec42-or::after{content:"";height:1px;background:#e7d7d0;flex:1}
+#ec42GateDialog label{font-weight:700;font-size:14px;color:#321c2b}
+#ec42GateDialog input{width:100%;box-sizing:border-box;background:#fffdf8!important;border:1px solid #e5d5a1!important;border-radius:12px!important;min-height:49px!important;color:#321c2b!important;font:500 15px "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;padding:10px 14px}
+#ec42GateDialog small{font-size:12px;color:#685747}
+#ec42GateDialog #ec42Error{color:#aa1945!important;font-weight:700!important}
+#ec42GateDialog [hidden]{display:none!important}
+#ec42GateDialog #ec42Play{background:#f5e8aa!important;color:#4a3023!important;border-color:#d7c16d!important;border-bottom-color:#bda34b!important;margin-top:4px}
+#ec42GateDialog button:focus-visible,#ec42GateDialog input:focus-visible{outline:3px solid #aa1945;outline-offset:3px}
+#ee31Guest .ec42-player{font-weight:700;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:500px){#ec42GateDialog .ec42-page{padding:12px 14px 28px}#ec42GateDialog .ec42-header img{width:110px}#ec42GateDialog #ec42GameArt{width:94px;height:85px}#ec42GateDialog .ec42-account,#ec42GateDialog .ec42-guest{padding:16px}#ec42GateDialog h2{font-size:20px!important}#ec42GateDialog p{font-size:13px!important}}

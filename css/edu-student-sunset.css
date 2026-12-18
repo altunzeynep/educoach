@@ -1,0 +1,106 @@
+/* EduCoach: sunset palette, scoped to the student's shell and App44 dashboard. */
+#app[data-role="student"]{
+  --s-wine:#8A191F;--s-red:#FD4219;--s-orange:#FD7E05;--s-amber:#FCA201;
+  --s-lilac:#C77CBF;--s-plum:#8B276F;--s-berry:#B72065;--s-raspberry:#94215A;
+  --s-canvas:#FFFAF5;--s-paper:#FFFEFC;--s-ink:#41232E;--s-muted:#765561;
+  --s-line:#ECD9D3;--s-active:#F6E0E8;--s-hero:#8A191F;--s-hero-text:#FFF9F2;
+  --s-rose-bg:#FBE3EC;--s-purple-bg:#F2E0F0;--s-amber-bg:#FFEBC2;
+  --s-orange-bg:#FFE4CD;--s-red-bg:#FBE0DA;--s-berry-bg:#F9DAE8;
+  --portal-paper:var(--s-canvas);--portal-ink:var(--s-ink);--portal-line:var(--s-line);
+}
+html[data-ec-theme="dark"] #app[data-role="student"]{
+  --s-canvas:#231821;--s-paper:#30202A;--s-ink:#FFF0EB;--s-muted:#E1BEC9;--s-line:#654050;
+  --s-active:#56243E;--s-hero:#76204B;--s-hero-text:#FFF9F2;
+  --s-rose-bg:#52263A;--s-purple-bg:#483047;--s-amber-bg:#4F3924;
+  --s-orange-bg:#503222;--s-red-bg:#542C2A;--s-berry-bg:#51253E;
+}
+#app[data-role="student"]:has(.ec44-home),
+#app[data-role="student"]:has(.ec44-home) .app-main,
+#app[data-role="student"] #content:has(.ec44-home){
+  background:var(--s-canvas)!important;color:var(--s-ink)!important;
+}
+#app[data-role="student"] #content .ec44-home{
+  --jh-ink:var(--s-ink);--jh-paper:var(--s-paper);
+  --jh-purple:var(--s-purple-bg);--jh-pink:var(--s-rose-bg);--jh-green:var(--s-berry-bg);
+  --jh-yellow:var(--s-amber-bg);--jh-blue:var(--s-red-bg);--jh-orange:var(--s-orange-bg);
+  --jun-primary:var(--s-raspberry);
+  color:var(--s-ink)!important;
+}
+#app[data-role="student"] #content .ec44-home :is(.jun-greeting h1,.ec44-section h2,.ec44-insight h2,.ec44-week h3,.jun-parent h3){
+  color:var(--s-ink)!important;
+}
+#app[data-role="student"] #content .ec44-home .jun-greeting small{color:var(--s-muted)!important;opacity:1}
+#app[data-role="student"] #content .ec44-home .jun-hero{
+  background:var(--s-hero)!important;color:var(--s-hero-text)!important;
+  border:1px solid #8A191F;box-shadow:0 8px 22px #8A191F13;
+}
+#app[data-role="student"] #content .ec44-home .jun-hero :is(h2,p){color:var(--s-hero-text)!important}
+#app[data-role="student"] #content .ec44-home .jun-buddy{
+  background:radial-gradient(ellipse at center,#FFE8C8 0%,#F5CFD5 58%,transparent 72%);
+}
+#app[data-role="student"] #content .ec44-home .jun-start{
+  background:var(--s-amber)!important;color:#472225!important;border:1px solid #FCA201!important;
+  box-shadow:0 3px 0 #AA5810!important;
+}
+#app[data-role="student"] #content .ec44-home .jun-start:hover{background:#FFB937!important}
+#app[data-role="student"] #content .ec44-home .jun-stat:first-child{background:var(--s-amber-bg)!important;border:1px solid #FCA20155;border-top:3px solid var(--s-amber)}
+#app[data-role="student"] #content .ec44-home .jun-stat:nth-child(2){background:var(--s-purple-bg)!important;border:1px solid #C77CBF65;border-top:3px solid var(--s-plum)}
+#app[data-role="student"] #content .ec44-home .jun-stat:nth-child(3){background:var(--s-rose-bg)!important;border:1px solid #B7206533;border-top:3px solid var(--s-berry)}
+#app[data-role="student"] #content .ec44-home .jun-stat :is(strong,small){color:var(--s-ink)!important}
+#app[data-role="student"] #content .ec44-home .jun-module.jun-green{--s-tile:var(--s-amber-bg);--s-tile-accent:var(--s-amber)}
+#app[data-role="student"] #content .ec44-home .jun-module.jun-orange{--s-tile:var(--s-orange-bg);--s-tile-accent:var(--s-orange)}
+#app[data-role="student"] #content .ec44-home .jun-module.jun-blue{--s-tile:var(--s-purple-bg);--s-tile-accent:var(--s-lilac)}
+#app[data-role="student"] #content .ec44-home .jun-module.jun-pink{--s-tile:var(--s-rose-bg);--s-tile-accent:var(--s-berry)}
+#app[data-role="student"] #content .ec44-home .jun-module.jun-purple{--s-tile:var(--s-berry-bg);--s-tile-accent:var(--s-plum)}
+#app[data-role="student"] #content .ec44-home .jun-module.jun-yellow{--s-tile:var(--s-red-bg);--s-tile-accent:var(--s-red)}
+#app[data-role="student"] #content .ec44-home .jun-module{
+  background:var(--s-tile,var(--s-paper))!important;color:var(--s-ink)!important;
+  border:1px solid color-mix(in srgb,var(--s-tile-accent,var(--s-wine)) 30%,transparent)!important;
+}
+#app[data-role="student"] #content .ec44-home .jun-module :is(strong,small){color:var(--s-ink)!important;opacity:1}
+#app[data-role="student"] #content .ec44-home .jun-module .jun-emoji{
+  background:color-mix(in srgb,var(--s-tile-accent,var(--s-berry)) 19%,var(--s-paper));
+  padding:7px;border-radius:11px;color:var(--s-ink)!important;min-width:40px
+}
+#app[data-role="student"] #content .ec44-home .jun-module:hover{border-color:var(--s-tile-accent)!important}
+#app[data-role="student"] #content .ec44-home :is(.jun-collection,.jun-parent){background:var(--s-paper)!important;border:1px solid var(--s-line)!important;color:var(--s-ink)!important}
+#app[data-role="student"] #content .ec44-home .ec44-day-totals span{background:var(--s-orange-bg)!important;color:var(--s-ink)!important}
+#app[data-role="student"] #content .ec44-home .ec44-bar-track{background:var(--s-rose-bg)!important}
+#app[data-role="student"] #content .ec44-home .ec44-bar-track i{background:var(--s-berry)!important}
+#app[data-role="student"] #content .ec44-home .ec44-bar:last-child .ec44-bar-track i{background:var(--s-orange)!important}
+#app[data-role="student"] #content .ec44-home .ec44-progress{background:color-mix(in srgb,var(--s-raspberry) 17%,transparent)!important}
+#app[data-role="student"] #content .ec44-home .ec44-progress span{background:var(--s-raspberry)!important}
+#app[data-role="student"] #content .ec44-home .jun-badge.earned{background:var(--s-amber-bg)!important;border:1px solid #FCA20166}
+#app[data-role="student"] #content .ec44-home .jun-badge.locked{background:var(--s-paper)!important;border:1px solid var(--s-line)!important}
+#app[data-role="student"] #content .ec44-home .jun-badge :is(strong,small){color:var(--s-ink)!important}
+#app[data-role="student"] #content .ec44-home .btn-primary{background:var(--s-raspberry)!important;color:white!important;border-color:var(--s-raspberry)!important}
+#app[data-role="student"] #content .ec44-home button:focus-visible{outline:3px solid var(--s-orange)!important;outline-offset:3px}
+#app[data-role="student"] :is(.topbar,.sidebar,#ecPortalNav,#ecTouchNav,#ecMobileNav,#ecTouchSheet){
+  background:var(--s-paper)!important;color:var(--s-ink)!important;border-color:var(--s-line)!important;
+}
+#app[data-role="student"] :is(.topbar h2,.sidebar strong,.sidebar .close-sidebar,.sidebar .nav-item,.sidebar .nav-icon){color:var(--s-ink)!important}
+#app[data-role="student"] :is(.topbar small,.sidebar small,.sidebar .nav-label,.sidebar-exit){color:var(--s-muted)!important}
+#app[data-role="student"] :is(.sidebar .nav-item.active,.sidebar .nav-item:hover,#ecTouchNav button[aria-current="page"],#ecMobileNav button[aria-current="page"],#ecTouchSheet button[aria-current="page"]){
+  background:var(--s-active)!important;color:var(--s-raspberry)!important
+}
+#app[data-role="student"] :is(.sidebar .nav-item.active,.sidebar .nav-item:hover) .nav-icon{color:inherit!important}
+#app[data-role="student"] #ecPortalNav :is(button,summary){color:var(--s-ink)!important}
+#app[data-role="student"] #ecPortalNav :is(button[aria-current="page"],.ec-current-group>summary){
+  color:var(--s-raspberry)!important;box-shadow:inset 0 -3px var(--s-raspberry)!important;background:var(--s-active)!important
+}
+#app[data-role="student"] #ecPortalNav .ec-portal-dropdown{background:var(--s-paper)!important;border-color:var(--s-raspberry)!important}
+#app[data-role="student"] #ecPortalNav :is(button:hover,summary:hover){color:var(--s-raspberry)!important;background:var(--s-active)!important}
+#app[data-role="student"] :is(#ecTouchNav,#ecMobileNav,#ecTouchSheet) button:not([aria-current="page"]){color:var(--s-ink)!important}
+#app[data-role="student"] :is(#userAvatar,.profile-avatar){background:var(--s-active)!important;color:var(--s-raspberry)!important}
+html[data-ec-theme="dark"] #app[data-role="student"] :is(.sidebar .nav-item.active,.sidebar .nav-item:hover,#ecTouchNav button[aria-current="page"],#ecMobileNav button[aria-current="page"],#ecTouchSheet button[aria-current="page"],#ecPortalNav button[aria-current="page"],#ecPortalNav .ec-current-group>summary,#ecPortalNav button:hover,#ecPortalNav summary:hover,#userAvatar,.profile-avatar){color:#FFD0E2!important}
+html[data-ec-theme="dark"] #app[data-role="student"] #content .ec44-home :is(.ec44-progress span,.ec44-bar-track i){background:var(--s-lilac)!important}
+html[data-ec-theme="dark"] #app[data-role="student"] #content .ec44-home .ec44-bar:last-child .ec44-bar-track i{background:var(--s-amber)!important}
+/* Existing night stylesheet uses doubled ID specificity. Match it only on the dashboard and student navigation. */
+html[data-ec-theme="dark"] #app#app[data-role="student"]:has(.ec44-home),
+html[data-ec-theme="dark"] #app#app[data-role="student"]:has(.ec44-home) .app-main,
+html[data-ec-theme="dark"] #app#app[data-role="student"] #content:has(.ec44-home){
+  background:var(--s-canvas)!important;color:var(--s-ink)!important;
+}
+html[data-ec-theme="dark"] #app#app[data-role="student"] :is(.topbar,.sidebar,#ecPortalNav,#ecTouchNav,#ecMobileNav,#ecTouchSheet){
+  background:var(--s-paper)!important;border-color:var(--s-line)!important;color:var(--s-ink)!important;
+}

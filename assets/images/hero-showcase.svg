@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 500" width="640" height="500" role="img" aria-labelledby="ecTitle ecDesc">
+  <title id="ecTitle">EduCoach Mobil Uygulama Tanıtım Görseli</title>
+  <desc id="ecDesc">EduCoach karga maskotu, mobil uygulama ekranı ve soru havuzu, deneme neti, sınıf takibi ve odak odası kartları.</desc>
+  <defs>
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#3B0B1B" flood-opacity="0.11"/>
+    </filter>
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="130%">
+      <feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#2B0914" flood-opacity="0.20"/>
+    </filter>
+    <linearGradient id="wineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9E1B43"/>
+      <stop offset="100%" stop-color="#75102F"/>
+    </linearGradient>
+    <linearGradient id="phoneBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2A1722"/>
+      <stop offset="100%" stop-color="#190D14"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Warm Butter & Rose Backdrop Blobs -->
+  <path d="M140,132 C196,62 328,42 440,84 C542,122 578,236 544,344 C510,450 384,478 254,460 C128,443 80,328 96,222 C104,176 118,166 140,132 Z" fill="#FBF2D2"/>
+  <circle cx="495" cy="144" r="58" fill="#F8E2E8" opacity="0.9"/>
+  <circle cx="136" cy="398" r="46" fill="#F5E8AA" opacity="0.85"/>
+
+  <!-- Subtle Sparkles -->
+  <path d="M104,64 L109,76 L121,81 L109,86 L104,98 L99,86 L87,81 L99,76 Z" fill="#9E1B43"/>
+  <path d="M532,312 L536,321 L545,325 L536,329 L532,338 L528,329 L519,325 L528,321 Z" fill="#D9A638"/>
+  <circle cx="182" cy="54" r="6" fill="#D9A638"/>
+  <circle cx="466" cy="438" r="7" fill="#9E1B43"/>
+
+  <!-- Center Smartphone Mockup -->
+  <g filter="url(#phoneShadow)">
+    <rect x="206" y="38" width="232" height="424" rx="34" fill="url(#phoneBody)"/>
+    <rect x="215" y="47" width="214" height="406" rx="26" fill="#FFFDF9"/>
+    <!-- Dynamic Island -->
+    <rect x="287" y="57" width="70" height="16" rx="8" fill="#1E1018"/>
+    <circle cx="344" cy="65" r="3" fill="#462839"/>
+
+    <!-- App Header inside Phone -->
+    <text x="231" y="100" font-family="Nunito, Segoe UI, sans-serif" font-size="16" font-weight="900" fill="#2B111C">EduCoach</text>
+    <rect x="348" y="84" width="66" height="24" rx="12" fill="#F5E8AA"/>
+    <text x="381" y="100" text-anchor="middle" font-family="Nunito, Segoe UI, sans-serif" font-size="10" font-weight="900" fill="#6F0F2D">ÖĞRENCİ</text>
+
+    <!-- Main Study / Net Summary Card inside Phone -->
+    <rect x="229" y="120" width="186" height="96" rx="18" fill="url(#wineGrad)"/>
+    <text x="245" y="143" font-family="Nunito, Segoe UI, sans-serif" font-size="10" font-weight="800" fill="#F5E8AA">BUGÜNKÜ ÇALIŞMA</text>
+    <text x="245" y="168" font-family="Nunito, Segoe UI, sans-serif" font-size="18" font-weight="900" fill="#FFFFFF">2 sa 15 dk • Odak</text>
+    <rect x="245" y="185" width="154" height="10" rx="5" fill="#590B23"/>
+    <rect x="245" y="185" width="118" height="10" rx="5" fill="#F5E8AA"/>
+
+    <!-- 2x2 Real EduCoach Module Tiles -->
+    <!-- Tile 1: Soru Havuzu -->
+    <rect x="229" y="230" width="88" height="72" rx="16" fill="#FFFFFF" stroke="#EFE4D6" stroke-width="1.5"/>
+    <rect x="240" y="241" width="28" height="28" rx="9" fill="#F9E5EB"/>
+    <rect x="248" y="250" width="12" height="10" rx="2" fill="none" stroke="#9E1B43" stroke-width="2"/>
+    <circle cx="254" cy="255" r="2.2" fill="#9E1B43"/>
+    <text x="240" y="287" font-family="Nunito, Segoe UI, sans-serif" font-size="11" font-weight="800" fill="#2B111C">Soru Havuzu</text>
+
+    <!-- Tile 2: Deneme Neti -->
+    <rect x="327" y="230" width="88" height="72" rx="16" fill="#FFFFFF" stroke="#EFE4D6" stroke-width="1.5"/>
+    <rect x="338" y="241" width="28" height="28" rx="9" fill="#FBF0C4"/>
+    <path d="M346,260 v-5 M352,260 v-9 M358,260 v-12" stroke="#9E6A00" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="338" y="287" font-family="Nunito, Segoe UI, sans-serif" font-size="11" font-weight="800" fill="#2B111C">Denemeler</text>
+
+    <!-- Tile 3: Sınıf & Veli -->
+    <rect x="229" y="312" width="88" height="72" rx="16" fill="#FFFFFF" stroke="#EFE4D6" stroke-width="1.5"/>
+    <rect x="240" y="323" width="28" height="28" rx="9" fill="#F5E8AA"/>
+    <circle cx="254" cy="334" r="3.5" fill="#75102F"/>
+    <path d="M247,344 c0,-3.5 14,-3.5 14,0" fill="none" stroke="#75102F" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="240" y="369" font-family="Nunito, Segoe UI, sans-serif" font-size="11" font-weight="800" fill="#2B111C">Sınıf Takip</text>
+
+    <!-- Tile 4: Özel Ders -->
+    <rect x="327" y="312" width="88" height="72" rx="16" fill="#FFFFFF" stroke="#EFE4D6" stroke-width="1.5"/>
+    <rect x="338" y="323" width="28" height="28" rx="9" fill="#F9E5EB"/>
+    <path d="M352,329 l2.1,4.4 l4.8,0.7 l-3.5,3.4 l0.8,4.8 l-4.2,-2.2 l-4.2,2.2 l0.8,-4.8 l-3.5,-3.4 l4.8,-0.7 Z" fill="#9E1B43"/>
+    <text x="338" y="369" font-family="Nunito, Segoe UI, sans-serif" font-size="11" font-weight="800" fill="#2B111C">Özel Ders</text>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <rect x="215" y="402" width="214" height="51" rx="22" fill="#FFFFFF"/>
+    <line x1="215" y1="402" x2="429" y2="402" stroke="#EFE4D6" stroke-width="1.5"/>
+    <rect x="233" y="415" width="38" height="22" rx="11" fill="#F9E5EB"/>
+    <circle cx="252" cy="426" r="5" fill="#9E1B43"/>
+    <circle cx="298" cy="426" r="5" fill="#CBB8BE"/>
+    <circle cx="344" cy="426" r="5" fill="#CBB8BE"/>
+    <circle cx="390" cy="426" r="5" fill="#CBB8BE"/>
+  </g>
+
+  <!-- Floating Card 1: Top-Left Exam Net -->
+  <g filter="url(#cardShadow)">
+    <rect x="26" y="84" width="164" height="72" rx="18" fill="#FFFFFF" stroke="#EFE4D6" stroke-width="1.5"/>
+    <rect x="38" y="99" width="42" height="42" rx="12" fill="#F5E8AA"/>
+    <text x="59" y="125" text-anchor="middle" font-family="Nunito, Segoe UI, sans-serif" font-size="14" font-weight="900" fill="#75102F">TYT</text>
+    <text x="90" y="116" font-family="Nunito, Segoe UI, sans-serif" font-size="13" font-weight="900" fill="#2B111C">Net Analizi</text>
+    <text x="90" y="133" font-family="Nunito, Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#7A5E68">Hata defteri &amp; grafik</text>
+  </g>
+
+  <!-- Floating Card 2: Top-Right Question Pool -->
+  <g filter="url(#cardShadow)">
+    <rect x="448" y="70" width="164" height="72" rx="18" fill="#FFFFFF" stroke="#EFE4D6" stroke-width="1.5"/>
+    <circle cx="480" cy="106" r="20" fill="#9E1B43"/>
+    <text x="480" y="112" text-anchor="middle" font-family="Nunito, Segoe UI, sans-serif" font-size="16" font-weight="900" fill="#F5E8AA">?</text>
+    <text x="510" y="102" font-family="Nunito, Segoe UI, sans-serif" font-size="13" font-weight="900" fill="#2B111C">Soru Havuzu</text>
+    <text x="510" y="119" font-family="Nunito, Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#7A5E68">Fotoğraflı çözüm al</text>
+  </g>
+
+  <!-- Floating Card 3: Mid-Right EduWorld -->
+  <g filter="url(#cardShadow)">
+    <rect x="462" y="216" width="152" height="84" rx="18" fill="#FFFFFF" stroke="#EFE4D6" stroke-width="1.5"/>
+    <circle cx="492" cy="246" r="15" fill="#F5E8AA"/>
+    <circle cx="492" cy="246" r="7" fill="none" stroke="#9E1B43" stroke-width="2.5"/>
+    <path d="M492,242 v4.5 l3,1.5" fill="none" stroke="#9E1B43" stroke-width="2" stroke-linecap="round"/>
+    <text x="514" y="244" font-family="Nunito, Segoe UI, sans-serif" font-size="12" font-weight="900" fill="#2B111C">EduWorld</text>
+    <text x="514" y="259" font-family="Nunito, Segoe UI, sans-serif" font-size="10" font-weight="800" fill="#9E1B43">Odak &amp; Ortam Sesi</text>
+    <rect x="477" y="276" width="120" height="8" rx="4" fill="#F5E6EA"/>
+    <rect x="477" y="276" width="90" height="8" rx="4" fill="#9E1B43"/>
+  </g>
+
+  <!-- Floating Card 4: Bottom-Right Class & Parent -->
+  <g filter="url(#cardShadow)">
+    <rect x="448" y="362" width="164" height="68" rx="18" fill="#FFFFFF" stroke="#EFE4D6" stroke-width="1.5"/>
+    <rect x="460" y="378" width="36" height="36" rx="11" fill="#F9E5EB"/>
+    <text x="478" y="401" text-anchor="middle" font-family="Nunito, Segoe UI, sans-serif" font-size="12" font-weight="900" fill="#9E1B43">11A</text>
+    <text x="504" y="393" font-family="Nunito, Segoe UI, sans-serif" font-size="12" font-weight="900" fill="#2B111C">Sınıf &amp; Veli</text>
+    <text x="504" y="409" font-family="Nunito, Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#7A5E68">Ödev &amp; duyuru takibi</text>
+  </g>
+
+  <!-- EduCoach Crow Mascot (Karga - matching assets/images/buddy-walk.png) -->
+  <g transform="translate(34, 234)" filter="url(#cardShadow)">
+    <!-- Tail feathers -->
+    <path d="M34,158 L6,174 L18,148 L2,154 L26,136 Z" fill="#2E1B47"/>
+    <!-- Backpack (warm tan/butter-brown) -->
+    <rect x="14" y="96" width="36" height="54" rx="14" fill="#B57B42" stroke="#5A3617" stroke-width="2.5"/>
+    <rect x="20" y="122" width="24" height="20" rx="6" fill="#C98F54" stroke="#5A3617" stroke-width="2"/>
+    <!-- Crow Body -->
+    <ellipse cx="86" cy="126" rx="50" ry="54" fill="#362054"/>
+    <!-- Crow Head (smooth rounded crown, no owl ears) -->
+    <circle cx="88" cy="70" r="44" fill="#432866"/>
+    <!-- Graduation Cap (Kep) -->
+    <polygon points="40,42 92,22 142,40 90,60" fill="#5B3A8A" stroke="#2D1A47" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="64" y="44" width="52" height="14" rx="4" fill="#492C70"/>
+    <!-- Gold Tassel -->
+    <path d="M90,41 L52,50 L49,78" fill="none" stroke="#EAB338" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="49" cy="81" r="5" fill="#EAB338"/>
+    <!-- Backpack Strap -->
+    <path d="M56,92 Q68,125 60,152" fill="none" stroke="#C98F54" stroke-width="7" stroke-linecap="round"/>
+    <!-- Crow Wing holding green/wine notebook -->
+    <rect x="102" y="114" width="34" height="44" rx="5" fill="#1F4D42" stroke="#F5E8AA" stroke-width="2" transform="rotate(-10 118 136)"/>
+    <path d="M74,116 C92,114 114,124 118,142 C104,150 82,144 74,116 Z" fill="#2A1742"/>
+    <!-- Round Golden Glasses -->
+    <circle cx="72" cy="72" r="19" fill="#FFFFFF" stroke="#EAB338" stroke-width="5.5"/>
+    <circle cx="114" cy="72" r="18" fill="#FFFFFF" stroke="#EAB338" stroke-width="5.5"/>
+    <path d="M91,70 Q94,66 96,70" fill="none" stroke="#EAB338" stroke-width="5" stroke-linecap="round"/>
+    <!-- Eyes -->
+    <circle cx="75" cy="72" r="9.5" fill="#1B0E2A"/>
+    <circle cx="115" cy="72" r="9" fill="#1B0E2A"/>
+    <circle cx="78" cy="68" r="3.4" fill="#FFFFFF"/>
+    <circle cx="118" cy="68" r="3.2" fill="#FFFFFF"/>
+    <!-- Crow Beak (pointing right) -->
+    <path d="M106,82 C126,80 140,86 144,94 C132,99 116,99 102,94 Z" fill="#F2AE30" stroke="#A66A0A" stroke-width="2"/>
+    <!-- Feet -->
+    <path d="M68,176 L68,190 M68,190 L58,193 M68,190 L76,193" stroke="#5E4A5C" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M102,176 L102,190 M102,190 L93,193 M102,190 L111,193" stroke="#5E4A5C" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+/* EduCoach entry design: original cherry/butter identity, two-column selection. */
+#ecCherryWelcome [hidden],#ecCherryWelcome .ec-cw-guests,#ecCherryWelcome [data-cw-demo],#ecCherryWelcome [data-cw-play],#authSection #subRoleButtons[hidden]{display:none!important}
+#ecCherryWelcome [data-cw-auth],#authSection #authSubmitBtn{
+ font-family:"Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;font-weight:800!important;font-size:16px!important;letter-spacing:.015em!important;text-transform:none!important;min-height:54px;border-radius:14px!important;justify-content:center!important
+}
+#ecCherryWelcome [data-cw-auth="register"],#authSection #authSubmitBtn{background:#aa1945!important;border:1px solid #aa1945!important;border-bottom:4px solid #74122e!important;color:#fff!important;box-shadow:none!important}
+#ecCherryWelcome [data-cw-auth="login"]{background:#fffdf8!important;color:#aa1945!important;border:2px solid #e7d9d3!important;border-bottom:4px solid #d8c6c3!important;box-shadow:none!important}
+#authSection.ec37-choose:not(.hidden){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;background:#fffaf3!important;padding:28px 24px 48px!important}
+#authSection.ec37-choose .ec-auth-brand{display:none!important}
+#authSection.ec37-choose>div{width:min(100%,1000px)!important;max-width:1000px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+#authSection.ec37-choose>div>div:first-child{margin-bottom:36px!important}
+#authSection.ec37-choose #gateSelectorBox{text-align:center}
+#authSection.ec37-choose #gateSelectorBox h2{font:800 clamp(28px,4vw,42px)/1.18 "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;letter-spacing:-.045em;color:#aa1945!important;margin:0 0 10px!important}
+#authSection.ec37-choose #gateSelectorBox>p{font:500 16px/1.5 "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;color:#69555c!important;margin:0 0 28px!important}
+#authSection #gateSelectorBox>.ec37-gates{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important;align-items:stretch}
+#authSection #gateSelectorBox .ec37-gate{
+ --art:#fae4eb;--object:#aa1945;--action:#aa1945;--action-edge:#781331;--action-ink:white;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;text-align:left!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:0!important;position:relative!important;padding:16px!important;overflow:hidden!important;border:1px solid #eadbd2!important;border-bottom:4px solid #e2d4ca!important;border-radius:22px!important;background:#fffdf9!important;box-shadow:none!important;cursor:pointer;transition:transform .15s ease,border-color .15s ease;
+ font-family:"Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important
+}
+#authSection #gateSelectorBox .ec37-gate:last-child:nth-child(odd){grid-column:1/-1;width:calc((100% - 20px)/2)!important;justify-self:center}
+#authSection #gateSelectorBox .ec37-gate::after{content:none!important}
+#authSection #gateSelectorBox .ec37-gate.ec37-study{--art:#f0d6df;--object:#aa1945}
+#authSection #gateSelectorBox .ec37-gate.ec37-tutor{--art:#f5e8aa;--object:#8a5b1a;--action:#f5e8aa;--action-edge:#d8c36c;--action-ink:#563419}
+#authSection #gateSelectorBox .ec37-gate.ec37-question{--art:#f8dce2;--object:#aa1945}
+#authSection #gateSelectorBox .ec37-gate.ec37-arena{--art:#f7e9b0;--object:#a45b24;--action:#f5e8aa;--action-edge:#d8c36c;--action-ink:#563419}
+#authSection #gateSelectorBox .ec37-gate.ec37-english{--art:#f3dce6;--object:#aa1945}
+#authSection #gateSelectorBox .ec37-visual{display:block!important;position:relative!important;background:var(--art)!important;width:100%!important;aspect-ratio:2.2/1;flex:0 0 auto;min-height:98px;overflow:hidden;border-radius:14px;isolation:isolate}
+#authSection #gateSelectorBox .ec37-visual img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+#authSection #gateSelectorBox .ec37-visual img[hidden]{display:none!important}
+#authSection #gateSelectorBox .ec37-visual.ec38-fallback img{inset:auto 7% 0 auto!important;width:59%!important;height:100%!important;object-fit:contain!important;z-index:2;filter:drop-shadow(0 5px 3px #321c2b22)}
+#authSection #gateSelectorBox .ec37-object{display:none!important}
+#authSection #gateSelectorBox .ec38-fallback .ec37-object{display:grid!important;place-items:center!important;position:absolute;left:18%;top:15%;height:65%;aspect-ratio:1;background:#fffdf9!important;color:var(--object)!important;border-radius:14px!important;box-shadow:0 4px 0 #321c2b18;transform:rotate(-11deg);font:800 clamp(22px,4vw,48px)/1 "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;z-index:1}
+#authSection #gateSelectorBox .ec37-gate>strong{font:800 clamp(18px,2.6vw,26px)/1.2 "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;color:#aa1945!important;letter-spacing:-.03em!important;margin:5px 0 0!important;text-align:left!important}
+#authSection #gateSelectorBox .ec37-gate>p{font:500 15px/1.63 "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;color:#56444b!important;margin:0 0 8px!important;text-align:left!important;flex:1 1 auto}
+#authSection #gateSelectorBox .ec38-cta{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:7px;min-height:46px;padding:10px 13px!important;border-radius:12px!important;border-bottom:4px solid var(--action-edge)!important;background:var(--action)!important;color:var(--action-ink)!important;font:800 14px/1.25 "Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;text-align:left!important;text-transform:none!important;letter-spacing:0!important}
+#authSection #gateSelectorBox .ec38-cta span{color:inherit!important;flex:none}
+#authSection #gateSelectorBox .ec37-gate:focus-visible{outline:3px solid #aa1945!important;outline-offset:3px}
+@media(hover:hover){#authSection #gateSelectorBox .ec37-gate:hover{transform:translateY(-3px)!important;border-color:#aa1945!important}}
+#authSection #gateSelectorBox .ec37-gate:active{transform:translateY(1px)!important}
+#authSection :is(#toggleAuthMode,.sub-role-btn){text-transform:none!important;letter-spacing:0!important;font-family:"Edu Jakarta","Edu DM Sans",ECDM,system-ui,sans-serif!important;font-weight:700!important}
+@media(max-width:600px){
+ #authSection.ec37-choose:not(.hidden){padding:18px 12px 30px!important}#authSection.ec37-choose>div>div:first-child{margin-bottom:22px!important}#authSection #gateSelectorBox>.ec37-gates{gap:10px!important}
+ #authSection #gateSelectorBox .ec37-gate:last-child:nth-child(odd){width:calc((100% - 10px)/2)!important}
+ #authSection #gateSelectorBox .ec37-gate{padding:10px!important;gap:8px!important;border-radius:16px!important}#authSection #gateSelectorBox .ec37-gate>strong{font-size:17px!important;overflow-wrap:anywhere}
+ #authSection #gateSelectorBox .ec37-gate>p{font-size:12px!important;line-height:1.55!important}#authSection #gateSelectorBox .ec37-visual{aspect-ratio:1.35/1;min-height:90px}
+ #authSection #gateSelectorBox .ec38-cta{font-size:12px!important;padding:8px!important;min-height:45px}#authSection.ec37-choose #gateSelectorBox>p{font-size:14px!important;margin-bottom:20px!important}
+}
+@media(prefers-reduced-motion:reduce){#authSection #gateSelectorBox .ec37-gate{transition:none!important;transform:none!important}}

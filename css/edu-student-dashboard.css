@@ -1,0 +1,61 @@
+#app #content .ec44-home{max-width:1180px;margin:0 auto;display:grid;gap:24px;color:var(--jh-ink,var(--ink,#493367));min-width:0}
+#app #content .ec44-home.ec44-neutral{--jh-ink:var(--ink,#344056);--jh-paper:var(--surface,#fff);--jh-purple:var(--soft,#efedf7);--jh-blue:var(--soft,#edf2f7);--jh-yellow:var(--soft,#f6f2e8);--jh-green:var(--soft,#eaf2ed);--jh-pink:var(--soft,#f4edf0);--jh-orange:var(--soft,#f5eee8)}
+#app #content .ec44-home .jun-greeting h1{margin:6px 0 0;line-height:1.15}
+#app #content .ec44-home .jun-hero{min-height:210px;padding:28px 32px;gap:20px}
+#app #content .ec44-home .jun-hero-copy{max-width:70%;flex:1}
+#app #content .ec44-home .jun-hero-copy p{max-width:490px;line-height:1.6;margin:0 0 18px}
+#app #content .ec44-home .jun-buddy{width:25%;max-width:200px}
+#app #content .ec44-home .jun-stat-grid{align-items:stretch;gap:12px}
+#app #content .ec44-home .jun-stat{gap:8px;padding:18px;min-height:136px}
+#app #content .ec44-home .jun-stat .jun-emoji{font-size:25px}
+#app #content .ec44-home .jun-stat strong{line-height:1.2}
+#app #content .ec44-home .jun-stat small{line-height:1.4;overflow-wrap:anywhere}
+#app #content .ec44-home .ec44-section h2,#app #content .ec44-home .ec44-insight h2{font-size:23px!important;margin:0 0 14px!important;line-height:1.25}
+#app #content .ec44-home .jun-modules{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#app #content .ec44-home .jun-module{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:12px;padding:16px 30px 16px 16px;min-height:106px;height:auto;box-shadow:none;border-radius:17px;border:1px solid #77777718;color:var(--jh-ink,var(--ink));cursor:pointer}
+#app #content .ec44-home .jun-module .jun-emoji{font-size:27px;flex-shrink:0;min-width:30px;text-align:center}
+#app #content .ec44-home .ec44-module-copy{display:flex;flex-direction:column;gap:5px;min-width:0;align-items:flex-start}
+#app #content .ec44-home .jun-module strong{text-align:left;font-size:15px!important;line-height:1.25;overflow-wrap:anywhere}
+#app #content .ec44-home .jun-module small{font-size:12px;line-height:1.4;text-align:left;opacity:.9;overflow-wrap:anywhere;font-weight:400}
+#app #content .ec44-home .ec44-arrow{position:absolute;right:12px;top:12px;opacity:.65;font-size:14px}
+#app #content .ec44-home .ec44-insight{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;border:1px solid #77777718}
+#app #content .ec44-home .ec44-insight strong{display:block;font-size:19px;line-height:1.35}
+#app #content .ec44-home .ec44-insight p{font-size:13px;line-height:1.5;margin:7px 0 14px}
+#app #content .ec44-home .ec44-day-totals{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+#app #content .ec44-home .ec44-day-totals span{display:flex;gap:8px;align-items:baseline;background:var(--jh-purple);padding:8px 12px;border-radius:9px;font-size:12px}
+#app #content .ec44-home .ec44-day-totals b{font-size:14px}
+#app #content .ec44-home .ec44-week{min-width:0}
+#app #content .ec44-home .ec44-week h3{font-size:14px;margin:0 0 10px}
+#app #content .ec44-home .ec44-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#app #content .ec44-home .ec44-bar{text-align:center;display:grid;gap:5px;grid-template-rows:24px 58px auto;align-items:end;font-size:10px}
+#app #content .ec44-home .ec44-bar small{font-size:10px;line-height:1.1;overflow-wrap:anywhere}
+#app #content .ec44-home .ec44-bar-track{background:var(--jh-purple);border-radius:5px;height:58px;display:flex;align-items:flex-end;overflow:hidden}
+#app #content .ec44-home .ec44-bar-track i{width:100%;background:var(--jun-primary,var(--accent,#7952bd));display:block;border-radius:5px}
+#app #content .ec44-home .ec44-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#app #content .ec44-home .ec44-section-head span{font-size:12px}
+#app #content .ec44-home .jun-badge{gap:7px;padding:15px 10px;min-width:0}
+#app #content .ec44-home .jun-badge.locked{filter:none;opacity:1;background:var(--jh-paper)!important;border:1px solid #77777730}
+#app #content .ec44-home .jun-badge.locked>span{filter:grayscale(1);opacity:.55}
+#app #content .ec44-home .jun-badge small{font-size:11px;line-height:1.4}
+#app #content .ec44-home .ec44-progress{height:6px;width:100%;background:rgba(110,100,130,.20);border-radius:10px;overflow:hidden}
+#app #content .ec44-home .ec44-progress span{display:block;height:100%;background:var(--jun-primary,var(--accent,#7952bd));border-radius:10px}
+#app #content .ec44-home .ec44-text-link{display:block;background:none!important;border:0!important;padding:3px 0!important;color:inherit!important;font:inherit;font-size:12px!important;font-weight:700!important;text-align:left;cursor:pointer;box-shadow:none!important}
+#app #content .ec44-home button:focus-visible{outline:2px solid var(--jun-primary,#7952bd);outline-offset:3px}
+#app #content .ec44-home .ec44-explore .jun-module{min-height:94px}
+#app[data-role=student] .sidebar-nav .nav-label{margin-top:10px}
+@media(max-width:740px){
+#app #content .ec44-home{gap:20px}
+#app #content .ec44-home .jun-hero{padding:21px;min-height:176px}
+#app #content .ec44-home .jun-buddy{width:29%;min-width:72px}
+#app #content .ec44-home .jun-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#app #content .ec44-home .jun-stat:last-child{grid-column:1/-1;min-height:auto}
+#app #content .ec44-home .jun-modules{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#app #content .ec44-home .jun-module{align-items:flex-start;flex-direction:column;justify-content:flex-start;padding:13px 14px;gap:8px;min-height:116px}
+#app #content .ec44-home .jun-module strong{font-size:13px!important}
+#app #content .ec44-home .jun-module small{font-size:11px}
+#app #content .ec44-home .ec44-insight{grid-template-columns:1fr;gap:16px;padding:18px}
+#app #content .ec44-home .jun-badges{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app #content .ec44-home .jun-stat{padding:13px}
+#app #content .ec44-home .ec44-section h2,#app #content .ec44-home .ec44-insight h2{font-size:20px!important}
+}
+@media(max-width:360px){#app #content .ec44-home .jun-hero{gap:7px;padding:15px}#app #content .ec44-home .jun-buddy{min-width:50px;width:23%}#app #content .ec44-home .jun-stat strong{font-size:19px!important}}

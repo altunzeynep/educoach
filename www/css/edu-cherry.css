@@ -1,0 +1,296 @@
+/* EduCoach Mobile App Theme — French Wine & Butter Yellow + Duolingo Tactile UI */
+:root {
+  --ec-wine: #9E1B43;
+  --ec-deep: #6E0F2C;
+  --ec-butter: #F5E8AA;
+  --ec-butter-dark: #D5BE62;
+  --ec-cream: #FFFDF9;
+  --ec-blush: #F9E5EB;
+  --ec-ink: #2B111C;
+  --ec-muted: #6E5861;
+  --ec-line: #EFE4D6;
+  --ec-line-dark: #E3D2BC;
+  --ec-body: "Nunito", "Edu DM Sans", ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#ecCherryWelcome[hidden] { display: none !important; }
+#ecCherryWelcome {
+  position: relative;
+  z-index: 60;
+  min-height: 100dvh;
+  background: var(--ec-cream);
+  color: var(--ec-ink);
+  font-family: var(--ec-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.ec-cw-beads {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.ec-cw-bead {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.7;
+  box-shadow: inset -3px -4px 8px rgba(43, 17, 28, 0.14), inset 2px 3px 6px rgba(255, 255, 255, 0.8);
+  animation: ecCwFloat 8s ease-in-out infinite;
+}
+.ec-cw-bead.b1 { width: 22px; height: 22px; left: 8%; top: 14%; background: radial-gradient(circle at 30% 30%, #ffd6e2, #9E1B43); }
+.ec-cw-bead.b2 { width: 30px; height: 30px; right: 10%; top: 18%; background: radial-gradient(circle at 30% 30%, #fffbe0, #F5E8AA); animation-delay: -2s; }
+.ec-cw-bead.b3 { width: 18px; height: 18px; left: 14%; bottom: 18%; background: radial-gradient(circle at 30% 30%, #d9f7f2, #3DBCA8); animation-delay: -4s; }
+.ec-cw-bead.b4 { width: 26px; height: 26px; right: 12%; bottom: 14%; background: radial-gradient(circle at 30% 30%, #ffe0d6, #FF6B61); animation-delay: -1.5s; }
+.ec-cw-bead.b5 { width: 16px; height: 16px; left: 48%; top: 8%; background: radial-gradient(circle at 30% 30%, #fff2c6, #E6A341); animation-delay: -3.2s; }
+
+.ec-cw-inner {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.ec-cw-logo {
+  height: 52px;
+  width: auto;
+  max-width: 210px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.ec-cw-stage {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, #FFF8DA 0%, #F5E8AA 68%, #F9E5EB 100%);
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 18px 40px rgba(110, 15, 44, 0.14);
+  display: grid;
+  place-items: center;
+  margin: 4px 0;
+}
+.ec-cw-stage img {
+  width: 175px;
+  height: 175px;
+  object-fit: contain;
+  animation: ecCwBob 3.8s ease-in-out infinite;
+}
+.ec-cw-badge {
+  position: absolute;
+  bottom: -6px;
+  background: var(--ec-wine);
+  color: var(--ec-butter);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #FFFFFF;
+}
+
+.ec-cw-inner h1 {
+  margin: 6px 0 0;
+  font-family: var(--ec-body);
+  font-size: clamp(26px, 6.5vw, 34px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ec-ink);
+}
+.ec-cw-inner p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ec-muted);
+  max-width: 360px;
+}
+
+.ec-cw-actions {
+  width: 100%;
+  display: grid;
+  gap: 11px;
+}
+.ec-cw-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 18px;
+  border-radius: 16px;
+  font-family: var(--ec-body);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.ec-cw-btn:active { transform: translateY(2px); }
+
+.ec-cw-btn-primary {
+  background: var(--ec-wine);
+  color: #FFFFFF;
+  border: 0;
+  border-bottom: 4px solid var(--ec-deep);
+}
+.ec-cw-btn-primary:hover { filter: brightness(1.06); }
+.ec-cw-btn-primary:active { border-bottom-width: 2px; }
+
+.ec-cw-btn-secondary {
+  background: #FFFFFF;
+  color: var(--ec-wine);
+  border: 2px solid #E6D7DC;
+  border-bottom: 4px solid #D5BFC6;
+}
+.ec-cw-btn-secondary:hover { background: #FDF7F8; }
+.ec-cw-btn-secondary:active { border-bottom-width: 2px; }
+
+.ec-cw-btn-demo {
+  background: var(--ec-butter);
+  color: var(--ec-deep);
+  border: 0;
+  border-bottom: 4px solid var(--ec-butter-dark);
+}
+.ec-cw-btn-demo:hover { filter: brightness(0.98); }
+.ec-cw-btn-demo:active { border-bottom-width: 2px; }
+
+.ec-cw-guests {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+.ec-cw-guests button {
+  background: transparent;
+  border: 0;
+  color: var(--ec-wine);
+  font: 800 14px var(--ec-body);
+  min-height: 44px;
+  padding: 8px 10px;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.ec-cw-guests button:hover { background: var(--ec-blush); }
+
+/* Auth & App Unified French Wine & Butter + Duolingo UI */
+#authSection {
+  position: relative;
+  z-index: 65;
+  --auth-navy: var(--ec-wine);
+  --auth-purple: var(--ec-deep);
+  --auth-muted: var(--ec-muted);
+  --auth-paper: var(--ec-cream);
+  background: var(--ec-cream) !important;
+  font-family: var(--ec-body) !important;
+}
+#authSection .ec-auth-brand {
+  background: radial-gradient(ellipse at 85% 82%, #F5E8AA 0%, #FBF2D4 45%, #F9E5EB 100%) !important;
+  border: 2px solid var(--ec-line) !important;
+  border-radius: 26px !important;
+}
+#authSection .ec-auth-brand h1 {
+  font-family: var(--ec-body) !important;
+  font-weight: 900 !important;
+  font-size: clamp(28px, 3.8vw, 44px) !important;
+  color: var(--ec-ink) !important;
+  letter-spacing: -0.03em !important;
+}
+#authSection .ec-auth-brand h1 em { color: var(--ec-wine) !important; }
+#authSection .brand-mark { background: var(--ec-wine) !important; color: var(--ec-butter) !important; border-radius: 12px !important; }
+#authSection #authSubmitBtn {
+  background: var(--ec-wine) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-bottom: 4px solid var(--ec-deep) !important;
+  border-radius: 16px !important;
+  font-weight: 900 !important;
+  text-transform: uppercase;
+  min-height: 52px;
+}
+#authSection .gate-card {
+  background: #FFFFFF !important;
+  border: 2px solid var(--ec-line) !important;
+  border-bottom: 4px solid var(--ec-line-dark) !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+}
+#authSection .gate-card .ec-gate-icon { background: var(--ec-butter) !important; color: var(--ec-deep) !important; }
+#authSection .gate-card > span, #authSection #selectedGateBadge, #authSection #toggleAuthMode { color: var(--ec-wine) !important; }
+#authSection input:not([type=checkbox]), #authSection select, #authSection textarea {
+  background: #FFFFFF !important;
+  color: var(--ec-ink) !important;
+  border: 2px solid var(--ec-line) !important;
+  border-radius: 14px !important;
+}
+
+html:not([data-ec-theme="dark"]) :is(#app#app, #modalBackdrop) {
+  --bg: var(--ec-cream);
+  --surface: #FFFFFF;
+  --surface-2: #FBF4D9;
+  --text: var(--ec-ink);
+  --ink: var(--ec-ink);
+  --muted: var(--ec-muted);
+  --line: var(--ec-line);
+  --primary: var(--ec-wine);
+  --primary-dark: var(--ec-deep);
+  --primary-soft: var(--ec-blush);
+  --radius: 20px;
+  --shadow: none;
+}
+html:not([data-ec-theme="dark"]) #app#app { background: var(--ec-cream); color: var(--ec-ink); font-family: var(--ec-body); }
+html:not([data-ec-theme="dark"]) #app#app :is(.topbar, .sidebar) { background: #FFFFFF !important; border-color: var(--ec-line) !important; }
+html:not([data-ec-theme="dark"]) #app#app .app-main { background: var(--ec-cream) !important; }
+html:not([data-ec-theme="dark"]) #app#app .nav-item.active { background: var(--ec-blush) !important; color: var(--ec-wine) !important; }
+html:not([data-ec-theme="dark"]) #app #content[data-ec-personality] .card {
+  background: #FFFFFF !important;
+  border: 2px solid var(--ec-line) !important;
+  border-bottom: 4px solid var(--ec-line-dark) !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+}
+html:not([data-ec-theme="dark"]) #app #content[data-ec-personality] .btn-primary,
+html:not([data-ec-theme="dark"]) #modalBackdrop .btn-primary {
+  background: var(--ec-wine) !important;
+  border: 0 !important;
+  border-bottom: 4px solid var(--ec-deep) !important;
+  color: #FFFFFF !important;
+  border-radius: 16px !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+}
+html:not([data-ec-theme="dark"]) #app #ecTouchNav button[aria-current="page"],
+html:not([data-ec-theme="dark"]) #app .ec-mobile-nav button[aria-current="page"] {
+  background: var(--ec-blush) !important;
+  color: var(--ec-wine) !important;
+}
+
+@keyframes ecCwFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-12px) scale(1.07); }
+}
+@keyframes ecCwBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@media (max-width: 680px) {
+  #authSection { padding: 18px !important; gap: 14px !important; }
+  #authSection .ec-auth-brand { display: none !important; }
+  #authSection > div { padding: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ecCherryWelcome * { animation: none !important; transition: none !important; }
+}

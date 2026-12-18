@@ -1,0 +1,85 @@
+/* EduEnglish 31 — scoped, independent of the notebook and application themes. */
+#ee31Landing{background:#6842cd!important;color:white!important;border:1px solid #6842cd!important;border-radius:14px!important;font-weight:750!important}
+#ee31Landing:hover{background:#512fb8!important}
+#ee31Guest{position:fixed;inset:0;margin:0;padding:0;width:100%;max-width:none;height:100%;max-height:none;border:0;overflow:auto;background:#f7f3ed;color:#241735;overscroll-behavior:contain}
+#ee31Guest::backdrop{background:#191f43}
+.ee31-guestbar{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,5vw,54px);background:#191f43;color:#fff;font-weight:800;gap:10px}
+.ee31-guestbar button{background:transparent;color:white;border:1px solid #8588af;padding:10px 14px;border-radius:12px;cursor:pointer;font:inherit}
+#ee31GuestHost{padding:clamp(14px,3vw,32px) 14px 40px}
+.ee31{--ee-ink:#241735;--ee-navy:#191f43;--ee-purple:#6842cd;--ee-violet:#8759f2;--ee-orange:#ff8c49;--ee-paper:#fffcf4;max-width:1000px;margin:auto;display:grid;gap:18px;color:var(--ee-ink);font-family:"Edu DM Sans","DM Sans","Segoe UI",sans-serif;isolation:isolate}
+.ee31 *{box-sizing:border-box}
+.ee31 h1,.ee31 h2,.ee31 b,.ee31 strong{font-family:"Edu Jakarta","Plus Jakarta Sans","Segoe UI",sans-serif;letter-spacing:-.035em;color:inherit}
+.ee31 h1,.ee31 h2,.ee31 p{margin:0}
+.ee31 h2{font-size:clamp(20px,2.8vw,26px);font-weight:800}
+.ee31 button{font-family:inherit;cursor:pointer;position:relative;transition:transform .16s,box-shadow .16s,background .16s;text-align:inherit;letter-spacing:normal}
+.ee31 button:enabled:hover{transform:translateY(-2px)}
+.ee31 button:enabled:active{transform:translateY(2px)}
+.ee31 button:focus-visible,.ee31 a:focus-visible,.ee31-guestbar button:focus-visible{outline:3px solid #ff8c49;outline-offset:4px}
+.ee31 button:disabled{cursor:default}
+.ee31-hero{display:flex;align-items:center;justify-content:space-between;overflow:hidden;gap:16px;min-height:210px;border-radius:28px;padding:clamp(20px,4vw,42px);color:white;background:radial-gradient(ellipse at 96% 100%,#8759f2 0%,transparent 51%),linear-gradient(130deg,#241735,#191f43);box-shadow:0 14px 32px #24173520}
+.ee31-hero img{width:clamp(90px,23vw,205px);height:auto;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 6px 8px #16132b55)}
+.ee31-brand{font-weight:850;font-size:21px;letter-spacing:-.04em}
+.ee31-brand span{color:#ff8c49}
+.ee31-hero h1{font-size:clamp(30px,5vw,54px);font-weight:850;line-height:1.08;margin:12px 0}
+.ee31-hero p{color:#eee8ff;font-size:clamp(13px,1.8vw,17px);line-height:1.5;max-width:35ch}
+.ee31-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ee31-summary>div{display:flex;flex-direction:column;gap:5px;background:#fffcf4;color:#241735;border:1px solid #ded7ee;border-radius:20px;padding:18px 22px}
+.ee31-summary strong{font-size:32px;color:#6842cd;line-height:1;font-weight:850}
+.ee31-summary span{font-size:13px;font-weight:650}
+.ee31-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ee31-levels button{display:grid;gap:9px;border:2px solid #e2d9f1!important;color:#241735!important;background:#fffcf4!important;padding:16px!important;border-radius:18px!important;min-height:120px;font-size:13px;font-weight:650;box-shadow:0 3px 0 #e3dcee}
+.ee31-levels button[aria-pressed=true]{border-color:#6842cd!important;background:#efe8ff!important;box-shadow:0 4px 0 #6842cd}
+.ee31-levelname{font-size:26px;font-weight:900;line-height:1;color:#6842cd;letter-spacing:-.05em}
+.ee31-meter{display:block;height:8px;border-radius:999px;background:#dcd5f0;overflow:hidden}
+.ee31-meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6842cd,#8759f2);transition:width .2s}
+.ee31-levels small{color:#50446b;font-size:12px}
+.ee31-activities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ee31-activities button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:0!important;border-radius:22px!important;padding:22px!important;background:#e8eaff!important;color:#191f43!important;min-height:160px;box-shadow:0 5px 0 #c5c9f0}
+.ee31-activities button:nth-child(2){background:#ffb07e!important;color:#321b15!important;box-shadow:0 5px 0 #e17f46}
+.ee31-activities button:nth-child(3){background:#ece3ff!important;color:#241735!important;box-shadow:0 5px 0 #d4c2f4}
+.ee31-activities button:disabled{opacity:.66;box-shadow:none}
+.ee31-symbol{display:grid;place-items:center;background:#fff9;border-radius:13px;width:46px;height:46px;font-weight:900;font-size:23px}
+.ee31-activities b{font-size:19px;font-weight:850}
+.ee31-activities small{font-size:13px;line-height:1.4}
+.ee31-foot{display:grid;gap:8px;color:inherit;font-size:13px;line-height:1.6}
+.ee31-links{display:flex;gap:16px;flex-wrap:wrap}
+.ee31-links a{color:#6842cd;font-weight:750;text-decoration:underline}
+.ee31-note{font-size:12px;opacity:.87}
+.ee31-roundhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ee31-roundhead b{font-size:17px}
+.ee31-roundmeter{height:10px}
+.ee31-word{display:grid;justify-items:center;gap:12px;text-align:center;background:radial-gradient(ellipse at 75% 90%,#6842cd,#241735 65%,#191f43);color:#fff;padding:clamp(26px,6vw,64px) 16px;border-radius:30px;min-height:230px;box-shadow:0 10px 28px #191f4326}
+.ee31-word>span{font-size:14px;font-weight:650;color:#ede6ff}
+.ee31-word h1{font-size:clamp(32px,7vw,64px);font-weight:850;overflow-wrap:anywhere}
+.ee31-word p{font-size:clamp(16px,2.2vw,22px);line-height:1.5;color:#f9f5ff}
+.ee31-listen{padding:10px 16px;border:1px solid #b5a5e9!important;border-radius:99px!important;background:#ffffff15!important;color:white!important;font-weight:750}
+.ee31-word small:empty{display:none}
+.ee31-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ee31-options button{display:flex;align-items:center;gap:12px;border:2px solid #d4c9ef!important;border-radius:17px!important;background:#fffcf4!important;color:#241735!important;min-height:72px;padding:14px!important;font-size:17px;font-weight:750;box-shadow:0 4px 0 #d4c9ef;overflow-wrap:anywhere}
+.ee31-options button span{display:grid;place-items:center;border-radius:10px;background:#eae2ff;color:#513099;width:34px;height:34px;flex:none;font-weight:850}
+.ee31-options button.ee31-correct{background:#d8f3e7!important;border-color:#21835d!important;color:#104a34!important;box-shadow:0 4px 0 #21835d}
+.ee31-options button.ee31-wrong{background:#ffe2dc!important;border-color:#ba4d38!important;color:#7a2618!important;box-shadow:0 4px 0 #ba4d38}
+.ee31-options button:disabled:not(.ee31-correct):not(.ee31-wrong){opacity:.7}
+.ee31-main,.ee31-soft{display:block;padding:13px 20px!important;border:0!important;border-radius:14px!important;font-size:16px!important;font-weight:800!important;min-height:48px;text-align:center!important}
+.ee31-main{width:100%;background:#ff8c49!important;color:#321b15!important;box-shadow:0 4px 0 #c96029}
+.ee31-main:disabled{opacity:.65;box-shadow:none}
+.ee31-soft{background:#e8e2fb!important;color:#36235f!important;box-shadow:0 3px 0 #d2c4ef}
+.ee31-feedback{padding:16px;background:#d8f3e7;color:#104a34;font-size:19px;font-weight:750;border-radius:14px;margin:16px 0 12px}
+.ee31-feedback.ee31-try{background:#ffe2dc;color:#7a2618}
+.ee31-result{display:grid;gap:16px;justify-items:center;text-align:center;background:#fffcf4;color:#241735;border:1px solid #e1d9ee;padding:clamp(24px,5vw,56px);border-radius:28px}
+.ee31-result h1{font-size:clamp(30px,5vw,46px);font-weight:850}
+.ee31-trophy{display:grid;place-items:center;border-radius:50%;width:90px;height:90px;background:#ffb07e;color:#321b15;font-size:48px;font-weight:900}
+@media(max-width:620px){.ee31-levels{grid-template-columns:repeat(2,minmax(0,1fr))}.ee31-activities{grid-template-columns:1fr}.ee31-activities button{min-height:100px;padding:16px!important}.ee31-hero{min-height:175px;border-radius:22px}.ee31-hero img{width:100px}.ee31-options button{min-height:64px;padding:10px!important;font-size:14px;gap:8px}.ee31-options button span{width:27px;height:27px}.ee31-roundhead .ee31-soft{font-size:13px!important;padding:8px 12px!important;min-height:42px}}
+@media(prefers-reduced-motion:reduce){.ee31 button,.ee31-meter i{transition:none!important;animation:none!important}.ee31 button:hover,.ee31 button:active{transform:none!important}}
+.ee31{background:#f7f3ed;border-radius:26px;padding:clamp(12px,2vw,24px)}
+#ee31GuestHost .ee31{padding:0}
+/* EduEnglish 32: one quiz-first flow. */
+.ee31-activities{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ee31-activities button[data-ee-mode="quiz"]{background:#ffb07e!important;color:#321b15!important;box-shadow:0 5px 0 #e17f46}
+.ee31-activities button[data-ee-mode="review"]{background:#ece3ff!important;color:#241735!important;box-shadow:0 5px 0 #d4c2f4}
+.ee31-activities button:disabled{box-shadow:none}
+.ee32-feedback-title{font-size:14px;font-weight:750;margin-bottom:8px}
+.ee32-meaning{font-size:clamp(21px,4vw,30px);font-weight:850;overflow-wrap:anywhere}
+.ee32-example{font-size:16px;font-weight:500;line-height:1.5;margin-top:10px!important}
+@media(max-width:620px){.ee31-activities{grid-template-columns:1fr}}
+.ee33-save{display:block;margin-top:12px;font-size:12px;font-weight:650;line-height:1.4}
