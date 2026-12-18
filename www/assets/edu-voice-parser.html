@@ -1,0 +1,71 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>EduVoice belge okuyucu</title>
+<script>
+"use strict";
+const MAX_TEXT=120000;
+const send=(token,type,value)=>parent.postMessage({channel:"eduvoice51",token,type,value},"*");
+const loadScript=url=>new Promise((resolve,reject)=>{
+ const s=document.createElement("script");s.src=url;s.onload=resolve;s.onerror=()=>reject(new Error("Belge okuyucu yüklenemedi. İnternet bağlantını kontrol et."));document.head.append(s);
+});
+async function ocrWorker(progress){
+ await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js");
+ return Tesseract.createWorker("tur+eng",1,{logger:m=>{if(m.status==="recognizing text") progress("Fotoğraf okunuyor · %"+Math.round(m.progress*100));}});
+}
+async function extract(file,progress){
+ const ext=file.name.split(".").pop().toLowerCase();
+ if(["txt","md","csv"].includes(ext))return file.text();
+ if(ext==="docx"){
+   await loadScript("https://cdn.jsdelivr.net/npm/mammoth@1.11.0/mammoth.browser.min.js");
+   return (await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value;
+ }
+ if(["png","jpg","jpeg","webp","bmp"].includes(ext)){
+   let worker;
+   try{worker=await ocrWorker(progress);return (await worker.recognize(file)).data.text;}
+   finally{if(worker)await worker.terminate();}
+ }
+ if(ext==="pdf"){
+   const base="https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/";
+   const pdfjs=await import(base+"legacy/build/pdf.mjs");
+   pdfjs.GlobalWorkerOptions.workerSrc=base+"legacy/build/pdf.worker.mjs";
+   let pdf,worker;
+   try{
+     pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,enableXfa:false,useSystemFonts:true,wasmUrl:base+"wasm/",standardFontDataUrl:base+"standard_fonts/",cMapUrl:base+"cmaps/",cMapPacked:true}).promise;
+     if(pdf.numPages>50)throw new Error("Bu sürümde en fazla 50 sayfalık PDF okunabilir. Belgeyi bölerek yükle.");
+     let result=[],scanned=0;
+     for(let i=1;i<=pdf.numPages;i++){
+       progress("PDF okunuyor · "+i+"/"+pdf.numPages);
+       const page=await pdf.getPage(i);
+       const tc=await page.getTextContent();
+       let text=tc.items.map(x=>(x.str||"")+(x.hasEOL?"\n":" ")).join("").trim();
+       if(!text){
+         if(++scanned>8)throw new Error("Bir PDF'de 8 taranmış sayfa sınırı var. Belgeyi bölerek yeniden yükle.");
+         if(!worker)worker=await ocrWorker(progress);
+         const original=page.getViewport({scale:1}),scale=Math.min(2,2000/Math.max(original.width,original.height));
+         const viewport=page.getViewport({scale}),canvas=document.createElement("canvas");
+         canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+         await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+         text=(await worker.recognize(canvas)).data.text.trim();
+         canvas.width=canvas.height=0;
+       }
+       if(!text)throw new Error(i+". sayfada okunabilir yazı bulunamadı. Daha net bir belge dene.");
+       result.push(text);
+       if(result.join("\n\n").length>MAX_TEXT)throw new Error("Belge çok uzun. 120.000 karakterden kısa bir parça yükle.");
+       page.cleanup();
+     }
+     return result.join("\n\n");
+   }finally{if(worker)await worker.terminate();if(pdf)await pdf.destroy();}
+ }
+ throw new Error("Desteklenen biçimler: PDF, DOCX, TXT, MD, CSV, JPG, PNG ve WebP.");
+}
+let busy=false;
+addEventListener("message",async e=>{
+ if(e.source!==parent||busy||e.data?.channel!=="eduvoice51"||typeof e.data.token!=="string"||!(e.data.file instanceof File))return;
+ busy=true;const {token,file}=e.data;
+ try{
+ const text=(await extract(file,m=>send(token,"progress",m))).trim();
+ if(!text)throw new Error("Okunabilir metin bulunamadı. Daha net bir dosya yükle.");
+ if(text.length>MAX_TEXT)throw new Error("Belge çok uzun. 120.000 karakterden kısa bir parça yükle.");
+ send(token,"success",text);
+ }catch(e){send(token,"error",e.message||"Belge okunamadı.");}
+});
+parent.postMessage({channel:"eduvoice51",type:"ready"},"*");
+</script></html>

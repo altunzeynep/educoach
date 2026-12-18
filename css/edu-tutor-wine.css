@@ -1,0 +1,64 @@
+/* App47: tutoring only. Keep the original controls and data. */
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]){
+ --t-canvas:#fcf8f1;--t-paper:#fffdfa;--t-soft:#f7efe2;--t-ink:#382724;--t-muted:#78645e;--t-border:#e7d8c8;
+ --t-wine:#67243b;--t-wine-dark:#4b192c;--t-gold:#dab573;--t-gold-soft:#f4e4be;--t-blush:#f4e2df;
+ --t-hero:#f4e6ca;--t-hero-ink:#492333;--t-on-wine:#fffaf5;
+}
+html[data-ec-theme="dark"] #app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]){
+ --t-canvas:#241b1c;--t-paper:#302426;--t-soft:#3b2d2c;--t-ink:#fff1e5;--t-muted:#d6bfb2;--t-border:#654b46;
+ --t-wine:#e3b0bb;--t-wine-dark:#f1c5cc;--t-gold:#dab573;--t-gold-soft:#55432c;--t-blush:#4c2e3a;
+ --t-hero:#44352b;--t-hero-ink:#ffead4;--t-on-wine:#391b28;
+}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]),
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) #content{
+ --bg:var(--t-canvas)!important;--surface:var(--t-paper)!important;--surface-2:var(--t-soft)!important;
+ --text:var(--t-ink)!important;--muted:var(--t-muted)!important;--line:var(--t-border)!important;
+ --primary:var(--t-wine)!important;--primary-dark:var(--t-wine-dark)!important;--primary-soft:var(--t-blush)!important;--accent:var(--t-wine)!important;
+ --r-canvas:var(--t-canvas);--r-paper:var(--t-paper);--r-ink:var(--t-ink);--r-muted:var(--t-muted);--r-border:var(--t-border);--r-soft:var(--t-soft);--r-rose:var(--t-blush);--r-active:var(--t-gold-soft);--r-accent:var(--t-wine);
+ --etc-paper:var(--t-paper);--etc-ink:var(--t-ink);--etc-muted:var(--t-muted);--etc-line:var(--t-border);--etc-soft:var(--t-soft);
+ --sig-paper:var(--t-paper);--sig-soft:var(--t-soft);--sig-text:var(--t-ink);--sig-line:var(--t-border);--sig-muted:var(--t-muted);
+ background:var(--t-canvas)!important;color:var(--t-ink)!important;
+}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.app-main,.etc-content){background:var(--t-canvas)!important;color:var(--t-ink)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.topbar,.sidebar,.etc-header){background:var(--t-paper)!important;color:var(--t-ink)!important;border-color:var(--t-border)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.etc-header h1,#pageTitle,.page-intro h1,.ec46-market-summary h2){color:var(--t-wine)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.etc-tabs,.ecpt-tabs){background:var(--t-paper)!important;border:1px solid var(--t-border)!important;border-radius:15px!important;box-shadow:none!important;padding:6px!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.etc-tabs button,[data-ecpt-tab]){background:transparent!important;color:var(--t-muted)!important;border:0!important;box-shadow:none!important;border-radius:10px!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.etc-tabs button[aria-current="page"],[data-ecpt-tab="active"]){background:var(--t-wine)!important;color:var(--t-on-wine)!important;box-shadow:none!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.etc-tabs button,[data-ecpt-tab]):hover:not([aria-current="page"]):not([data-ecpt-tab="active"]){background:var(--t-soft)!important;color:var(--t-wine)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.ec46-hero,.etc-welcome,.ecpt-hero,.ect-hero){
+ background:var(--t-hero)!important;color:var(--t-hero-ink)!important;border:1px solid var(--t-border)!important;border-radius:22px!important;
+ box-shadow:none!important;
+}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.ec46-hero,.etc-welcome,.ecpt-hero,.ect-hero) :is(h1,h2,h3,p){color:var(--t-hero-ink)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.ec46-hero,.etc-welcome,.ecpt-hero,.ect-hero) :is(.btn,.etc-primary,.ect-primary){background:var(--t-wine)!important;color:var(--t-on-wine)!important;border:1px solid var(--t-wine)!important;box-shadow:none!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.btn-primary,.etc-primary,.ect-primary,[data-action="new-tutoring"],[data-tutor-tab].btn-primary){background:var(--t-wine)!important;color:var(--t-on-wine)!important;border:1px solid var(--t-wine)!important;box-shadow:none!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.btn-primary,.etc-primary,.ect-primary,[data-action="new-tutoring"]):hover{background:var(--t-wine-dark)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.btn-light,.ect-btn:not(.ect-primary),.etc-logout,.link-btn){background:var(--t-paper)!important;color:var(--t-wine)!important;border-color:var(--t-border)!important;box-shadow:none!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.avatar,.mini-avatar,.profile-avatar,#userAvatar,.etc-avatar,.ect-avatar){background:var(--t-gold-soft)!important;color:var(--t-wine)!important;border-color:var(--t-paper)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.card,.ect-panel,.etc-listing,.etc-request,.etc-empty,.ecpt-stat,.etc-stats article,.tutoring-card,.listing-card,.message-layout,.conversation-list){background:var(--t-paper)!important;color:var(--t-ink)!important;border-color:var(--t-border)!important;box-shadow:0 3px 12px #3b262407!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.ecpt-stat[data-tone="purple"],.ecpt-stat[data-tone="pink"]){background:var(--t-soft)!important;color:var(--t-wine)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) #content :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){background:var(--t-paper)!important;color:var(--t-ink)!important;border:1px solid var(--t-border)!important;box-shadow:none!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(input[type="checkbox"],input[type="radio"]){accent-color:var(--t-wine)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(.pill.purple,.pill.blue,.ect-status,.etc-delivery,.ec-grade-checks label,.ect-publish,.ect-listing,.chat-person.active){background:var(--t-gold-soft)!important;color:var(--t-ink)!important;border-color:var(--t-border)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) .card:has([data-contact-tutor-id]){border-top-color:var(--t-gold)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) .card:has([data-contact-tutor-id]) span[style*="background:"]{background:var(--t-soft)!important;color:var(--t-ink)!important;border-color:var(--t-border)!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) .ect-profile{
+ --ect-bg:var(--t-paper)!important;--ect-soft:var(--t-soft)!important;--ect-text:var(--t-ink)!important;--ect-muted:var(--t-muted)!important;--ect-accent:var(--t-wine)!important;--ect-border:var(--t-border)!important;
+}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) :is(button,input,select,textarea):focus-visible{outline:2px solid var(--t-gold)!important;outline-offset:3px!important}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) .ec46-hero{min-height:210px;margin-bottom:2px;padding:28px 32px}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) .ec46-market-summary{margin-bottom:0}
+#app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) .ec46-market-summary h2{font-size:clamp(22px,3vw,30px);font-weight:750}
+body:has(#app#app[data-role="tutor"]:not(.hidden),#app#app[data-role="tutor_seeker"]:not(.hidden)) .ect-dialog{
+ --ect-bg:#fffdfa!important;--ect-soft:#f7efe2!important;--ect-text:#382724!important;--ect-muted:#78645e!important;--ect-accent:#67243b!important;--ect-border:#e7d8c8!important;
+}
+body:has(#app#app[data-role="tutor"]:not(.hidden),#app#app[data-role="tutor_seeker"]:not(.hidden)) .ect-dialog :is(.ect-primary,.ect-status){background:#67243b!important;color:#fffaf5!important;border-color:#67243b!important}
+html[data-ec-theme="dark"] body:has(#app#app[data-role="tutor"]:not(.hidden),#app#app[data-role="tutor_seeker"]:not(.hidden)) .ect-dialog{
+ --ect-bg:#302426!important;--ect-soft:#3b2d2c!important;--ect-text:#fff1e5!important;--ect-muted:#d6bfb2!important;--ect-accent:#e3b0bb!important;--ect-border:#654b46!important;
+}
+@media(max-width:650px){
+ #app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) .ec46-hero{min-height:160px;padding:20px 16px;gap:10px}
+ #app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) .ec46-hero h2{font-size:25px!important}
+ #app#app#app:is([data-role="tutor"],[data-role="tutor_seeker"]) .ec46-hero p{font-size:14px!important}
+}

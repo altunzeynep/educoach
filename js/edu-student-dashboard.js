@@ -72,7 +72,7 @@
     [["edu-english","english"],"Aa","EduEnglish","Kelime pratiği yap ve kendini geliştir.","blue"],
     [["edu-mentor"],"◇","EduMentor","Hedeflerine yönelik rehberliği keşfet.","purple"],
     [["edu-career"],"◎","EduCareer","Gelecekteki meslekleri keşfet.","green"],
-    [["edu-voice"],"🎧","EduVoice","Sesli ders notlarınla tekrar yap.","pink"],
+    [["edu-voice"],"🎧","EduVoice","Notlarını gönder, Buddy sana okusun.","pink"],
     [["learning-memory"],"↻","Öğrenme Hafızası","Bilgilerini tekrar ederek pekiştir.","orange"],
     [["arena-online"],"★","Online yarışmalar","Hesabınla yarışma alanına git.","yellow"],
     [["tutoring"],"✦","Özel ders","İhtiyacına göre eğitmenleri keşfet.","blue"]

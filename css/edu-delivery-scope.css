@@ -1,0 +1,5 @@
+/* Hide retired-module shortcuts, not the module source or stored data. */
+#app :is([data-page="edu-mentor"],[data-page="edu-career"],[data-page-go="edu-mentor"],[data-page-go="edu-career"],[data-portal-go="edu-mentor"],[data-portal-go="edu-career"],[data-touch-go="edu-mentor"],[data-touch-go="edu-career"],[data-mobile-go="edu-mentor"],[data-mobile-go="edu-career"]),
+#landing #ec-career,#landing a[href="#ec-career"],#landing [data-ec50-retired] {display:none!important;}
+#ecPortalNav details:has(.ec-portal-dropdown):not(:has(.ec-portal-dropdown button:not([data-ec50-retired]))) {display:none!important;}
+#app [data-ec50-retired]{display:none!important;}

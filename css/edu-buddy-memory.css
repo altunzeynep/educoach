@@ -1,0 +1,89 @@
+/* App52 — learning memory and Buddy, with the existing cherry sunset palette. */
+#app#app#app #content:has(.ec-mm){background:var(--s-canvas,#fffaf5)!important}
+#app#app#app #content .ec-mm{
+ --mm-ink:var(--s-ink,#41232e);--mm-muted:var(--s-muted,#765561);--mm-line:var(--s-line,#ecd9d3);--mm-paper:var(--s-paper,#fffefc);--mm-base:var(--s-canvas,#fffaf5);--mm-rose:var(--s-rose-bg,#fbe3ec);--mm-butter:var(--s-amber-bg,#ffebc2);--mm-lilac:var(--s-purple-bg,#f2e0f0);--mm-peach:var(--s-orange-bg,#ffe4cd);--mm-primary:#94215a;
+ font-family:"Edu DM Sans",system-ui,sans-serif!important;max-width:900px;gap:14px;color:var(--mm-ink)!important;
+}
+html[data-ec-theme="dark"] #app#app#app #content:has(.ec-mm){background:var(--s-canvas,#231821)!important}
+html[data-ec-theme="dark"] #app#app#app #content .ec-mm{
+ --mm-ink:#fff0eb;--mm-muted:#e1bec9;--mm-line:#654050;--mm-paper:#30202a;--mm-base:#231821;--mm-rose:#52263a;--mm-butter:#4f3924;--mm-lilac:#483047;--mm-peach:#503222;
+}
+#app#app#app #content .ec-mm [hidden]{display:none!important}
+#app#app#app #content .ec-mm .ec-mm-hero{background:var(--mm-butter)!important;border:1px solid var(--mm-line)!important;border-radius:18px!important;padding:clamp(17px,3vw,28px)!important;color:var(--mm-ink)!important;}
+#app#app#app #content .ec-mm :is(h1,h2,h3){font-family:"Edu Jakarta","Edu DM Sans",system-ui,sans-serif!important;font-weight:750!important;letter-spacing:-.035em!important;color:var(--mm-ink)!important;line-height:1.22!important;}
+#app#app#app #content .ec-mm .ec-mm-hero h1{font-size:clamp(27px,3vw,36px)!important;margin:8px 0 10px!important}
+#app#app#app #content .ec-mm .ec-mm-hero :is(p,small){color:var(--mm-ink)!important;font-size:13px!important;line-height:1.5}
+#app#app#app #content .ec-mm-body{background:var(--mm-paper)!important;border:1px solid var(--mm-line)!important;border-radius:18px!important;padding:clamp(13px,2.2vw,22px)!important;}
+#app#app#app #content .ec-mm-stats{gap:8px}
+#app#app#app #content .ec-mm-stats>div{background:var(--mm-butter)!important;color:var(--mm-ink)!important;border:1px solid var(--mm-line);border-radius:12px!important;padding:11px!important}
+#app#app#app #content .ec-mm-stats>div:nth-child(2){background:var(--mm-rose)!important}
+#app#app#app #content .ec-mm-stats>div:nth-child(3){background:var(--mm-lilac)!important}
+#app#app#app #content .ec-mm-stats strong{font-size:clamp(21px,3vw,28px)!important;color:var(--mm-ink)!important}
+#app#app#app #content .ec-mm :is(.ec-mm-stats small,.ec-mm-row small,.ec52-example small){color:var(--mm-muted)!important;font-size:12px!important;line-height:1.35}
+#app#app#app #content .ec52-review-zone{margin:18px 0 16px;padding:15px;background:var(--mm-base);border:1px solid var(--mm-line);border-radius:15px}
+#app#app#app #content .ec52-review-zone h2{font-size:21px!important;margin:0 0 6px!important}
+#app#app#app #content .ec52-review-zone>p{color:var(--mm-muted)!important;font-size:13px!important;margin:0 0 12px!important;}
+#app#app#app #content .ec-mm-review{display:grid;gap:14px;min-height:180px;background:var(--mm-rose)!important;border:1px solid var(--mm-line)!important;border-radius:14px!important;padding:20px!important;color:var(--mm-ink)!important;}
+#app#app#app #content .ec-mm-review h3{font-size:clamp(19px,2.2vw,25px)!important;margin:0!important;white-space:pre-wrap;overflow-wrap:anywhere}
+#app#app#app #content .ec-mm-review [data-answer]:not([hidden]){animation:ec52-reveal .25s ease-out;background:var(--mm-paper)!important;border:1px solid var(--mm-line);border-radius:12px;padding:12px}
+@keyframes ec52-reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#app#app#app #content .ec-mm button:is(.btn-primary,.btn-light),#app#app#app #content .ec52-example button{font:700 13px/1.4 "Edu DM Sans",system-ui,sans-serif!important;min-height:42px;border-radius:11px!important;padding:10px 13px!important;white-space:normal;}
+#app#app#app #content .ec-mm .btn-primary{background:var(--mm-primary)!important;border:1px solid var(--mm-primary)!important;color:#fff!important;box-shadow:0 3px 0 #74123e!important}
+#app#app#app #content .ec-mm :is(.btn-light,.ec52-example button){color:var(--mm-ink)!important;background:var(--mm-paper)!important;border:1px solid var(--mm-line)!important;box-shadow:none!important}
+#app#app#app #content .ec-mm [data-reveal]{width:100%;background:var(--mm-primary)!important;color:#fff!important;border-color:var(--mm-primary)!important;}
+#app#app#app #content .ec-mm-actions>button{flex:1 1 120px}
+#app#app#app #content .ec52-add{border:1px solid var(--mm-line);border-radius:13px;background:var(--mm-paper);margin-bottom:13px;padding:13px}
+#app#app#app #content .ec52-add summary{font-weight:750;cursor:pointer;color:var(--mm-ink);font-size:16px}
+#app#app#app #content .ec52-add form{max-width:none!important;margin-top:13px}
+#app#app#app #content .ec-mm :is(input,textarea,select){background:var(--mm-base)!important;color:var(--mm-ink)!important;border:1px solid var(--mm-line)!important;border-radius:10px!important;font-family:"Edu DM Sans",system-ui,sans-serif!important;font-size:14px!important;padding:11px!important;width:100%;max-width:100%}
+#app#app#app #content .ec-mm :is(input,textarea,select,button):focus-visible{outline:2px solid #b72065!important;outline-offset:2px}
+#app#app#app #content .ec52-example{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:10px;background:var(--mm-peach);border-radius:10px}
+#app#app#app #content .ec52-search{margin-bottom:8px}
+#app#app#app #content .ec-mm-row{border-color:var(--mm-line)!important;min-width:0}
+#app#app#app #content .ec-mm h2{font-size:21px!important}
+#app#app#app[data-role="student"] .ec44-home img.jun-buddy,#app#app#app[data-role="student"] .ec-junior-home img.jun-buddy{content:url("../assets/images/buddy/edu-buddy-cherry.webp");object-fit:contain!important}
+body:has(#app:not(.hidden):is([data-role="student"],[data-role="qa_student"])) #eb-root{
+ right:15px!important;bottom:calc(83px + env(safe-area-inset-bottom))!important;z-index:900;
+ --bb-ink:#41232e;--bb-muted:#765561;--bb-paper:#fffefc;--bb-line:#ecd9d3;--bb-rose:#fbe3ec;--bb-primary:#94215a;
+ font-family:"Edu DM Sans",system-ui,sans-serif!important;
+}
+html[data-ec-theme="dark"] #eb-root{--bb-ink:#fff0eb;--bb-muted:#e1bec9;--bb-paper:#30202a;--bb-line:#654050;--bb-rose:#52263a;}
+body:has(#app:not(.hidden):is([data-role="student"],[data-role="qa_student"])) #eb-root #eb-toggle{
+ width:80px!important;height:80px!important;border-radius:24px!important;border:2px solid #94215a!important;background:#ffebc2 url("../assets/images/buddy/edu-buddy-cherry.webp") center 48%/90% auto no-repeat!important;font-size:0!important;box-shadow:0 5px 0 #74123e,0 8px 18px #41232e25!important;
+}
+#eb-root #eb-toggle img{opacity:0!important;}
+body:has(#app:not(.hidden):is([data-role="student"],[data-role="qa_student"])) #eb-root #eb-panel{
+ bottom:94px!important;width:min(350px,calc(100vw - 30px))!important;max-height:calc(100vh - 210px);max-height:calc(100dvh - 210px);overflow-y:auto!important;overscroll-behavior:contain;background:var(--bb-paper)!important;color:var(--bb-ink)!important;border:1px solid var(--bb-line)!important;border-radius:17px!important;padding:15px!important;
+}
+#eb-root #eb-panel :is(.eb-message,.eb-alert-box,.eb52-answer){background:var(--bb-rose,#fbe3ec)!important;color:var(--bb-ink,#41232e)!important;border-color:var(--bb-line,#ecd9d3)!important}
+#eb-root #eb-panel :is(button,.eb52-route){background:#94215a!important;color:#fff!important;border-radius:10px!important;min-height:36px;font:700 13px/1.3 "Edu DM Sans",system-ui,sans-serif!important;}
+#eb-root #eb-panel .eb52-chat{border-top:1px solid var(--bb-line,#ecd9d3);padding-top:10px;margin-top:12px}
+#eb-root #eb-panel .eb52-chat h3{font-size:17px;margin:0;color:var(--bb-ink,#41232e)}
+#eb-root #eb-panel .eb52-chat small{font-size:11px;color:var(--bb-muted,#765561)}
+#eb-root #eb-panel .eb52-answer{font-size:13px;padding:11px;border-radius:10px;margin:9px 0;overflow-wrap:anywhere;line-height:1.5}
+#eb-root #eb-panel .eb52-chat form{display:flex;gap:6px}
+#eb-root #eb-panel .eb52-chat input{min-width:0;flex:1;border:1px solid var(--bb-line,#ecd9d3);background:var(--bb-paper,#fffefc);color:var(--bb-ink,#41232e);border-radius:9px;padding:8px;font:inherit;font-size:13px}
+#eb-root #eb-panel .eb52-route{margin-top:7px;width:100%}
+#eb-root #eb-panel [hidden]{display:none!important}
+#eb-root .eb-alert-count{background:#94215a!important;color:white!important;border-color:#fff!important}
+#eb52-bubble{position:fixed;z-index:895;bottom:calc(176px + env(safe-area-inset-bottom));right:15px;width:min(300px,calc(100vw - 30px));padding:12px 14px;background:#fffefc;color:#41232e;border:1px solid #ecd9d3;border-radius:18px;box-shadow:0 6px 20px #41232e20;font:500 14px/1.45 "Edu DM Sans",system-ui,sans-serif;animation:eb52-pop .34s cubic-bezier(.2,.8,.25,1.2) both;transform-origin:right bottom;}
+#eb52-bubble:after{content:"";position:absolute;bottom:-8px;right:32px;width:15px;height:15px;background:inherit;transform:rotate(45deg);border-right:1px solid #ecd9d3;border-bottom:1px solid #ecd9d3}
+#eb52-bubble .eb52-bubble-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#94215a}
+#eb52-bubble p{margin:4px 0;font-size:14px;color:inherit;overflow-wrap:anywhere}
+#eb52-bubble button{border:0;background:transparent;color:inherit;cursor:pointer;font:700 16px/1.2 system-ui;padding:6px;min-width:28px}
+#eb52-bubble button.eb52-go{font-size:13px;color:#94215a;padding:7px 0 0}
+html[data-ec-theme="dark"] #eb52-bubble{background:#30202a;color:#fff0eb;border-color:#654050}
+html[data-ec-theme="dark"] #eb52-bubble :is(.eb52-bubble-head,.eb52-go){color:#ffc0db}
+body:has(#app.hidden) #eb52-bubble,body:has(#ewImmersive) #eb52-bubble{display:none!important}
+body:has(#eb52-bubble) #eb-toggle{animation:eb52-wave .6s ease both}
+@keyframes eb52-pop{from{opacity:0;transform:translateY(9px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes eb52-wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg) scale(1.08)}60%{transform:rotate(5deg)}}
+@media(max-width:480px){
+ #app#app#app #content .ec-mm-stats>div{padding:8px 6px!important}
+ #app#app#app #content .ec-mm-stats small{font-size:11px!important}
+ #app#app#app #content .ec52-review-zone{padding:11px}
+ #app#app#app #content .ec-mm-review{padding:15px!important}
+ body:has(#app:not(.hidden):is([data-role="student"],[data-role="qa_student"])) #eb-root #eb-toggle{width:74px!important;height:74px!important;}
+ #eb52-bubble{bottom:calc(166px + env(safe-area-inset-bottom));}
+}
+@media(prefers-reduced-motion:reduce){#eb52-bubble,body:has(#eb52-bubble) #eb-toggle,#app#app#app #content .ec-mm-review [data-answer]{animation:none!important}}
