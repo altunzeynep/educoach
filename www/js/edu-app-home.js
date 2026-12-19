@@ -20,7 +20,7 @@
   const cards=[
     ["school","Akademik Takip","Öğrenci, veli ve öğretmenler için. Ders programını düzenle, dijital defterlerinde not tut, ödevlerini ve deneme netlerini takip et.","study","gate-akademik.png","buddy-study.png","▤","Akademik alana devam et"],
     ["tutoring","Özel Ders","İhtiyacın olan branş ve seviyede eğitmenleri keşfet, özel ders talebi oluştur. Eğitmensen profilini oluşturup ders ilanı verebilirsin.","tutor","gate-ozelders.png","buddy-welcome.png","✦","Özel derse devam et"],
-    ["qa","Soru Çözüm","Çözemediğin sorunun fotoğrafını paylaş, gelen açıklamaları incele ve önemli soruları arşivle. Eğitmen veya koç olarak da sorulara çözüm sunabilirsin.","question","gate-sorucozum.png","buddy-thinking.png","?","Soru çözümüne devam et"],
+    ["qa","Soru Çözüm","Çözemediğin sorunun fotoğrafını paylaş, gelen açıklamaları incele ve önemli soruları arşivle. Eğitmen veya koç olarak da sorulara çözüm sunabilirsin.","question","gate-sorucezum.png","buddy-thinking.png","?","Soru çözümüne devam et"],
     ["arena","EduArena","Sınav ve konu seç, karışık sorular çöz. Seviyeleri tamamla, yanlışlarını tekrar et ve kendi rekorunu geliştir.","arena","gate-eduarena.png","buddy-success.png","★","Yarışmalara devam et"],
     ["english","EduEnglish","A1'den B2'ye kadar İngilizce kelimeleri çoktan seçmeli oyunlarla çalış. Örnek cümleleri incele, yanlışlarını tekrar et ve ilerlemeni takip et.","english","gate-eduenglish.png","buddy-student.png","Aa","İngilizceye devam et"]
   ];

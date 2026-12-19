@@ -380,7 +380,7 @@ EduCoach's future development could include:
 - Improved document extraction and native speech capabilities.
 - Production readiness, signed release builds and wider distribution.
 
-Some interactions are local or use demonstration data. In particular, the coach points/reward feature is a simulation, not a real payment system. EduBuddy is an in-app companion; it is not presented as a fully integrated general-purpose AI assistant.
+Some interactions are local or use demonstration data. In particular, the question-solving module includes simulated TRY-denominated coach earnings, difficulty-based rates, peak-hour bonuses, and student ratings. No real funds are transferred, no bank details are collected, and actual payouts are disabled. EduBuddy is an in-app companion; it is not presented as a fully integrated general-purpose AI assistant.
 
 ## Academic context and credits
 

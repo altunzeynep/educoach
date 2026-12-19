@@ -115,3 +115,21 @@ test('Android manifest exists', () => {
         'android/app/src/main/AndroidManifest.xml'
     )));
 });
+
+test('Application entry card images exist', () => {
+    const code = fs.readFileSync(
+        path.join(root, 'www/js/edu-app-home.js'), 'utf8'
+    );
+
+    const images = [...code.matchAll(/"(gate-[^"]+\.png)"/g)];
+
+    assert.ok(images.length > 0);
+
+    for (const [, image] of images) {
+        assert.ok(
+            fs.existsSync(path.join(root, 'www/assets/images', image)),
+            image
+        );
+    }
+});
+
