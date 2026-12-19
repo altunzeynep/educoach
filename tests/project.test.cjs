@@ -101,7 +101,11 @@ test('Required Capacitor dependencies are declared', () => {
         '@capacitor/android',
         '@capacitor/cli'
     ]) {
-        assert.ok(pkg.dependencies[dependency], dependency);
+        if (dependency === '@capacitor/cli') {
+            assert.ok(pkg.devDependencies?.[dependency], dependency);
+        } else {
+            assert.ok(pkg.dependencies[dependency], dependency);
+        }
     }
 });
 
