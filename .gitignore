@@ -1,10 +1,27 @@
-﻿node_modules/
-android/
-educoach-app.apk
+# Dependencies
+node_modules/
 
+# IDE and temporary files
+.vs/
+.idea/
+*.bak
+
+# Android generated files
+android/.gradle/
+android/**/build/
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public/
+local.properties
+
+# Signing and build artifacts
 *.jks
+*.keystore
+*.p12
+*.pfx
 *.aab
 *.apk
+keystore.properties
+key.properties
 
 # Supabase
 supabase/.temp/
