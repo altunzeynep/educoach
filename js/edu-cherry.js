@@ -22,8 +22,7 @@
   tuneTheme();
 
   const isPreview = window.Capacitor?.isNativePlatform?.() ||
-    (["127.0.0.1", "localhost"].includes(location.hostname) &&
-     new URLSearchParams(location.search).get("app-preview") === "1");
+    (new URLSearchParams(location.search).get("app-preview") === "1");
   if (!isPreview || typeof showLandingScreen !== "function" || typeof showAuthScreen !== "function") return;
 
   document.documentElement.classList.add("ec-cherry-native");
