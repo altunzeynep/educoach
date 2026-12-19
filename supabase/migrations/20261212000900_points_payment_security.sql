@@ -146,7 +146,7 @@ GRANT EXECUTE ON FUNCTION
     public.solve_question(uuid, text, text)
 TO authenticated;
 
-COMMIT;temp
+COMMIT;
 
 
 BEGIN;

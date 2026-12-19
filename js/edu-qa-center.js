@@ -29,6 +29,7 @@ function mount(root){
  const uid=owner(),role=state.role,isCoach=coach(),archive=root.dataset.ec56Archive==="yes";
  if(!uid)return;
  const unique=()=>root.isConnected&&owner()===uid&&state.role===role;
+ let ratingRows=[];
  let rows=[],threads=[],filter="",mode=archive?(isCoach?"solved":"star"):isCoach?"pending":"all",last="",loading=false,busy=0;
  const status=(msg,failed=false)=>{if(unique()){root.querySelector(".ec56-status").textContent=msg;root.querySelector(".ec56-status").classList.toggle("error",failed);}};
  const btn=(label,act,cls="ec56-primary")=>'<button type="button" class="'+cls+'" data-q56="'+act+'">'+label+'</button>';
@@ -37,13 +38,22 @@ function mount(root){
  (isCoach?'<div class="ec56-coachline"><div><strong>Koç profilim</strong><p>'+esc(getBranches().join(" · ")||"Branşlarını ve tanıtımını ekle.")+'</p></div>'+btn("Profili düzenle","profile","ec56-secondary")+'</div>':
  !archive?'<form class="ec56-card" id="ec56Post"><h2>Yeni soru gönder</h2><div class="ec56-grid"><label>Ders / branş<select name="branch">'+opts(branches)+'</select></label><label>Sınıf / sınav düzeyi<select name="grade">'+opts(grades)+'</select></label></div><label>Sorun<textarea name="text" maxlength="4000" rows="4" placeholder="Takıldığın noktayı yaz…"></textarea></label><label class="ec56-upload">Soru fotoğrafı<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="ec56-help">Soru ve varsa fotoğrafı çözüm koçlarıyla paylaşılır. Kişisel bilgi ekleme.</p><button class="ec56-primary" type="submit">Soruyu havuza gönder →</button></form>':"")+
  '<div class="ec56-toolbar"><div><h2>'+(isCoach?"Soru havuzu":"Sorularım")+'</h2><p class="ec56-help">En yeni sorular önce gösterilir.</p></div>'+btn("↻ Yenile","refresh","ec56-secondary")+'</div><div class="ec56-filters"><label>Durum<select id="ec56Mode">'+(isCoach?'<option value="pending">Çözüm bekleyen</option><option value="solved">Çözdüğüm sorular</option><option value="all">Tümü</option>':'<option value="all">Tüm sorularım</option><option value="pending">Çözüm bekleyen</option><option value="solved">Cevaplanan</option><option value="star">Yıldızlı arşiv</option>')+'</select></label><label>Branş<select id="ec56Branch"><option value="">Tüm branşlar</option>'+opts(branches)+'</select></label></div><p class="ec56-status" role="status">Sorular yükleniyor…</p><div id="ec56List"></div>'+
- (isCoach?'<details class="ec56-wallet"><summary>Demo puan cüzdanım</summary><div id="ec56Wallet">'+(typeof renderCoachWalletCard==="function"?renderCoachWalletCard():"")+'</div></details>':"");
+ (isCoach?'<details class="ec56-wallet"><summary>Demo kazanclarim</summary><div id="ec56Wallet">'+(typeof renderCoachWalletCard==="function"?renderCoachWalletCard():"")+'</div></details>':"");
  const list=root.querySelector("#ec56List"),m=root.querySelector("#ec56Mode"),f=root.querySelector("#ec56Branch");
  m.value=mode;
  const answered=q=>q.status==="Cevaplandı"||!!q.solver_id;
  const pending=q=>q.status==="Bekliyor"&&!q.solver_id;
  const dirty=()=>[...root.querySelectorAll("textarea,input[type=text],input[type=file]")].some(e=>e.type==="file"?e.files?.length:e.value.trim());
  const stars=()=>getLocalStars();
+ function ratingControls(q) {
+    const record=ratingRows.find(r=>r.question_id===q.id);
+    if(!record)return "";
+    return '<div class="ec56-answer"><small>'+
+        (record.rating ? 'Degerlendirmen: '+record.rating+'/5' : 'Cozumu degerlendir')+
+        '</small><div style="display:flex;gap:6px;flex-wrap:wrap;">'+
+        [1,2,3,4,5].map(n=>btn(n+' &#9733;','rate-'+n,'ec56-secondary')).join("")+
+        '</div></div>';
+ }
  function draw(){
   if(!unique())return;
   const st=stars();
@@ -53,7 +63,7 @@ function mount(root){
   list.innerHTML=visible.length?visible.map(q=>{
     const done=answered(q),id=esc(q.id),chat=done&&(q.solver_id===uid||q.user_id===uid);
     return '<article class="ec56-card ec56-question" data-qid="'+id+'"><div class="ec56-tags"><span>'+esc(q.branch||q.subject||"Genel")+'</span><span>'+esc(q.grade_level||"")+'</span><span class="'+(done?"done":"waiting")+'">'+(done?"✓ Cevaplandı":"Çözüm bekliyor")+'</span>'+(!isCoach?btn(st.has(q.id)?"★ Arşivde":"☆ Arşivle","star","ec56-link"):"")+'</div><h3>'+esc(q.question||q.title||"Fotoğraflı soru")+'</h3>'+picture(q.image_url,"Soru fotoğrafı")+
-    (done?'<div class="ec56-answer"><strong>'+esc(q.solver_name||"Koç")+' · Çözüm</strong><p>'+esc(q.answer||"")+'</p>'+picture(q.answer_image_url,"Çözüm fotoğrafı")+(!isCoach&&q.solver_id?btn("Koçu tanı","intro","ec56-secondary")+'<div class="ec56-intro"></div>':"")+'</div>':isCoach&&pending(q)?'<div class="ec56-answer"><label>Çözümün<textarea rows="3" maxlength="4000" class="ec56-ans" placeholder="Çözümü adım adım anlat…"></textarea></label><label>Çözüm fotoğrafı<input class="ec56-ansfile" type="file" accept="image/jpeg,image/png,image/webp"></label>'+btn("Çözümü yayınla","solve")+'</div>':"")+
+    (done?'<div class="ec56-answer"><strong>'+esc(q.solver_name||"Koç")+' · Çözüm</strong><p>'+esc(q.answer||"")+'</p>'+picture(q.answer_image_url,"Çözüm fotoğrafı")+(!isCoach&&q.solver_id?btn("Koçu tanı","intro","ec56-secondary")+'<div class="ec56-intro"></div>'+ratingControls(q):"")+'</div>':isCoach&&pending(q)?'<div class="ec56-answer"><label>Çözümün<textarea rows="3" maxlength="4000" class="ec56-ans" placeholder="Çözümü adım adım anlat…"></textarea></label><label>Çözüm fotoğrafı<input class="ec56-ansfile" type="file" accept="image/jpeg,image/png,image/webp"></label>'+btn("Çözümü yayınla","solve")+'</div>':"")+
     (chat?'<details class="ec56-chat"><summary>Soru hakkında mesajlaş ('+threads.filter(t=>t.question_id===q.id).length+')</summary><div class="ec56-thread">'+threads.filter(t=>t.question_id===q.id).map(t=>'<div><strong>'+esc(t.sender_name||"Kullanıcı")+'</strong><p>'+esc(t.message)+'</p></div>').join("")+'</div><div class="ec56-send"><input type="text" maxlength="2000" placeholder="Mesajını yaz…">'+btn("Gönder","thread")+'</div></details>':"")+'</article>';
   }).join(""):'<div class="ec56-empty">'+(isCoach&&mode==="pending"?"Şu an bu filtreye uygun açık soru yok. Yeni gelen sorular otomatik güncellenir.":"Bu bölümde henüz soru yok.")+'</div>';
   void hydratePrivateImages();
@@ -67,7 +77,22 @@ function mount(root){
     if(isCoach&&profile().role!=="qa_coach")throw Error("Bu hesabın sunucudaki aktif rolü koç değil. Soru Çözüm Koçu hesabıyla giriş yap.");
     if(!force&&dirty())return;
     const next=(q.data||[]).filter(x=>isCoach?(pending(x)||x.solver_id===uid):x.user_id===uid),nextT=t.data||[];
-    const sig=JSON.stringify([next,nextT]);
+    if(isCoach){
+          await loadCoachWalletAndPayouts();
+          if(!unique())return;
+          const wallet=root.querySelector("#ec56Wallet");
+          if(wallet)wallet.innerHTML=renderCoachWalletCard();
+        }else{
+          const result=await supabaseClient
+            .from("demo_coach_earnings")
+            .select("question_id,rating")
+            .eq("student_id",uid)
+            .limit(1000);
+          if(!unique())return;
+          ratingRows=result.data||[];
+        }
+        if(!force&&dirty())return;
+        const sig=JSON.stringify([next,nextT,ratingRows]);
     if(force||sig!==last){rows=next;threads=nextT;last=sig;const selected=f.value;f.innerHTML='<option value="">Tüm branşlar</option>'+opts([...new Set([...branches,...rows.map(q=>q.branch).filter(Boolean)])],selected);f.value=selected;draw();}
     status("Sorular güncel.");
   }catch(e){status("Sorular yüklenemedi: "+err(e),true);}
@@ -95,7 +120,15 @@ function mount(root){
   if(busy)return;
   busy++;b.disabled=true;let update=false;
   try{
-    if(action==="intro"){const p=await rpc("ec56_coach_intro",{p_question:id});if(!unique())return;card.querySelector(".ec56-intro").innerHTML='<strong>'+esc(p.name)+'</strong><p>'+esc(p.education||"")+'</p><p>'+esc((p.branches||[]).join(" · "))+'</p><p>'+esc(p.bio||"Koç henüz tanıtım yazısı eklemedi.")+'</p>';return;}
+    if(/^rate-[1-5]$/.test(action)){
+          await rpc("ec57_rate_solution",{
+            p_question_id:id,
+            p_rating:Number(action.slice(5))
+          });
+          showToast("Degerlendirmen kaydedildi.");
+          update=true;
+        }
+        if(action==="intro"){const p=await rpc("ec56_coach_intro",{p_question:id});if(!unique())return;card.querySelector(".ec56-intro").innerHTML='<strong>'+esc(p.name)+'</strong><p>'+esc(p.education||"")+'</p><p>'+esc((p.branches||[]).join(" · "))+'</p><p>'+esc(p.bio||"Koç henüz tanıtım yazısı eklemedi.")+'</p>';return;}
     if(action==="solve"){const text=card.querySelector(".ec56-ans").value.trim(),file=card.querySelector(".ec56-ansfile").files[0];if(!text&&!file)throw Error("Çözüm açıklaması veya fotoğraf ekle.");const image=file?await uploadQuestionImage(file):null;if(!unique())return;await rpc("solve_question",{p_question_id:id,p_answer:text||"Fotoğraflı çözüm",p_answer_image_url:image});if(!unique())return;card.querySelector(".ec56-ans").value="";card.querySelector(".ec56-ansfile").value="";showToast("Çözüm öğrenciye gönderildi.");update=true;try{await loadCoachWalletAndPayouts();if(unique())root.querySelector("#ec56Wallet").innerHTML=renderCoachWalletCard();}catch{}}
     if(action==="thread"){const input=card.querySelector(".ec56-send input"),message=input.value.trim();if(!message)throw Error("Mesajını yaz.");const r=await supabaseClient.from("question_threads").insert({question_id:id,sender_id:uid,sender_name:profile().full_name,sender_role:profile().role,message});if(r.error)throw r.error;if(!unique())return;input.value="";update=true;showToast("Mesaj gönderildi.");}
   }catch(e){status(err(e),true);}

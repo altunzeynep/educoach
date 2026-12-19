@@ -3834,7 +3834,7 @@ document.addEventListener('click', async (e) => {
     const {error} = await supabaseClient.rpc('solve_question', {p_question_id:qId,p_answer:ansText || 'Fotoğraflı çözüm',p_answer_image_url:ansImgUrl});
     if (error) return showToast(error.message);
     await loadCoachWalletAndPayouts();
-    showToast('Çözüm kaydedildi. +10 demo puan!');
+    showToast('Cozum kaydedildi.');
     await loadQaThreadsAndQuestions();
     renderApp();
   }
@@ -3878,94 +3878,91 @@ document.addEventListener('click', async (e) => {
 });
 
 
-// --- BRANŞ BAZLI İLK ÇÖZEN KAPAR (+5 PUAN) & KOÇ ÖDEME CÜZDANI (200 PUAN = 100 TL) ---
+
+
+let ec57Earnings = [];
+let ec57EarningsOwner = null;
+let ec57EarningsError = false;
+
 async function loadCoachWalletAndPayouts() {
-  if (!DB.currentUser) return;
-  const { data: prof } = await supabaseClient
-    .from('profiles')
-    .select('coach_points')
-    .eq('id', DB.currentUser.id)
-    .single();
+    const uid = DB.currentUser?.id;
+    if (!uid) return;
 
-  if (prof && DB.currentProfile) {
-    DB.currentProfile.coach_points = prof.coach_points ?? 0;
-  }
+    if (ec57EarningsOwner !== uid) {
+        ec57Earnings = [];
+        ec57EarningsOwner = uid;
+    }
 
-  const { data: payouts } = await supabaseClient
-    .from('payout_requests')
-    .select('*')
-    .eq('coach_id', DB.currentUser.id)
-    .order('created_at', { ascending: false });
+    const { data, error } = await supabaseClient
+        .from('demo_coach_earnings')
+        .select('*')
+        .eq('coach_id', uid)
+        .order('earned_at', { ascending: false })
+        .limit(1000);
 
-  db.payoutRequests = payouts || [];
+    if (DB.currentUser?.id !== uid) return;
+
+    ec57EarningsError = !!error;
+    if (!error) ec57Earnings = data || [];
 }
 
 function renderCoachWalletCard() {
-  const prof = DB.currentProfile || {};
-  const pts = Number(prof.coach_points || 0);
-  const tlEquivalent = (pts * 0.5).toFixed(2).replace('.', ',');
-  const canWithdraw = pts >= 200;
-  const pct = Math.min(100, Math.round((pts / 200) * 100));
-  const payouts = db.payoutRequests || [];
+    const rows = ec57EarningsOwner === DB.currentUser?.id
+        ? ec57Earnings : [];
 
-  return `
-  <article class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#f5f7ff 0%,#eefcf6 100%);border:1px solid #c7d2fe;">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
-      <div>
-        <span class="pill purple" style="margin-bottom:6px;display:inline-block;">🏆 İlk Çözen Kapar Sistemi • Soru Başına +10 Puan</span>
-        <h3 style="margin:0 0 4px;font-size:18px;">Koç Kazanç & Puan Cüzdanı</h3>
-        <div style="font-size:13px;color:#334155;">
-          Mevcut Puanınız: <strong style="font-size:16px;color:#4f46e5;">${pts} Puan</strong>
-          <span style="margin:0 6px;">•</span>
-          Bakiye Karşılığı: <strong style="font-size:16px;color:#059669;">${tlEquivalent} TL</strong>
-          <span style="font-size:11.5px;color:var(--muted);"> (200 Puan = 100 TL)</span>
-        </div>
-        <div style="margin-top:8px;background:#e2e8f0;height:8px;border-radius:99px;max-width:340px;overflow:hidden;">
-          <div style="width:${pct}%;height:100%;background:${canWithdraw ? '#10b981' : '#6366f1'};transition:.3s;"></div>
-        </div>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
-          ${canWithdraw ? '🎉 Tebrikler! 200 puan barajını geçtiniz, 100 TL demo ödül talebi verebilirsiniz.' : `100 TL demo ödül eşiğine ulaşmak için ${200 - pts} puan (${Math.ceil((200 - pts) / 10)} soru) kaldı.`}
-        </div>
-      </div>
+    const money = n => new Intl.NumberFormat('tr-TR', {
+        style: 'currency', currency: 'TRY'
+    }).format(n);
 
-      <div style="display:flex;flex-direction:column;gap:8px;min-width:250px;">
-        <small>Simülasyon — gerçek ödeme yapılmaz.</small>
-        <button type="button" id="requestCoachPayoutBtn" class="btn ${canWithdraw ? 'btn-primary' : 'btn-light'}" ${canWithdraw ? '' : 'disabled'} style="padding:9px 14px;font-size:12.5px;opacity:${canWithdraw ? '1' : '0.65'};">
-          💸 200 Puan Kullan → 100 TL Demo Ödül
-        </button>
-      </div>
-    </div>
+    const date = new Intl.DateTimeFormat('tr-TR', {
+        timeZone: 'Europe/Istanbul',
+        year: 'numeric', month: 'numeric', day: 'numeric'
+    });
 
-    ${payouts.length ? `
-    <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:12px;">
-      <strong>Son Ödeme Talepleriniz:</strong>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
-        ${payouts.slice(0, 4).map(p => `
-          <span style="background:#fff;border:1px solid var(--line);padding:5px 10px;border-radius:8px;">
-            <strong>${p.amount_tl} TL</strong> (${p.points_used} Puan) — <span style="color:#059669;font-weight:700;">${escapeHtml(p.status)}</span>
-          </span>
-        `).join('')}
-      </div>
-    </div>` : ''}
-  </article>`;
-}
+    const today = date.format(new Date());
+    const total = rows.reduce((s,r) => s + Number(r.amount_tl), 0);
+    const daily = rows.filter(r => date.format(new Date(r.earned_at)) === today)
+        .reduce((s,r) => s + Number(r.amount_tl), 0);
 
-document.addEventListener('click', async (e) => {
-  // 200 Puanda 100 TL Odeme Talebi Olusturma
-  if (e.target && e.target.id === 'requestCoachPayoutBtn') {
-    const prof = DB.currentProfile || {};
-    const currentPts = Number(prof.coach_points || 0);
-    if (currentPts < 200) {
-      return showToast('Ödeme talebi için en az 200 puan toplamalısınız.');
+    const ratings = rows.filter(r => r.rating != null);
+    const rating = ratings.length
+        ? (ratings.reduce((s,r) => s + Number(r.rating), 0) / ratings.length).toFixed(1)
+        : '-';
+
+    const labels = {
+        easy: 'Kolay',
+        medium: 'Orta',
+        hard: 'Zor',
+        advanced: '\u0130leri'
+    };
+
+    if (ec57EarningsError) {
+        return '<p>Kazan\u00e7 bilgileri y\u00fcklenemedi.</p>';
     }
 
-    const {error} = await supabaseClient.rpc('request_demo_payout');
-    if (error) return showToast(error.message);
-    await loadCoachWalletAndPayouts();
-    showToast('Demo ödül talebi kaydedildi. Gerçek ödeme yapılmaz.');
-    renderApp();
-  }
-});
+    return `
+    <article class="card" style="margin:12px 0;">
+        <small>KAZAN\u00c7 S\u0130M\u00dcLASYONU</small>
+        <h3 style="font-size:30px;margin:8px 0;color:#245747;">
+            ${money(total)}
+        </h3>
+        <p>Toplam demo kazan\u00e7</p>
+        <div class="ec56-metrics">
+            <div><strong>${money(daily)}</strong><span>Bug\u00fcn</span></div>
+            <div><strong>${rows.length}</strong><span>\u00c7\u00f6z\u00fcm</span></div>
+            <div><strong>${rating}</strong><span>De\u011ferlendirme</span></div>
+        </div>
+        <h3>Son kazan\u00e7lar</h3>
+        ${rows.slice(0,5).map(r =>
+            '<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);">' +
+            '<span>' + (labels[r.price_band] || 'Soru') +
+            (r.bonus_applied ? ' + Bonus' : '') +
+            '</span><strong>' + money(Number(r.amount_tl)) + '</strong></div>'
+        ).join('') || '<p>Hen\u00fcz kazan\u00e7 kayd\u0131 yok.</p>'}
+        <small>Son 1000 kay\u0131t. Ger\u00e7ek para transferi yap\u0131lmaz.</small>
+    </article>`;
+}
+
 
 
 // --- ÖZEL DERS PAZARYERİ: EĞİTMEN İLANI, ÖĞRENCİ TALEBİ, İL/İLÇE/BRANŞ FİLTRESİ ---
