@@ -3,16 +3,13 @@
 
     const rooms = Array.from({length:10}, (_,i) => i+1);
 
-    const sounds = [
-        ['rain','Yağmur'],
-        ['lofi','Lo-fi'],
-        ['classical','Klasik müzik'],
-        ['library','Kütüphane'],
-        ['fireplace','Şömine']
-    ];
+    const sounds = Array.from({length:21}, (_,i) =>
+            ['music'+(i+1), 'M\u00fczik '+(i+1)]
+        );
 
     const player = new Audio();
-    player.loop = true;
+    player.loop = false;
+    player.preload = 'metadata';
     player.volume = .5;
 
     let room = null;
@@ -24,12 +21,97 @@
     let studyDate = null;
     let startedAt = null;
     let saving = false;
-    let sound = 'rain';
+    let sound = 'music1';
     let controlsHidden = false;
 
     const allowed = () =>
         !!DB.currentUser?.id &&
         state.role === 'student';
+
+    
+    let shuffle = false;
+
+    function musicActive() {
+        return allowed() && state.page === 'edu-world' && !!room;
+    }
+
+    function syncMusic() {
+        if (!musicActive()) return;
+
+        const setText = (id, text) => {
+            const e = document.getElementById(id);
+            if(e && e.textContent !== text) e.textContent = text;
+        };
+
+        setText('ewAudio', player.paused ? 'Oynat' : 'Duraklat');
+        setText('ewShuffle', shuffle ? 'Kar\u0131\u015f\u0131k: A\u00e7\u0131k' : 'Kar\u0131\u015f\u0131k: Kapal\u0131');
+        setText('ewRepeat', player.loop ? 'Tekrar: A\u00e7\u0131k' : 'Tekrar: Kapal\u0131');
+
+        const select = document.getElementById('ewSound');
+        if(select) select.value = sound;
+
+        const seek = document.getElementById('ewSeek');
+        const total = Number.isFinite(player.duration) ? player.duration : 0;
+
+        if(seek) {
+            seek.max = total || 1;
+            seek.disabled = !total;
+            seek.value = player.currentTime || 0;
+        }
+
+        const fmt = n => Math.floor(n/60) + ':' +
+            String(Math.floor(n%60)).padStart(2,'0');
+
+        setText('ewMusicTime', fmt(player.currentTime || 0) + ' / ' + fmt(total));
+    }
+
+    async function playMusic() {
+        if(!musicActive()) return;
+
+        const src = 'assets/music/' + sound + '.mp3';
+
+        if(player.getAttribute('src') !== src) player.src = src;
+
+        try {
+            await player.play();
+            if(!musicActive()) player.pause();
+        } catch(error) {
+            if(error.name !== 'AbortError' && musicActive()) {
+                showToast('Muzik oynatilamadi.');
+            }
+        }
+
+        syncMusic();
+    }
+
+    function selectMusic(id, play) {
+        if(!sounds.some(t => t[0] === id)) return;
+
+        player.pause();
+        sound = id;
+        player.src = 'assets/music/' + sound + '.mp3';
+
+        syncMusic();
+
+        if(play) void playMusic();
+    }
+
+    function moveMusic(step, play) {
+        const index = sounds.findIndex(t => t[0] === sound);
+
+        const next = shuffle && step > 0
+            ? (index + 1 + Math.floor(Math.random()*20)) % 21
+            : (index + step + 21) % 21;
+
+        selectMusic(sounds[next][0], play);
+    }
+
+    ['play','pause','timeupdate','loadedmetadata','durationchange']
+        .forEach(event => player.addEventListener(event, syncMusic));
+
+    player.addEventListener('ended', () => {
+        if(musicActive()) moveMusic(1, true);
+    });
 
     function elapsed() {
         return accumulated + (
@@ -234,10 +316,25 @@
                         </select>
                     </label>
 
-                    <button data-ew="audio"
-                            id="ewAudio">
-                        ${player.paused?'Oynat':'Duraklat'}
-                    </button>
+                    
+        <div style="display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px">
+            <button data-ew="music-prev" aria-label="Previous track">&#9664;&#9664;</button>
+            <button data-ew="audio" id="ewAudio">Oynat</button>
+            <button data-ew="music-next" aria-label="Next track">&#9654;&#9654;</button>
+        </div>
+
+        <label>
+            <input id="ewSeek" type="range"
+                   min="0" max="1" step="1" value="0"
+                   aria-label="Muzik ilerleme konumu" disabled>
+            <span id="ewMusicTime">0:00 / 0:00</span>
+        </label>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button data-ew="music-shuffle" id="ewShuffle">Kar&#305;&#351;&#305;k: Kapal&#305;</button>
+            <button data-ew="music-repeat" id="ewRepeat">Tekrar: Kapal&#305;</button>
+        </div>
+    
 
                     <label>
                         Ses seviyesi
@@ -269,6 +366,7 @@
     }
 
     function refreshTimer() {
+        syncMusic();
 
         if (!allowed() || DB.currentUser.id!==owner) {
             player.pause();
@@ -503,32 +601,25 @@
 
             await saveSession();
 
+        
         } else if(action==='audio') {
+            if(player.paused) await playMusic();
+            else player.pause();
 
-            if(player.paused) {
-                try {
-                    const src = 'assets/audio/'+sound+'.mp3';
+        } else if(action==='music-prev') {
+            moveMusic(-1, !player.paused);
 
-                    if(player.getAttribute('src')!==src) {
-                        player.src = src;
-                    }
+        } else if(action==='music-next') {
+            moveMusic(1, !player.paused);
 
-                    await player.play();
+        } else if(action==='music-shuffle') {
+            shuffle = !shuffle;
+            syncMusic();
 
-                    if(!allowed() || state.page!=='edu-world' || !room) {
-                        player.pause();
-                        return;
-                    }
-
-                    b.textContent = 'Duraklat';
-
-                } catch {
-                    showToast('Ses dosyası henüz eklenmemiş.');
-                }
-            } else {
-                player.pause();
-                b.textContent = 'Oynat';
-            }
+        } else if(action==='music-repeat') {
+            player.loop = !player.loop;
+            syncMusic();
+    
         }
     });
 
@@ -548,12 +639,9 @@
             refreshTimer();
         }
 
+        
         if(e.target.id==='ewSound') {
-            player.pause();
-            sound = e.target.value;
-
-            const b = document.getElementById('ewAudio');
-            if(b) b.textContent = 'Oynat';
+            selectMusic(e.target.value, !player.paused);
         }
     });
 
@@ -564,7 +652,13 @@
         }
     }
 
-    if(e.target.id==='ewVolume') {
+    
+        if(e.target.id==='ewSeek' && Number.isFinite(player.duration)) {
+            player.currentTime = Number(e.target.value);
+            syncMusic();
+        }
+
+        if(e.target.id==='ewVolume') {
             player.volume = Number(e.target.value);
         }
     });
