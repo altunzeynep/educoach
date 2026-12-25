@@ -66,7 +66,7 @@ EduCoach is designed around a simple idea: students should spend less time organ
 
 **EduWorld — Focused study**
 
-Choose a virtual study room, start an elapsed-time study session and record focused study time.
+Choose a virtual study room, use an elapsed-time stopwatch or a Pomodoro timer, and record focused study time. The module also includes 21 bundled background audio tracks, with playback, volume, shuffle and repeat controls.
 
 </td>
 <td width="50%" valign="top">
@@ -120,6 +120,7 @@ A distinctive crow mascot with contextual encouragement, greetings and in-app re
 ### Connected learning
 
 - **Parent–student linking:** A relationship-based workflow allows families to follow authorized student information.
+- **Parent Academy (Veli Akademisi):** Browse short educational guidance on communication, study routines, exam periods and technology use.
 - **Class management:** Teachers can organize classes, communicate announcements, assign work and provide feedback.
 - **Class assessments:** A teacher-created assessment flow is supported by the class-exam database migration.
 - **Educational messaging:** Students, families and educators can communicate within the permitted account relationships.
@@ -225,21 +226,22 @@ The repository contains schema and security migrations, not a dump of private st
 
 - Git
 - Node.js and npm
+- Python 3 for the local browser preview
 - An Android SDK and Android Studio for the native Android build
 - A compatible JDK (typically JDK 17 for the Capacitor 6 / Android Gradle Plugin 8 toolchain)
 - A configured Supabase project, or access to the development backend
 
 ### 1. Clone the project
 
-The current development version is on the `feature/educoach-v2` branch.
+The current version is on the `main` branch.
 
 ```bash
-git clone --branch feature/educoach-v2 https://github.com/altunzeynep/educoach.git
+git clone https://github.com/altunzeynep/educoach.git
 cd educoach
-npm install
+npm ci
 ```
 
-If using the downloaded source ZIP, extract it, open the extracted project directory and start from `npm install`.
+If using the downloaded source ZIP, extract it, open the extracted project directory and start from `npm ci`. If the dependency lockfile is unavailable, use `npm install` instead.
 
 ### 2. Configure the backend
 
@@ -261,16 +263,16 @@ Apply the migrations under `supabase/migrations/` in timestamp order to a new ba
 ### 3. Run the browser preview
 
 ```bash
-npx http-server www -a 127.0.0.1 -p 5510 -c-1
+py -3 -m http.server 5513 --bind 127.0.0.1 --directory www
 ```
 
 Open the following address in your browser:
 
 ```text
-http://127.0.0.1:5510/index.html?app-preview=1
+http://127.0.0.1:5513/index.html?app-preview=1
 ```
 
-> The `app-preview=1` parameter is important: it selects the application experience rather than the older promotional web entry. Opening `index.html` directly from the file system is not the recommended way to run the project. The browser preview is not an installed native iOS application.
+> On Windows, the command above requires Python 3. On macOS/Linux, use `python3 -m http.server 5513 --bind 127.0.0.1 --directory www`. The `app-preview=1` parameter is important: it selects the application experience rather than the older promotional web entry. Opening `index.html` directly from the file system is not the recommended way to run the project. The browser preview is not an installed native iOS application.
 
 ### 4. Build the Android APK
 
@@ -284,7 +286,7 @@ On Windows (PowerShell):
 
 ```powershell
 cd android
-.\gradlew.bat assembleDebug
+.\gradlew.bat --no-daemon assembleDebug
 ```
 
 On macOS or Linux:
@@ -316,7 +318,7 @@ The project includes a Node.js automated test script:
 npm test
 ```
 
-The following checks passed in the recorded local run on **19 December 2026**:
+The following checks passed on **25 December 2026** (commit `77a1d7c`):
 
 | Automated check | Result |
 | --- | --- |
@@ -326,14 +328,17 @@ The following checks passed in the recorded local run on **19 December 2026**:
 | Local JavaScript references exist in mobile HTML | Passed |
 | Required Capacitor dependencies are declared | Passed |
 | Android manifest exists | Passed |
+| Application entry card images exist | Passed |
 
-**Result: 6 tests passed, 0 failed.**
+**Result: 7 tests passed, 0 failed.**
 
-The Android asset synchronization and debug APK generation were also completed. The app-preview entry was successfully opened in an iPhone browser using a local network for the mobile layout check.
+Manual browser and Android device results from **14 December 2026** are recorded in [docs/TEST-REPORT.md](docs/TEST-REPORT.md). They predate later changes to the application.
 
-These results confirm project integrity and build readiness; they do **not** establish that every user flow, database policy or native device feature has been fully tested.
+Android asset synchronization and debug APK generation succeeded on **25 December 2026** following the inclusion of the new audio assets. Local HTTP checks returned status 200 for two sample audio files; playback across all 21 tracks has not been independently verified. The app-preview entry was also successfully opened in an iPhone browser for a mobile layout check. This browser preview does not constitute a native iOS build or comprehensive Android device testing.
 
-### Functional validation checklist
+The automated checks confirm project integrity; they do **not** establish that every user flow, database policy or native device feature has been fully tested.
+
+### Functional validation checklist for the current version
 
 - [ ] Sign up, sign in and sign out using each relevant account type.
 - [ ] Create a task and verify the change persists after reopening.
@@ -343,6 +348,7 @@ These results confirm project integrity and build readiness; they do **not** est
 - [ ] Submit a question as a student and complete the answer flow as a coach.
 - [ ] Check empty states, invalid inputs and network error messages.
 - [ ] Verify EduArena and EduEnglish practice flows.
+- [ ] Check EduWorld timer modes, audio playback, volume, shuffle and repeat on the current build.
 - [ ] Install and exercise the current APK on an Android device or emulator.
 - [ ] Rebuild and repeat tests after final delivery changes.
 
@@ -352,12 +358,12 @@ This checklist tracks remaining end-to-end verification rather than claiming unr
 
 EduCoach was developed incrementally through feature work, interface revisions, backend improvements and testing.
 
-At the recorded checkpoint **`f7ac6e3`**, the active development branch contained **61 commits**.
+At commit **`77a1d7c`** (25 December 2026), the `main` branch contained **75 commits**.
 
 | Branch | Role |
 | --- | --- |
-| `main` | Earlier stable baseline |
-| `feature/educoach-v2` | Active application development and UI improvements |
+| `main` | Current version of the application |
+| `feature/educoach-v2` | Application development and UI improvements, merged into `main` or superseded by it |
 | `feature/backend-security` | Backend security work |
 | `backup/v1.0-before-refactor` | Earlier version backup |
 | `backup/v2-before-redesign` | Redesign checkpoint |
